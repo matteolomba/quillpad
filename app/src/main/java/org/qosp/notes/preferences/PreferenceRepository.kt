@@ -54,6 +54,7 @@ class PreferenceRepository(
                     backgroundSync = prefs.getEnum(),
                     newNotesSyncable = prefs.getEnum(),
                     trustSelfSignedCertificate = prefs.getEnum(),
+                    webDavTrustMode = prefs.getEnum(),
                 )
             }
     }
@@ -73,5 +74,12 @@ class PreferenceRepository(
         const val NEXTCLOUD_USERNAME = "NEXTCLOUD_USERNAME"
         const val NEXTCLOUD_PASSWORD = "NEXTCLOUD_PASSWORD"
         const val STORAGE_LOCATION = "STORAGE_LOCATION"
+        const val WEBDAV_URL_HOME = "WEBDAV_URL_HOME"
+        const val WEBDAV_URL_AWAY = "WEBDAV_URL_AWAY"
+        const val WEBDAV_USERNAME = "WEBDAV_USERNAME"
+        const val WEBDAV_PASSWORD = "WEBDAV_PASSWORD"
+        const val WEBDAV_REMOTE_PATH = "WEBDAV_REMOTE_PATH"
+        const val WEBDAV_DETECTION_HOST = "WEBDAV_DETECTION_HOST"
+        const val WEBDAV_PINNED_CERT = "WEBDAV_PINNED_CERT"
     }
 }

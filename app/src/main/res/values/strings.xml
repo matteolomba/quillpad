@@ -355,6 +355,26 @@
         <item quantity="other">Selected %d tags</item>
     </plurals>
     <string name="preferences_cloud_service_files">File Storage</string>
+    <string name="preferences_cloud_service_webdav">WebDAV</string>
+    <string name="preferences_webdav_url_home">WebDAV URL (casa)</string>
+    <string name="preferences_webdav_url_away">WebDAV URL (fuori casa)</string>
+    <string name="preferences_webdav_detection_host">Host rilevamento rete locale</string>
+    <string name="preferences_webdav_username">WebDAV username</string>
+    <string name="preferences_webdav_password">WebDAV password</string>
+    <string name="preferences_webdav_remote_path">Cartella remota</string>
+    <string name="preferences_webdav_trust_mode">Modalità certificato</string>
+    <string name="preferences_webdav_trust_system">Sistema (sicuro)</string>
+    <string name="preferences_webdav_trust_all">Ignora (self-signed)</string>
+    <string name="preferences_webdav_trust_pinned">Pinned (SHA-256)</string>
+    <string name="preferences_webdav_pinned_cert">Impronta certificato (SHA-256)</string>
+    <string name="preferences_webdav_set_url_home">Imposta URL WebDAV (casa)</string>
+    <string name="preferences_webdav_set_url_away">Imposta URL WebDAV (fuori)</string>
+    <string name="preferences_webdav_set_detection_host">Imposta host rilevamento (es. 192.168.1.10)</string>
+    <string name="preferences_webdav_set_credentials">Imposta credenziali WebDAV</string>
+    <string name="preferences_webdav_set_remote_path">Imposta cartella (default /notes/)</string>
+    <string name="preferences_webdav_set_pinned_cert">Imposta fingerprint (hex o sha256/...)</string>
+    <string name="preferences_webdav_info">WebDAV salva ogni nota come file .md. Configura URL casa/fuori e un host da pingare per auto-switch. Supporta certificati self-signed e pinning.</string>
+    <string name="preference_webdav_clear_credentials">Cancella credenziali WebDAV</string>
     <string name="error_report_email" translatable="false">sixface@msn.com</string>
     <!-- Widget Strings -->
     <string name="widget_description">Show your recent notes on home screen</string>

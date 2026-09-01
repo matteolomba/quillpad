@@ -155,6 +155,13 @@ enum class CloudService(override val nameResource: Int) : HasNameResource, EnumP
     DISABLED(R.string.preferences_cloud_service_disabled) { override val isDefault = true },
     NEXTCLOUD(R.string.preferences_cloud_service_nextcloud),
     FILE_STORAGE(R.string.preferences_cloud_service_files),
+    WEBDAV(R.string.preferences_cloud_service_webdav),
+}
+
+enum class WebDavTrustMode(override val nameResource: Int) : HasNameResource, EnumPreference by key("webdav_trust_mode") {
+    SYSTEM(R.string.preferences_webdav_trust_system) { override val isDefault = true },
+    TRUST_ALL(R.string.preferences_webdav_trust_all),
+    PINNED(R.string.preferences_webdav_trust_pinned),
 }
 
 enum class SyncMode(override val nameResource: Int) : HasNameResource, EnumPreference by key("sync_mode") {

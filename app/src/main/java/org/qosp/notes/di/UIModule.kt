@@ -17,6 +17,7 @@ import org.qosp.notes.ui.reminders.EditReminderViewModel
 import org.qosp.notes.ui.search.SearchViewModel
 import org.qosp.notes.ui.settings.SettingsViewModel
 import org.qosp.notes.ui.sync.nextcloud.NextcloudViewModel
+import org.qosp.notes.ui.sync.webdav.WebDavViewModel
 import org.qosp.notes.ui.tags.TagsViewModel
 import org.qosp.notes.ui.tags.dialog.TagDialogViewModel
 
@@ -28,6 +29,7 @@ object UIModule {
         viewModelOf(::TagsViewModel)
         viewModelOf(::TagDialogViewModel)
         viewModelOf(::NextcloudViewModel)
+        viewModelOf(::WebDavViewModel)
         viewModelOf(::SettingsViewModel)
         viewModelOf(::SearchViewModel)
         viewModelOf(::EditReminderViewModel)

@@ -1,0 +1,432 @@
+package org.qosp.notes.data.sync.webdav
+
+import android.util.Log
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.qosp.notes.data.model.IdMapping
+import org.qosp.notes.data.model.Note
+import org.qosp.notes.data.sync.core.AvailabilityStatus
+import org.qosp.notes.data.sync.core.ISyncBackend
+import org.qosp.notes.data.sync.core.SyncNote
+import org.qosp.notes.preferences.CloudService
+import org.xmlpull.v1.XmlPullParser
+import org.xmlpull.v1.XmlPullParserFactory
+import java.io.StringReader
+import java.net.URLDecoder
+import java.net.URLEncoder
+import java.time.Instant
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
+
+class WebDavBackend(
+    private val config: WebDavConfig,
+    private val clientProvider: WebDavClientProvider,
+    private val timeSource: TimeSource = TimeSource.Monotonic
+) : ISyncBackend {
+
+    override val type: CloudService = CloudService.WEBDAV
+    private val tag = "WebDavBackend"
+    private val cacheExpiration = 30.seconds
+    private var cachedStatus: AvailabilityStatus? = null
+    private var cacheExpTime = timeSource.markNow()
+    private val mutex = Mutex()
+
+    private val Note.filename: String
+        get() {
+            val titleToSet = title.ifBlank { "Untitled" }
+            val ext = if (isMarkdownEnabled) "md" else "txt"
+            return "${titleToSet.trim()}.$ext"
+        }
+
+    private fun Note.toStorableContent(): String = when {
+        isList -> taskList.joinToString("\n") {
+            val prefix = if (it.isDone) "- [x]" else "- [ ]"
+            "$prefix ${it.content.trim()}"
+        }
+        else -> content
+    }
+
+    private suspend fun collectionUrl(): String = config.effectiveCollectionUrl()
+
+    private suspend fun fileUrlFor(fileName: String): String {
+        val col = collectionUrl().trimEnd('/')
+        val encoded = URLEncoder.encode(fileName, "UTF-8").replace("+", "%20")
+        return "$col/$encoded"
+    }
+
+    private suspend fun fileUrlFromIdStr(idStr: String): String {
+        // idStr is full URL stored; if relative, resolve against collection
+        return if (idStr.startsWith("http://") || idStr.startsWith("https://")) {
+            idStr
+        } else {
+            val col = collectionUrl()
+            if (idStr.startsWith("/")) col.trimEnd('/') + idStr else col + idStr
+        }
+    }
+
+    override suspend fun isAvailable(): AvailabilityStatus = mutex.withLock {
+        if (cachedStatus != null && !cacheExpTime.hasPassedNow()) {
+            return@withLock cachedStatus!!
+        }
+        val status = try {
+            val client = clientProvider.getClientFor(config.trustMode, config.pinnedCertHash)
+            val url = collectionUrl()
+            if (url.isBlank()) {
+                AvailabilityStatus.Unavailable("WebDAV URL not configured")
+            } else {
+                val request = Request.Builder()
+                    .url(url)
+                    .method("PROPFIND", propfindBody().toRequestBody("application/xml; charset=utf-8".toMediaType()))
+                    .header("Depth", "0")
+                    .header("Authorization", config.credentials)
+                    .build()
+                val resp = client.newCall(request).execute()
+                resp.use {
+                    when (resp.code) {
+                        207, 200 -> AvailabilityStatus.Available
+                        401, 403 -> AvailabilityStatus.Unavailable("WebDAV authentication failed (401/403)")
+                        404 -> {
+                            // Try to create collection via MKCOL
+                            val mkcol = Request.Builder().url(url).method("MKCOL", null)
+                                .header("Authorization", config.credentials).build()
+                            val mk = client.newCall(mkcol).execute()
+                            mk.use {
+                                if (mk.code in 200..299) AvailabilityStatus.Available
+                                else AvailabilityStatus.Unavailable("WebDAV collection not found: $url (404)")
+                            }
+                        }
+                        else -> AvailabilityStatus.Unavailable("WebDAV unavailable: HTTP ${resp.code}")
+                    }
+                }
+            }
+        } catch (e: java.net.UnknownHostException) {
+            AvailabilityStatus.Unavailable("Cannot reach WebDAV host: ${e.message}")
+        } catch (e: java.net.SocketTimeoutException) {
+            AvailabilityStatus.Unavailable("WebDAV connection timed out")
+        } catch (e: javax.net.ssl.SSLHandshakeException) {
+            AvailabilityStatus.Unavailable("SSL error - check certificate settings: ${e.message}")
+        } catch (e: javax.net.ssl.SSLPeerUnverifiedException) {
+            AvailabilityStatus.Unavailable("SSL pin mismatch or untrusted cert: ${e.message}")
+        } catch (e: java.net.ConnectException) {
+            AvailabilityStatus.Unavailable("Cannot connect to WebDAV: ${e.message}")
+        } catch (e: Exception) {
+            AvailabilityStatus.Unavailable("WebDAV error: ${e.message ?: "Unknown"}")
+        }
+        cachedStatus = status
+        cacheExpTime = timeSource.markNow() + cacheExpiration
+        return@withLock status
+    }
+
+    override suspend fun createNote(note: Note): SyncNote {
+        val client = clientProvider.getClientFor(config.trustMode, config.pinnedCertHash)
+        val url = fileUrlFor(note.filename)
+        val content = note.toStorableContent()
+        Log.d(tag, "createNote: ${note.title} -> $url")
+        val req = Request.Builder()
+            .url(url)
+            .put(content.toRequestBody("text/markdown; charset=utf-8".toMediaType()))
+            .header("Authorization", config.credentials)
+            .header("Content-Type", "text/markdown; charset=utf-8")
+            .build()
+        val resp = client.newCall(req).execute()
+        resp.use {
+            if (resp.code !in 200..299 && resp.code != 201 && resp.code != 204) {
+                throw java.io.IOException("WebDAV PUT failed: HTTP ${resp.code} ${resp.message}")
+            }
+            val etag = resp.header("ETag")?.trim()?.removeSurrounding("\"") ?: ""
+            val lastMod = resp.header("Last-Modified")?.let { parseHttpDate(it) } ?: (System.currentTimeMillis() / 1000)
+            return SyncNote(
+                id = 0,
+                idStr = url,
+                content = content,
+                title = note.title,
+                lastModified = lastMod,
+                extra = etag
+            )
+        }
+    }
+
+    override suspend fun updateNote(note: Note, mapping: IdMapping): IdMapping {
+        val client = clientProvider.getClientFor(config.trustMode, config.pinnedCertHash)
+        val oldUrl = mapping.storageUri ?: fileUrlFor(note.filename)
+        val newUrl = fileUrlFor(note.filename)
+        val content = note.toStorableContent()
+        val etag = mapping.extras
+
+        // If filename changed, PUT to new URL and DELETE old
+        val targetUrl = newUrl
+        val builder = Request.Builder()
+            .url(targetUrl)
+            .put(content.toRequestBody("text/markdown; charset=utf-8".toMediaType()))
+            .header("Authorization", config.credentials)
+        if (!etag.isNullOrBlank()) {
+            builder.header("If-Match", "\"$etag\"")
+        }
+        val resp = client.newCall(builder.build()).execute()
+        var newEtag: String? = etag
+        resp.use {
+            if (it.code == 412) {
+                // Precondition failed - ETag mismatch, overwrite anyway?
+                Log.w(tag, "ETag mismatch on update, overwriting")
+                val retry = Request.Builder().url(targetUrl)
+                    .put(content.toRequestBody("text/markdown; charset=utf-8".toMediaType()))
+                    .header("Authorization", config.credentials).build()
+                val r2 = client.newCall(retry).execute()
+                r2.use { r ->
+                    if (r.code !in 200..299 && r.code != 201 && r.code != 204) {
+                        throw java.io.IOException("WebDAV PUT retry failed: HTTP ${r.code}")
+                    }
+                    newEtag = r.header("ETag")?.trim()?.removeSurrounding("\"") ?: newEtag
+                }
+            } else if (it.code !in 200..299 && it.code != 201 && it.code != 204) {
+                throw java.io.IOException("WebDAV PUT failed: HTTP ${it.code} ${it.message}")
+            } else {
+                newEtag = it.header("ETag")?.trim()?.removeSurrounding("\"") ?: newEtag
+            }
+        }
+
+        // If renamed, delete old file
+        if (oldUrl != newUrl) {
+            try {
+                val del = Request.Builder().url(oldUrl).delete().header("Authorization", config.credentials).build()
+                client.newCall(del).execute().close()
+            } catch (_: Exception) { }
+        }
+
+        return mapping.copy(storageUri = newUrl, extras = newEtag)
+    }
+
+    override suspend fun deleteNote(mapping: IdMapping): Boolean {
+        return try {
+            val client = clientProvider.getClientFor(config.trustMode, config.pinnedCertHash)
+            val url = mapping.storageUri ?: return false
+            val req = Request.Builder().url(fileUrlFromIdStr(url)).delete()
+                .header("Authorization", config.credentials).build()
+            val resp = client.newCall(req).execute()
+            resp.use { it.code in 200..299 || it.code == 404 }
+        } catch (e: Exception) {
+            Log.e(tag, "deleteNote failed", e)
+            false
+        }
+    }
+
+    override suspend fun getNote(mapping: IdMapping): SyncNote? {
+        return try {
+            val client = clientProvider.getClientFor(config.trustMode, config.pinnedCertHash)
+            val url = fileUrlFromIdStr(mapping.storageUri ?: return null)
+            val req = Request.Builder().url(url).get().header("Authorization", config.credentials).build()
+            val resp = client.newCall(req).execute()
+            resp.use {
+                if (it.code != 200) return null
+                val content = it.body?.string() ?: return null
+                val etag = it.header("ETag")?.trim()?.removeSurrounding("\"") ?: mapping.extras
+                val lastMod = it.header("Last-Modified")?.let { h -> parseHttpDate(h) } ?: (System.currentTimeMillis() / 1000)
+                val title = extractTitleFromUrl(url)
+                SyncNote(id = 0, idStr = url, content = content, title = title, lastModified = lastMod, extra = etag)
+            }
+        } catch (e: Exception) {
+            Log.e(tag, "getNote failed", e)
+            null
+        }
+    }
+
+    override suspend fun getAll(): List<SyncNote>? {
+        return try {
+            val client = clientProvider.getClientFor(config.trustMode, config.pinnedCertHash)
+            val colUrl = collectionUrl()
+            if (colUrl.isBlank()) return null
+            val resources = propfindList(client, colUrl) ?: return null
+            // Filter to .md/.txt files, exclude collection itself
+            val files = resources.filter { !it.isCollection && (it.href.endsWith(".md", true) || it.href.endsWith(".txt", true)) }
+            if (files.isEmpty()) return emptyList()
+
+            // Fetch content per file
+            val result = mutableListOf<SyncNote>()
+            for (res in files) {
+                try {
+                    val fileUrl = resolveHref(colUrl, res.href)
+                    val req = Request.Builder().url(fileUrl).get().header("Authorization", config.credentials).build()
+                    val resp = client.newCall(req).execute()
+                    resp.use {
+                        if (it.code == 200) {
+                            val content = it.body?.string()
+                            val etag = it.header("ETag")?.trim()?.removeSurrounding("\"") ?: res.etag
+                            val lastMod = it.header("Last-Modified")?.let { h -> parseHttpDate(h) } ?: res.lastModified
+                            val title = extractTitleFromHref(res.href)
+                            result.add(SyncNote(id = 0, idStr = fileUrl, content = content, title = title, lastModified = lastMod, extra = etag))
+                        } else {
+                            // fallback without content
+                            val title = extractTitleFromHref(res.href)
+                            result.add(SyncNote(id = 0, idStr = resolveHref(colUrl, res.href), content = null, title = title, lastModified = res.lastModified, extra = res.etag))
+                        }
+                    }
+                } catch (e: Exception) {
+                    Log.w(tag, "getAll: failed to fetch ${res.href}", e)
+                }
+            }
+            result
+        } catch (e: Exception) {
+            Log.e(tag, "getAll failed", e)
+            null
+        }
+    }
+
+    private fun propfindBody(): String = """<?xml version="1.0" encoding="utf-8" ?>
+<D:propfind xmlns:D="DAV:">
+  <D:prop>
+    <D:getetag/>
+    <D:getlastmodified/>
+    <D:getcontentlength/>
+    <D:resourcetype/>
+    <D:displayname/>
+  </D:prop>
+</D:propfind>"""
+
+    private suspend fun propfindList(client: okhttp3.OkHttpClient, url: String): List<WebDavResource>? {
+        val req = Request.Builder()
+            .url(url)
+            .method("PROPFIND", propfindBody().toRequestBody("application/xml; charset=utf-8".toMediaType()))
+            .header("Depth", "1")
+            .header("Authorization", config.credentials)
+            .build()
+        val resp = client.newCall(req).execute()
+        resp.use {
+            val code = it.code
+            // Some servers return 200 instead of 207
+            if (code != 207 && code != 200) {
+                Log.w(tag, "PROPFIND failed: HTTP $code")
+                return null
+            }
+            val body = it.body?.string() ?: return null
+            return parsePropfind(body, url)
+        }
+    }
+
+    internal fun parsePropfind(xml: String, baseUrl: String): List<WebDavResource> {
+        val result = mutableListOf<WebDavResource>()
+        try {
+            val factory = XmlPullParserFactory.newInstance().apply { isNamespaceAware = true }
+            val parser = factory.newPullParser()
+            parser.setInput(StringReader(xml))
+            var eventType = parser.eventType
+            var currentHref: String? = null
+            var currentEtag: String? = null
+            var currentLastModified: String? = null
+            var currentIsCollection = false
+            var inResponse = false
+            var currentTag: String? = null
+
+            while (eventType != XmlPullParser.END_DOCUMENT) {
+                when (eventType) {
+                    XmlPullParser.START_TAG -> {
+                        val name = parser.name
+                        currentTag = name
+                        if (name == "response") {
+                            inResponse = true
+                            currentHref = null
+                            currentEtag = null
+                            currentLastModified = null
+                            currentIsCollection = false
+                        } else if (name == "collection" && inResponse) {
+                            currentIsCollection = true
+                        }
+                    }
+                    XmlPullParser.TEXT -> {
+                        val text = parser.text?.trim().orEmpty()
+                        if (text.isNotEmpty() && inResponse) {
+                            when (currentTag) {
+                                "href" -> currentHref = text
+                                "getetag" -> currentEtag = text.trim().removeSurrounding("\"").removePrefix("W/")
+                                    .trim().removeSurrounding("\"")
+                                "getlastmodified" -> currentLastModified = text
+                            }
+                        }
+                    }
+                    XmlPullParser.END_TAG -> {
+                        if (parser.name == "response" && inResponse) {
+                            currentHref?.let { href ->
+                                val lm = currentLastModified?.let { parseHttpDate(it) } ?: 0L
+                                result.add(
+                                    WebDavResource(
+                                        href = href,
+                                        etag = currentEtag,
+                                        lastModified = lm,
+                                        isCollection = currentIsCollection,
+                                        contentLength = null
+                                    )
+                                )
+                            }
+                            inResponse = false
+                        }
+                        currentTag = null
+                    }
+                }
+                eventType = parser.next()
+            }
+        } catch (e: Exception) {
+            Log.e(tag, "parsePropfind failed", e)
+        }
+        return result
+    }
+
+    private fun parseHttpDate(value: String): Long {
+        return try {
+            // Try RFC1123
+            val zdt = ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME)
+            zdt.toEpochSecond()
+        } catch (_: Exception) {
+            try {
+                // Try ISO
+                Instant.parse(value).epochSecond
+            } catch (_: Exception) {
+                try {
+                    // Try WebDAV lastmodified without timezone: "2026-09-01T10:00:00Z"
+                    val fmt = java.text.SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z", Locale.US)
+                    fmt.parse(value)?.time?.div(1000) ?: 0L
+                } catch (_: Exception) {
+                    0L
+                }
+            }
+        }
+    }
+
+    private fun extractTitleFromUrl(url: String): String {
+        val last = url.substringAfterLast('/').substringBefore('?')
+        val decoded = try { URLDecoder.decode(last, "UTF-8") } catch (_: Exception) { last }
+        return decoded.substringBeforeLast('.')
+    }
+
+    private fun extractTitleFromHref(href: String): String {
+        val last = href.substringAfterLast('/').trim()
+        if (last.isEmpty()) return ""
+        val decoded = try { URLDecoder.decode(last, "UTF-8") } catch (_: Exception) { last }
+        return decoded.substringBeforeLast('.').ifEmpty { decoded }
+    }
+
+    private fun resolveHref(baseUrl: String, href: String): String {
+        if (href.startsWith("http://") || href.startsWith("https://")) return href
+        // href may be like /remote.php/webdav/notes/file.md
+        // Try to resolve against baseUrl's origin
+        return try {
+            val base = java.net.URL(baseUrl)
+            val origin = "${base.protocol}://${base.host}${if (base.port != -1) ":${base.port}" else ""}"
+            if (href.startsWith("/")) "$origin$href" else "${baseUrl.trimEnd('/')}/$href"
+        } catch (_: Exception) {
+            baseUrl.trimEnd('/') + "/" + href.trimStart('/')
+        }
+    }
+
+    internal data class WebDavResource(
+        val href: String,
+        val etag: String?,
+        val lastModified: Long,
+        val isCollection: Boolean,
+        val contentLength: Long?
+    )
+}

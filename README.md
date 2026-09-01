@@ -28,9 +28,57 @@ With Quillpad, you can:
 - Search through notes
 - Sync notes to the file system (store notes as markdown files in a local or cloud folder)
 - Sync with Nextcloud (experimental, requires the Nextcloud Notes app installed on the Nextcloud server used for syncing)
+- Sync with WebDAV (file-based, works with Synology DSM, OpenMediaVault, TrueNAS, Nextcloud WebDAV, nginx/apache) — configurable home/away URLs + auto-detection via ping host + certificate modes (system / ignore self-signed / pinned SHA-256)
 - Backup your notes to a zip file which you can restore at a later time
 - Toggle between Light and Dark mode
 - Choose between multiple color schemes
+
+### WebDAV Sync (fork feature — branch `webdav-support`)
+
+Questo fork aggiunge un backend WebDAV nativo che salva ogni nota come file `.md` in una cartella remota, con ETag e risoluzione conflitti identica a Nextcloud (tolleranza 1 s).
+
+**Configurazione (Impostazioni → Sincronizzazione → WebDAV):**
+
+- **URL WebDAV (casa):** es. `https://nas.local:5006/notes/` o `https://192.168.1.10:8080/webdav/notes/` — base collection (con `/` finale).
+- **URL WebDAV (fuori casa):** opzionale, es. `https://nas.example.com/notes/` — usato quando il rilevamento fallisce.
+- **Host rilevamento rete locale:** es. `192.168.1.10` o `nas.local` — l'app prova `InetAddress.isReachable` + TCP connect su porte 80/443/5006/8080 con timeout 1.5 s; se raggiungibile → usa URL casa, altrimenti URL fuori casa. Se vuoto → sempre URL casa.
+- **Username / Password:** Basic Auth WebDAV.
+- **Cartella remota:** default `/notes/` — viene appesa alla base URL (evita duplicazione se la base già termina con `/notes/`).
+- **Modalità certificato:**
+  - `Sistema (sicuro)` — trust store di sistema (default)
+  - `Ignora (self-signed)` — `TrustAll` + `hostnameVerifier` permissivo (per certificati autofirmati interni)
+  - `Pinned (SHA-256)` — verifica fingerprint del certificato foglia o SPKI. Formati accettati: `AA:BB:CC...` (hex con `:`), `aabbcc...` (hex continuo), `sha256/<base64>` (formato OkHttp). Se il pin matcha, il cert è accettato anche se non trusted dal sistema.
+- **Impronta certificato:** valorizzato solo in modalità Pinned.
+
+**Esempi NAS comuni:**
+
+- **Synology DSM:** abilita WebDAV in Pannello di controllo → File Services → WebDAV, poi usa `https://<nas>:5006/notes/` (HTTPS, porta 5006) o `http://<nas>:5005/notes/` (HTTP). Cartella condivisa già esistente.
+- **OpenMediaVault:** plugin `openmediavault-webdav` o nginx con `dav` su `/webdav/`, usa `https://<nas>/webdav/notes/`.
+- **TrueNAS:** Services → WebDAV su porta 8080/8443, root `/mnt/pool/notes`, URL `http://<nas>:8080/notes/`.
+- **Nextcloud WebDAV puro:** `https://<nextcloud>/remote.php/dav/files/<user>/Notes/` (alternativa alle API Notes).
+
+**Avvertenze:**
+
+- Risoluzione conflitti: timestamp con tolleranza 1 s (come Nextcloud). L'ultima modifica vince; modifiche contemporanee entro 1 s → nessuna azione.
+- Alcuni server rispondono `200` invece di `207 Multi-Status` a `PROPFIND` — gestito (accetta entrambi).
+- `If-Match` con ETag su `PUT`; se `412 Precondition Failed` → retry senza `If-Match` (overwrite).
+- Performance: `getAll()` fa `PROPFIND Depth:1` + `GET` per file — ok fino a centinaia di note; oltre valuta paginazione.
+
+**Troubleshooting:**
+
+- `401/403 Authentication failed` → verifica username/password e permessi cartella.
+- `404 Collection not found` → tenta `MKCOL` automatico; se fallisce crea manualmente la cartella sul NAS.
+- `SSL error / pin mismatch` → verifica modalità certificato; con `Pinned` stampa `Expected <hex>, got <hex>` in logcat (`adb logcat -s WebDavBackend`).
+- `Cannot reach WebDAV host` → verifica URL, porta, firewall e che `Host rilevamento` sia pingabile (prova `ping nas.local` o `nc -zv nas.local 5006`).
+- Log: `adb logcat -s WebDavBackend SyncSettingsFragment`
+
+**Build APK:**
+
+```bash
+./gradlew :app:assembleDebug  # output: app/build/outputs/apk/debug/app-debug.apk
+```
+
+Sideload: `adb install app/build/outputs/apk/debug/app-debug.apk`
 
 ### Support
 
