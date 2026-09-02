@@ -81,5 +81,11 @@ class PreferenceRepository(
         const val WEBDAV_REMOTE_PATH = "WEBDAV_REMOTE_PATH"
         const val WEBDAV_DETECTION_HOST = "WEBDAV_DETECTION_HOST"
         const val WEBDAV_PINNED_CERT = "WEBDAV_PINNED_CERT"
+        const val SMB_HOST = "SMB_HOST"
+        const val SMB_SHARE = "SMB_SHARE"
+        const val SMB_PATH = "SMB_PATH"
+        const val SMB_USERNAME = "SMB_USERNAME"
+        const val SMB_PASSWORD = "SMB_PASSWORD"
+        const val SMB_DOMAIN = "SMB_DOMAIN"
     }
 }

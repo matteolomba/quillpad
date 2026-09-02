@@ -307,72 +307,64 @@ class WebDavBackend(
             return parsePropfind(body, url)
         }
     }
-
     internal fun parsePropfind(xml: String, baseUrl: String): List<WebDavResource> {
         val result = mutableListOf<WebDavResource>()
         try {
-            val factory = XmlPullParserFactory.newInstance().apply { isNamespaceAware = true }
-            val parser = factory.newPullParser()
-            parser.setInput(StringReader(xml))
-            var eventType = parser.eventType
-            var currentHref: String? = null
-            var currentEtag: String? = null
-            var currentLastModified: String? = null
-            var currentIsCollection = false
-            var inResponse = false
-            var currentTag: String? = null
-
-            while (eventType != XmlPullParser.END_DOCUMENT) {
-                when (eventType) {
-                    XmlPullParser.START_TAG -> {
-                        val name = parser.name
-                        currentTag = name
-                        if (name == "response") {
-                            inResponse = true
-                            currentHref = null
-                            currentEtag = null
-                            currentLastModified = null
-                            currentIsCollection = false
-                        } else if (name == "collection" && inResponse) {
-                            currentIsCollection = true
-                        }
-                    }
-                    XmlPullParser.TEXT -> {
-                        val text = parser.text?.trim().orEmpty()
-                        if (text.isNotEmpty() && inResponse) {
-                            when (currentTag) {
-                                "href" -> currentHref = text
-                                "getetag" -> currentEtag = text.trim().removeSurrounding("\"").removePrefix("W/")
-                                    .trim().removeSurrounding("\"")
-                                "getlastmodified" -> currentLastModified = text
-                            }
-                        }
-                    }
-                    XmlPullParser.END_TAG -> {
-                        if (parser.name == "response" && inResponse) {
-                            currentHref?.let { href ->
-                                val lm = currentLastModified?.let { parseHttpDate(it) } ?: 0L
-                                result.add(
-                                    WebDavResource(
-                                        href = href,
-                                        etag = currentEtag,
-                                        lastModified = lm,
-                                        isCollection = currentIsCollection,
-                                        contentLength = null
-                                    )
-                                )
-                            }
-                            inResponse = false
-                        }
-                        currentTag = null
-                    }
-                }
-                eventType = parser.next()
+            val factory = javax.xml.parsers.DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+            val builder = factory.newDocumentBuilder()
+            val doc = builder.parse(org.xml.sax.InputSource(StringReader(xml)))
+            val responses = doc.getElementsByTagNameNS("DAV:", "response")
+            val nodes = when {
+                responses.length > 0 -> responses
+                doc.getElementsByTagName("D:response").length > 0 -> doc.getElementsByTagName("D:response")
+                else -> doc.getElementsByTagName("response")
+            }
+            for (i in 0 until nodes.length) {
+                val resp = nodes.item(i) as org.w3c.dom.Element
+                val href = getTagText(resp, "href") ?: getTagTextNS(resp, "DAV:", "href") ?: continue
+                val etag = getTagTextRecursive(resp, "getetag")?.trim()?.removeSurrounding("\"")?.removePrefix("W/")?.trim()?.removeSurrounding("\"")
+                val lastModStr = getTagTextRecursive(resp, "getlastmodified")
+                val lastMod = lastModStr?.let { parseHttpDate(it) } ?: 0L
+                val isCollection = resp.getElementsByTagNameNS("DAV:", "collection").length > 0 ||
+                    resp.getElementsByTagName("D:collection").length > 0 ||
+                    resp.getElementsByTagName("collection").length > 0
+                result.add(WebDavResource(href = href, etag = etag, lastModified = lastMod, isCollection = isCollection, contentLength = null))
             }
         } catch (e: Exception) {
             Log.e(tag, "parsePropfind failed", e)
         }
         return result
+    }
+
+    private fun getTagText(parent: org.w3c.dom.Element, tag: String): String? {
+        val nodes = parent.getElementsByTagName(tag)
+        if (nodes.length > 0) return nodes.item(0).textContent?.trim()
+        val nodes2 = parent.getElementsByTagName("D:$tag")
+        if (nodes2.length > 0) return nodes2.item(0).textContent?.trim()
+        return null
+    }
+
+    private fun getTagTextNS(parent: org.w3c.dom.Element, ns: String, tag: String): String? {
+        val nodes = parent.getElementsByTagNameNS(ns, tag)
+        if (nodes.length > 0) return nodes.item(0).textContent?.trim()
+        return null
+    }
+
+    private fun getTagTextRecursive(parent: org.w3c.dom.Element, tag: String): String? {
+        // Search recursively for tag in whole response
+        var res = getTagText(parent, tag)
+        if (res != null) return res
+        res = getTagTextNS(parent, "DAV:", tag)
+        if (res != null) return res
+        // Fallback: walk all descendants
+        val all = parent.getElementsByTagName("*")
+        for (i in 0 until all.length) {
+            val el = all.item(i) as? org.w3c.dom.Element ?: continue
+            if (el.localName == tag || el.tagName.endsWith(":$tag") || el.tagName == tag) {
+                return el.textContent?.trim()
+            }
+        }
+        return null
     }
 
     private fun parseHttpDate(value: String): Long {

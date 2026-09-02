@@ -21,6 +21,11 @@ import org.qosp.notes.ui.settings.SettingsViewModel
 import org.qosp.notes.ui.settings.showPreferenceDialog
 import org.qosp.notes.ui.sync.nextcloud.NextcloudAccountDialog
 import org.qosp.notes.ui.sync.nextcloud.NextcloudServerDialog
+import org.qosp.notes.ui.sync.smb.SmbAccountDialog
+import org.qosp.notes.ui.sync.smb.SmbHostDialog
+import org.qosp.notes.ui.sync.smb.SmbPathDialog
+import org.qosp.notes.ui.sync.smb.SmbShareDialog
+import org.qosp.notes.ui.sync.smb.SmbViewModel
 import org.qosp.notes.ui.sync.webdav.WebDavAccountDialog
 import org.qosp.notes.ui.sync.webdav.WebDavDetectionHostDialog
 import org.qosp.notes.ui.sync.webdav.WebDavPinnedCertDialog
@@ -36,6 +41,7 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
     private val binding by viewBinding(FragmentSyncSettingsBinding::bind)
     private val model: SettingsViewModel by activityViewModel()
     private val webDavModel: WebDavViewModel by viewModel()
+    private val smbModel: SmbViewModel by viewModel()
 
     override val hasMenu = false
     override val toolbar: Toolbar
@@ -51,6 +57,9 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
     private var webDavDetectionHost = ""
     private var webDavRemotePath = ""
     private var webDavPinnedCert = ""
+    private var smbHost = ""
+    private var smbShare = ""
+    private var smbPath = ""
 
     private val locationListener = registerForActivityResult(StorageLocationContract) { uri ->
         uri?.let {
@@ -92,6 +101,7 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
 
         setupLocalLocationListener()
         setupWebDavListeners()
+        setupSmbListeners()
     }
 
     private fun View.show(visible: Boolean) = if (visible) visibility = View.VISIBLE else visibility = View.GONE
@@ -103,13 +113,15 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
             val isNextcloud = prefs.cloudService == CloudService.NEXTCLOUD
             val isFileStorage = prefs.cloudService == CloudService.FILE_STORAGE
             val isWebDav = prefs.cloudService == CloudService.WEBDAV
-            binding.layoutGenericSettings.show(isNextcloud || isWebDav)
+            val isSmb = prefs.cloudService == CloudService.SMB
+            binding.layoutGenericSettings.show(isNextcloud || isWebDav || isSmb)
             binding.layoutNextcloudSettings.show(isNextcloud)
             binding.layoutStorageSettings.show(isFileStorage)
             binding.layoutWebdavSettings.show(isWebDav)
-            binding.settingSyncMode.show(isNextcloud || isWebDav)
-            binding.settingBackgroundSync.show(isNextcloud || isWebDav)
-            binding.settingNotesSyncableByDefault.show(isNextcloud || isWebDav)
+            binding.layoutSmbSettings.show(isSmb)
+            binding.settingSyncMode.show(isNextcloud || isWebDav || isSmb)
+            binding.settingBackgroundSync.show(isNextcloud || isWebDav || isSmb)
+            binding.settingNotesSyncableByDefault.show(isNextcloud || isWebDav || isSmb)
             binding.settingTrustSelfSignedCertificate.show(isNextcloud)
             // WebDAV trust mode visibility handled via layoutWebdavSettings
             binding.settingWebdavPinnedCert.show(prefs.webDavTrustMode == WebDavTrustMode.PINNED)
@@ -173,6 +185,26 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
                 getString(R.string.preferences_webdav_set_credentials)
             }
         }
+        // ENCRYPTED - SMB
+        smbModel.host.collect(viewLifecycleOwner) {
+            smbHost = it
+            binding.settingSmbHost.subText = it.ifEmpty { getString(R.string.preferences_smb_set_host) }
+        }
+        smbModel.share.collect(viewLifecycleOwner) {
+            smbShare = it
+            binding.settingSmbShare.subText = it.ifEmpty { getString(R.string.preferences_smb_set_share) }
+        }
+        smbModel.path.collect(viewLifecycleOwner) {
+            smbPath = it
+            binding.settingSmbPath.subText = it.ifEmpty { getString(R.string.preferences_smb_set_path) }
+        }
+        smbModel.username.collect(viewLifecycleOwner) { u ->
+            binding.settingSmbAccount.subText = if (u.isNotBlank()) {
+                getString(R.string.indicator_nextcloud_currently_logged_in_as, u)
+            } else {
+                getString(R.string.preferences_smb_set_credentials)
+            }
+        }
     }
 
     private fun setupWebDavListeners() {
@@ -204,8 +236,25 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
         }
     }
 
+    private fun setupSmbListeners() {
+        binding.settingSmbHost.setOnClickListener {
+            SmbHostDialog.build(smbHost).show(childFragmentManager, null)
+        }
+        binding.settingSmbShare.setOnClickListener {
+            SmbShareDialog.build(smbShare).show(childFragmentManager, null)
+        }
+        binding.settingSmbPath.setOnClickListener {
+            SmbPathDialog.build(smbPath).show(childFragmentManager, null)
+        }
+        binding.settingSmbAccount.setOnClickListener {
+            SmbAccountDialog().show(childFragmentManager, null)
+        }
+        binding.settingSmbClearCredentials.setOnClickListener {
+            smbModel.clear()
+        }
+    }
+
     private fun setupLocalLocationListener() = binding.settingStorageLocation.setOnClickListener {
-        locationListener.launch(storageLocation)
     }
 
     private fun setupNextcloudServerListener() = binding.settingNextcloudServer.setOnClickListener {

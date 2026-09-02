@@ -54,6 +54,8 @@ uiToolingPreview = "1.8.3"
 lifecycleRuntimeCompose = "2.9.2"
 navigationCompose = "2.9.3"
 yamlkt = "0.13.0"
+smbj = "0.13.0"
+bouncycastle = "1.78.1"
 
 [libraries]
 acra-sender-mail = { module = "ch.acra:acra-mail", version.ref = "acra" }
@@ -135,6 +137,9 @@ swiperefreshlayout = { module = "androidx.swiperefreshlayout:swiperefreshlayout"
 workRuntimeKtx = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 workTesting = { module = "androidx.work:work-testing", version.ref = "work" }
 yamlkt = { module = "net.mamoe.yamlkt:yamlkt", version.ref = "yamlkt" }
+smbj = { module = "com.hierynomus:smbj", version.ref = "smbj" }
+bouncycastle-bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
+bouncycastle-bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
 
 [bundles]
 acra = ["acra-dialog", "acra-sender-mail"]

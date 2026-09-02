@@ -29,6 +29,7 @@ With Quillpad, you can:
 - Sync notes to the file system (store notes as markdown files in a local or cloud folder)
 - Sync with Nextcloud (experimental, requires the Nextcloud Notes app installed on the Nextcloud server used for syncing)
 - Sync with WebDAV (file-based, works with Synology DSM, OpenMediaVault, TrueNAS, Nextcloud WebDAV, nginx/apache) — configurable home/away URLs + auto-detection via ping host + certificate modes (system / ignore self-signed / pinned SHA-256)
+- Sync with SMB (native, no WebDAV needed) — direct share `smb://host/share/path` via SMB2/3, same file mapping and conflict handling
 - Backup your notes to a zip file which you can restore at a later time
 - Toggle between Light and Dark mode
 - Choose between multiple color schemes
@@ -71,6 +72,32 @@ Questo fork aggiunge un backend WebDAV nativo che salva ogni nota come file `.md
 - `SSL error / pin mismatch` → verifica modalità certificato; con `Pinned` stampa `Expected <hex>, got <hex>` in logcat (`adb logcat -s WebDavBackend`).
 - `Cannot reach WebDAV host` → verifica URL, porta, firewall e che `Host rilevamento` sia pingabile (prova `ping nas.local` o `nc -zv nas.local 5006`).
 - Log: `adb logcat -s WebDavBackend SyncSettingsFragment`
+
+### SMB Sync (fork feature — branch `webdav-support` / `smb-support`)
+
+Backend SMB nativo via `smbj 0.13.0` (SMB2/3, pure Java, BouncyCastle) — nessuna dipendenza native, nessuna attivazione WebDAV.
+
+**Configurazione (Impostazioni → Sincronizzazione → SMB):**
+
+- **Host SMB:** es. `192.168.1.10` o `nas.local` (supporta anche `host:port` se mappato)
+- **Share SMB:** nome condivisione, es. `notes` → `smb://nas.local/notes`
+- **Percorso SMB:** sottocartella dentro share, es. `/` o `/notes/` (default `/`)
+- **Username / Password / Domain:** autenticazione NTLM (domain opzionale, default host)
+- Share deve essere SMB2/3 e scrivibile dall'utente (Synology: Pannello di controllo → Cartella condivisa → Modifica → Permessi)
+
+**Esempi NAS:**
+
+- **Synology DSM:** Cartella condivisa `notes` → `Host nas.local`, `Share notes`, `Percorso /`, utente DSM con permessi R/W
+- **OpenMediaVault:** SMB/CIFS → Condivisioni → `notes` su `/srv/.../notes`, `Host 192.168.1.10`, `Share notes`
+- **TrueNAS:** Sharing → SMB → `notes` path `/mnt/pool/notes`, `Host truenas.local`, `Share notes`
+
+**Note:**
+
+- ETag = `lastModifiedSeconds:size`, risoluzione conflitti timestamp 1 s come WebDAV/Nextcloud
+- `isAvailable()` prova `connect → authenticate → connectShare → list(effectiveDir)` e crea directory se manca; cache 30 s
+- `getAll()` lista via `share.list(dir)` filtrando `.md/.txt`, poi `openFile` + `readBytes` per contenuto
+- Testato con container `dperson/samba` e `smbprotocol` Python; unit test `SmbBackendTest` fa CRUD reale su `127.0.0.1:445` (skip se server non disponibile)
+- Log: `adb logcat -s SmbBackend`
 
 **Build APK:**
 

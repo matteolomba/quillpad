@@ -305,6 +305,17 @@ class MainActivity : BaseActivity() {
                                 textViewProvider.text = getString(R.string.preferences_cloud_service_disabled)
                             }
                         }
+                        CloudService.SMB -> {
+                            val cfg = org.qosp.notes.data.sync.smb.SmbConfig.fromPreferences(preferenceRepository)
+                                .filterNotNull().firstOrNull()
+                            if (cfg != null) {
+                                textViewUsername.text = cfg.username
+                                textViewProvider.text = getString(R.string.preferences_cloud_service_smb)
+                            } else {
+                                textViewUsername.text = getString(R.string.preferences_cloud_service)
+                                textViewProvider.text = getString(R.string.preferences_cloud_service_disabled)
+                            }
+                        }
 
                         CloudService.DISABLED, null -> {
                             textViewUsername.text = getString(R.string.preferences_cloud_service)

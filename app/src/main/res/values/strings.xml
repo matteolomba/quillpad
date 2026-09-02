@@ -375,6 +375,18 @@
     <string name="preferences_webdav_set_pinned_cert">Imposta fingerprint (hex o sha256/...)</string>
     <string name="preferences_webdav_info">WebDAV salva ogni nota come file .md. Configura URL casa/fuori e un host da pingare per auto-switch. Supporta certificati self-signed e pinning.</string>
     <string name="preference_webdav_clear_credentials">Cancella credenziali WebDAV</string>
+    <string name="preferences_cloud_service_smb">SMB</string>
+    <string name="preferences_smb_host">Host SMB</string>
+    <string name="preferences_smb_share">Share SMB</string>
+    <string name="preferences_smb_path">Percorso SMB</string>
+    <string name="preferences_smb_username">Username SMB</string>
+    <string name="preferences_smb_password">Password SMB</string>
+    <string name="preferences_smb_set_host">Imposta host (es. 192.168.1.10 o nas.local)</string>
+    <string name="preferences_smb_set_share">Imposta share (es. notes)</string>
+    <string name="preferences_smb_set_path">Imposta percorso (es. / o /notes/)</string>
+    <string name="preferences_smb_set_credentials">Imposta credenziali SMB</string>
+    <string name="preferences_smb_info">SMB salva ogni nota come file .md direttamente su share di rete. Richiede SMB2/3 sul NAS (Synology, OMV, TrueNAS). Nessun servizio WebDAV necessario.</string>
+    <string name="preference_smb_clear_credentials">Cancella credenziali SMB</string>
     <string name="error_report_email" translatable="false">sixface@msn.com</string>
     <!-- Widget Strings -->
     <string name="widget_description">Show your recent notes on home screen</string>

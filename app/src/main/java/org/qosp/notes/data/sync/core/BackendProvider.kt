@@ -12,6 +12,8 @@ import org.qosp.notes.data.sync.fs.StorageConfig
 import org.qosp.notes.data.sync.nextcloud.NextcloudAPIProvider
 import org.qosp.notes.data.sync.nextcloud.NextcloudBackend
 import org.qosp.notes.data.sync.nextcloud.NextcloudConfig
+import org.qosp.notes.data.sync.smb.SmbBackend
+import org.qosp.notes.data.sync.smb.SmbConfig
 import org.qosp.notes.data.sync.webdav.WebDavBackend
 import org.qosp.notes.data.sync.webdav.WebDavClientProvider
 import org.qosp.notes.data.sync.webdav.WebDavConfig
@@ -33,17 +35,23 @@ class BackendProvider(
     private val pref: StateFlow<AppPreferences?> =
         preferenceRepository.getAll().stateIn(syncingScope, SharingStarted.Eagerly, null)
 
+    private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
+
     val syncProvider: StateFlow<ISyncBackend?> = combine(
         syncService,
         NextcloudConfig.fromPreferences(preferenceRepository),
         StorageConfig.storageLocation(preferenceRepository),
         WebDavConfig.fromPreferences(preferenceRepository)
     ) { service, nextcloudConfig, storageConfig, webDavConfig ->
+        Quad(service, nextcloudConfig, storageConfig, webDavConfig)
+    }.combine(SmbConfig.fromPreferences(preferenceRepository)) { quad, smbConfig ->
+        val (service, nextcloudConfig, storageConfig, webDavConfig) = quad
         when (service) {
             CloudService.DISABLED -> null
             CloudService.NEXTCLOUD -> nextcloudConfig?.let { NextcloudBackend(nextcloudApiProvider, it) }
             CloudService.FILE_STORAGE -> storageConfig?.let { StorageBackend(context, it) }
             CloudService.WEBDAV -> webDavConfig?.let { WebDavBackend(it, webDavClientProvider) }
+            CloudService.SMB -> smbConfig?.let { SmbBackend(it) }
         }
     }.stateIn(syncingScope, SharingStarted.Eagerly, null)
 
