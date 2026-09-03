@@ -71,18 +71,25 @@ class SmbBackend(
     private fun titleFromFileName(name: String): String = name.substringBeforeLast('.')
 
     private suspend fun <T> withShare(block: suspend (DiskShare) -> T): T = withContext(Dispatchers.IO) {
-        val client = SMBClient()
+        // Bound timeouts: default smbj waits OS-default on dead hosts (slow test + sync).
+        // LAN handshake stays ~ms; unreachable hosts now fail in ~5s (connect) / 15s (ops).
+        val smbClientConfig = com.hierynomus.smbj.SmbConfig.builder()
+            .withTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+            .withSoTimeout(5, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
+        val client = SMBClient(smbClientConfig)
         var connection: com.hierynomus.smbj.connection.Connection? = null
         var session: com.hierynomus.smbj.session.Session? = null
         var share: DiskShare? = null
         try {
-            connection = client.connect(config.host)
+            val (bareHost, port) = SmbConfig.splitHostPort(config.host)
+            connection = client.connect(bareHost, port)
             val pwChars = config.getPassword().toCharArray()
             try {
                 val ac = AuthenticationContext(
                     config.username,
                     pwChars,
-                    config.domain.ifBlank { config.host }
+                    config.domain.ifBlank { bareHost }
                 )
                 session = connection.authenticate(ac)
             } finally {

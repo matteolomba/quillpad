@@ -87,5 +87,6 @@ class PreferenceRepository(
         const val SMB_USERNAME = "SMB_USERNAME"
         const val SMB_PASSWORD = "SMB_PASSWORD"
         const val SMB_DOMAIN = "SMB_DOMAIN"
+        const val SYNC_WIFI_SSIDS = "SYNC_WIFI_SSIDS"
     }
 }

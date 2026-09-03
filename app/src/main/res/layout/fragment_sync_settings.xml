@@ -42,6 +42,13 @@
                         app:iconSrc="@drawable/ic_wifi"/>
 
                     <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_sync_ssids"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_sync_ssids"
+                        app:subText="@string/preferences_sync_ssids_any"
+                        app:iconSrc="@drawable/ic_wifi"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_background_sync"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -265,6 +272,13 @@
                         android:paddingBottom="16dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_smb_url"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_smb_url"
+                        app:subText="@string/preferences_smb_set_url"
+                        app:iconSrc="@drawable/ic_web"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_smb_host"
                         android:layout_width="match_parent"

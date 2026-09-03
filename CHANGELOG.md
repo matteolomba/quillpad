@@ -17,8 +17,10 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 - `CloudService.WEBDAV` + `SMB` + `WebDavTrustMode` enum, chiavi `PreferenceRepository` cifrate (`SMB_HOST/SHARE/PATH/...`)
 - `WebDavClientProvider` con cache client e `HttpLoggingInterceptor`; `SmbBackend` con `SMBClient` per-operazione e `withShare` helper
 - Test: `WebDavBackendTest` + `SmbBackendTest` con CRUD reale su `wsgidav` (8181) e `dperson/samba` (445), `Assume` se server non disponibile, `isReturnDefaultValues=true` per `Log`
-- Credenziali separate: username e password in campi/dialog separati per WebDAV e SMB (password mai precompilata né mostrata, solo "Password impostata"); password escluse da `toString`/log e azzerate in memoria dopo uso SMB
 - Verifica connessione: righe "Verifica connessione" per WebDAV e SMB con `ValidateWebDav`/`ValidateSmb` su backend fresco (bypassa cache 30 s), esito con Toast + motivo errore esatto
+- Timeout SMB limitati (5 s connect / 15 s operazioni): host irraggiungibili falliscono in fretta; supporto `host:port` e campo URL singolo `smb://host/share/percorso`
+- Filtro SSID: con modalità Wi-Fi la sync parte solo sugli SSID elencati (vuoto = tutte); lettura best-effort con fail-open senza permesso posizione
+- i18n: nuove stringhe in inglese in `values/` + italiano in `values-it/` (prima erano solo in italiano nel default)
 - Docs: README sezioni WebDAV + SMB con esempi Synology/OMV/TrueNAS/Nextcloud e troubleshooting
 
 ### Fixed

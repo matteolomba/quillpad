@@ -1,12 +1,16 @@
 package org.qosp.notes.ui.sync
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.Toolbar
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -17,6 +21,7 @@ import org.qosp.notes.databinding.FragmentSyncSettingsBinding
 import org.qosp.notes.preferences.AppPreferences
 import org.qosp.notes.preferences.CloudService
 import org.qosp.notes.preferences.PreferenceRepository
+import org.qosp.notes.preferences.SyncMode
 import org.qosp.notes.preferences.WebDavTrustMode
 import org.qosp.notes.ui.common.BaseFragment
 import org.qosp.notes.ui.settings.SettingsViewModel
@@ -24,6 +29,7 @@ import org.qosp.notes.ui.settings.showPreferenceDialog
 import org.qosp.notes.ui.sync.nextcloud.NextcloudAccountDialog
 import org.qosp.notes.ui.sync.nextcloud.NextcloudServerDialog
 import org.qosp.notes.ui.sync.smb.SmbHostDialog
+import org.qosp.notes.ui.sync.smb.SmbUrlDialog
 import org.qosp.notes.ui.sync.smb.SmbPasswordDialog
 import org.qosp.notes.ui.sync.smb.SmbPathDialog
 import org.qosp.notes.ui.sync.smb.SmbShareDialog
@@ -66,8 +72,20 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
     private var smbShare = ""
     private var smbPath = ""
     private var smbUsername = ""
+    private var syncSsids = ""
     private var lastWebDavTest: AvailabilityStatus? = null
     private var lastSmbTest: AvailabilityStatus? = null
+
+    private val ssidPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { openSsidDialog() }
+
+    private fun openSsidDialog() {
+        SyncSsidDialog.build(syncSsids).show(childFragmentManager, null)
+    }
+
+    private fun hasLocationPermission(): Boolean = ContextCompat.checkSelfPermission(
+        requireContext(), Manifest.permission.ACCESS_FINE_LOCATION
+    ) == PackageManager.PERMISSION_GRANTED
 
     private val locationListener = registerForActivityResult(StorageLocationContract) { uri ->
         uri?.let {
@@ -98,10 +116,9 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
         setupPreferenceObservers()
         setupSyncServiceListener()
         setupSyncModeListener()
+        setupSyncSsidsListener()
         setupBackgroundSyncListener()
         setupNewNotesSyncableListener()
-
-        setupNextcloudServerListener()
         setupNextcloudAccountListener()
         setupClearNextcloudCredentialsListener()
         setupTrustCertificatesListener()
@@ -127,6 +144,7 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
             binding.layoutWebdavSettings.show(isWebDav)
             binding.layoutSmbSettings.show(isSmb)
             binding.settingSyncMode.show(isNextcloud || isWebDav || isSmb)
+            binding.settingSyncSsids.show(prefs.syncMode == SyncMode.WIFI)
             binding.settingBackgroundSync.show(isNextcloud || isWebDav || isSmb)
             binding.settingNotesSyncableByDefault.show(isNextcloud || isWebDav || isSmb)
             binding.settingTrustSelfSignedCertificate.show(isNextcloud)
@@ -163,6 +181,10 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
             binding.settingStorageLocation.subText = appName ?: getString(R.string.preferences_file_storage_select)
         }
 
+        model.getEncryptedString(PreferenceRepository.SYNC_WIFI_SSIDS).collect(viewLifecycleOwner) {
+            syncSsids = it
+            binding.settingSyncSsids.subText = it.ifEmpty { getString(R.string.preferences_sync_ssids_any) }
+        }
         // ENCRYPTED - WebDAV
         webDavModel.homeUrl.collect(viewLifecycleOwner) {
             webDavHomeUrl = it
@@ -211,14 +233,17 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
         smbModel.host.collect(viewLifecycleOwner) {
             smbHost = it
             binding.settingSmbHost.subText = it.ifEmpty { getString(R.string.preferences_smb_set_host) }
+            refreshSmbUrlRow()
         }
         smbModel.share.collect(viewLifecycleOwner) {
             smbShare = it
             binding.settingSmbShare.subText = it.ifEmpty { getString(R.string.preferences_smb_set_share) }
+            refreshSmbUrlRow()
         }
         smbModel.path.collect(viewLifecycleOwner) {
             smbPath = it
             binding.settingSmbPath.subText = it.ifEmpty { getString(R.string.preferences_smb_set_path) }
+            refreshSmbUrlRow()
         }
         smbModel.username.collect(viewLifecycleOwner) { u ->
             smbUsername = u
@@ -284,7 +309,18 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
         }
     }
 
+    private fun refreshSmbUrlRow() {
+        binding.settingSmbUrl.subText = if (smbHost.isBlank() || smbShare.isBlank()) {
+            getString(R.string.preferences_smb_set_url)
+        } else {
+            "smb://$smbHost/$smbShare${smbPath.ifBlank { "/" }}"
+        }
+    }
+
     private fun setupSmbListeners() {
+        binding.settingSmbUrl.setOnClickListener {
+            SmbUrlDialog().show(childFragmentManager, null)
+        }
         binding.settingSmbHost.setOnClickListener {
             SmbHostDialog.build(smbHost).show(childFragmentManager, null)
         }
@@ -328,6 +364,14 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
     private fun setupSyncModeListener() = binding.settingSyncMode.setOnClickListener {
         showPreferenceDialog(R.string.preferences_sync_when_on, appPreferences.syncMode) { selected ->
             model.setPreference(selected)
+        }
+    }
+
+    private fun setupSyncSsidsListener() = binding.settingSyncSsids.setOnClickListener {
+        if (hasLocationPermission()) {
+            openSsidDialog()
+        } else {
+            ssidPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
         }
     }
 

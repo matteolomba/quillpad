@@ -34,7 +34,8 @@ class BackendProvider(
     private val syncService: Flow<CloudService> = preferenceRepository.getAll().map { it.cloudService }
     private val pref: StateFlow<AppPreferences?> =
         preferenceRepository.getAll().stateIn(syncingScope, SharingStarted.Eagerly, null)
-
+    private val allowedSsids: StateFlow<List<String>> =
+        ConnectionManager.ssidsFlow(preferenceRepository).stateIn(syncingScope, SharingStarted.Eagerly, emptyList())
     private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
 
     val syncProvider: StateFlow<ISyncBackend?> = combine(
@@ -58,6 +59,7 @@ class BackendProvider(
     val isSyncing: Boolean
         get() = syncProvider.value != null && connectionManager.isConnectionAvailable(
             syncMode = pref.value?.syncMode,
-            cloudService = syncProvider.value?.type
+            cloudService = syncProvider.value?.type,
+            allowedSsids = allowedSsids.value,
         )
 }

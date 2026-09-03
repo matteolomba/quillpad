@@ -76,10 +76,11 @@ Questo fork aggiunge un backend WebDAV nativo che salva ogni nota come file `.md
 
 ### SMB Sync (fork feature — branch `webdav-support` / `smb-support`)
 
-Backend SMB nativo via `smbj 0.13.0` (SMB2/3, pure Java, BouncyCastle) — nessuna dipendenza native, nessuna attivazione WebDAV.
+Backend SMB nativo via `smbj 0.13.0` (SMB2/3, pure Java, BouncyCastle) — nessuna dipendenza nativa.
 
 **Configurazione (Impostazioni → Sincronizzazione → SMB):**
 
+- **URL SMB:** incolla `smb://nas.local/notes` per compilare host/condivisione/percorso in un colpo solo (oppure compilali sotto uno a uno).
 - **Host SMB:** es. `192.168.1.10` o `nas.local` (supporta anche `host:port` se mappato)
 - **Share SMB:** nome condivisione, es. `notes` → `smb://nas.local/notes`
 - **Percorso SMB:** sottocartella dentro share, es. `/` o `/notes/` (default `/`)
@@ -94,12 +95,14 @@ Backend SMB nativo via `smbj 0.13.0` (SMB2/3, pure Java, BouncyCastle) — nessu
 - **TrueNAS:** Sharing → SMB → `notes` path `/mnt/pool/notes`, `Host truenas.local`, `Share notes`
 
 **Note:**
-
 - ETag = `lastModifiedSeconds:size`, risoluzione conflitti timestamp 1 s come WebDAV/Nextcloud
-- `isAvailable()` prova `connect → authenticate → connectShare → list(effectiveDir)` e crea directory se manca; cache 30 s
+- Timeout limitati: 5 s connect / 15 s operazioni — host irraggiungibili falliscono in fretta invece di restare appesi
+- `isAvailable()` prova `connect → authenticate → connectShare → list(effectiveDir)` e crea directory se manca; cache 30 s (la Verifica connessione usa sempre un backend fresco)
 - `getAll()` lista via `share.list(dir)` filtrando `.md/.txt`, poi `openFile` + `readBytes` per contenuto
 - Testato con container `dperson/samba` e `smbprotocol` Python; unit test `SmbBackendTest` fa CRUD reale su `127.0.0.1:445` (skip se server non disponibile)
 - Log: `adb logcat -s SmbBackend`
+
+**Solo certi Wi-Fi (vale per tutti i backend):** con modalità `Wi-Fi` puoi limitare la sincronizzazione a SSID specifici (es. casa), separati da virgola; vuoto = qualsiasi rete. Richiede permesso posizione per leggere l\'SSID; senza, la sincronizzazione resta permessa.
 
 **Build APK:**
 

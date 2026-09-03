@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.qosp.notes.R
 import org.qosp.notes.data.repo.NoteRepository
 import org.qosp.notes.data.sync.core.AvailabilityStatus
 import org.qosp.notes.data.sync.smb.SmbConfig
@@ -16,6 +17,7 @@ import org.qosp.notes.preferences.CloudService
 import org.qosp.notes.preferences.PreferenceRepository
 
 class SmbViewModel(
+    private val applicationContext: android.content.Context,
     private val preferenceRepository: PreferenceRepository,
     private val noteRepository: NoteRepository,
     private val validateSmb: ValidateSmb,
@@ -40,7 +42,7 @@ class SmbViewModel(
         val pw = password.first()
         val d = domain.first().trim()
         if (h.isBlank() || s.isBlank() || u.isBlank() || pw.isBlank()) {
-            _testState.value = AvailabilityStatus.Unavailable("Host, share, username e password obbligatori")
+            _testState.value = AvailabilityStatus.Unavailable(applicationContext.getString(R.string.message_test_incomplete_smb))
             return@launch
         }
         _testState.value = validateSmb(SmbConfig(host = h, share = s, path = p.ifBlank { "/" }, username = u, password = pw, domain = d))
@@ -50,6 +52,21 @@ class SmbViewModel(
         val prev = host.first()
         if (norm != prev) noteRepository.deleteIdMappingsForCloudService(CloudService.SMB)
         preferenceRepository.putEncryptedStrings(PreferenceRepository.SMB_HOST to norm)
+    }
+    /** Fill host/share/path from a single `smb://host/share/path` URL. */
+    fun setUrl(parts: Triple<String, String, String>) = viewModelScope.launch {
+        val (h, s, p) = parts
+        val prevH = host.first()
+        val prevS = share.first()
+        val prevP = path.first()
+        if (h != prevH || s != prevS || p != prevP) {
+            noteRepository.deleteIdMappingsForCloudService(CloudService.SMB)
+        }
+        preferenceRepository.putEncryptedStrings(
+            PreferenceRepository.SMB_HOST to h,
+            PreferenceRepository.SMB_SHARE to s,
+            PreferenceRepository.SMB_PATH to p,
+        )
     }
     fun setShare(v: String) = viewModelScope.launch {
         val norm = v.trim().trim('/')

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.qosp.notes.R
 import org.qosp.notes.data.repo.NoteRepository
 import org.qosp.notes.data.sync.core.AvailabilityStatus
 import org.qosp.notes.data.sync.webdav.ValidateWebDav
@@ -16,11 +17,11 @@ import org.qosp.notes.preferences.CloudService
 import org.qosp.notes.preferences.PreferenceRepository
 import org.qosp.notes.preferences.WebDavTrustMode
 class WebDavViewModel(
+    private val applicationContext: android.content.Context,
     private val preferenceRepository: PreferenceRepository,
     private val noteRepository: NoteRepository,
     private val validateWebDav: ValidateWebDav,
 ) : ViewModel() {
-
     val homeUrl = preferenceRepository.getEncryptedString(PreferenceRepository.WEBDAV_URL_HOME)
     val awayUrl = preferenceRepository.getEncryptedString(PreferenceRepository.WEBDAV_URL_AWAY)
     val detectionHost = preferenceRepository.getEncryptedString(PreferenceRepository.WEBDAV_DETECTION_HOST)
@@ -44,7 +45,7 @@ class WebDavViewModel(
         val pin = pinnedCert.first()
         val trust = preferenceRepository.get<WebDavTrustMode>().first()
         if ((h.isBlank() && a.isBlank()) || u.isBlank() || p.isBlank()) {
-            _testState.value = AvailabilityStatus.Unavailable("URL, username e password obbligatori")
+            _testState.value = AvailabilityStatus.Unavailable(applicationContext.getString(R.string.message_test_incomplete_webdav))
             return@launch
         }
         _testState.value = validateWebDav(

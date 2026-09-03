@@ -31,11 +31,11 @@ class WebDavUrlHomeDialog : BaseDialog<DialogNextcloudServerBinding>() {
         dialog.setButton(AlertDialog.BUTTON_POSITIVE, getString(R.string.action_save), this) {
             val newUrl = binding.editTextServerUrl.text?.toString()?.trim().orEmpty()
             if (newUrl.isBlank()) {
-                Toast.makeText(requireContext(), "URL non può essere vuoto", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.message_field_required), Toast.LENGTH_SHORT).show()
                 return@setButton
             }
             if (!newUrl.startsWith("http://") && !newUrl.startsWith("https://")) {
-                Toast.makeText(requireContext(), "URL deve iniziare con http:// o https://", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.message_url_must_be_http), Toast.LENGTH_SHORT).show()
                 return@setButton
             }
             model.setHomeUrl(newUrl)

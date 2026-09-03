@@ -26,7 +26,7 @@ class SmbHostDialog : BaseDialog<DialogNextcloudServerBinding>() {
         binding.editTextServerUrl.setText(host)
         dialog.setButton(AlertDialog.BUTTON_POSITIVE, getString(R.string.action_save), this) {
             val v = binding.editTextServerUrl.text?.toString()?.trim().orEmpty()
-            if (v.isBlank()) { Toast.makeText(requireContext(), "Host non può essere vuoto", Toast.LENGTH_SHORT).show(); return@setButton }
+            if (v.isBlank()) { Toast.makeText(requireContext(), getString(R.string.message_field_required), Toast.LENGTH_SHORT).show(); return@setButton }
             model.setHost(v); dismiss()
         }
         binding.editTextServerUrl.requestFocusAndKeyboard()
