@@ -21,7 +21,8 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 - Timeout SMB limitati (5 s connect / 15 s operazioni): host irraggiungibili falliscono in fretta; supporto `host:port` e campo URL singolo `smb://host/share/percorso`
 - Filtro SSID: con modalità Wi-Fi la sync parte solo sugli SSID elencati (vuoto = tutte); lettura best-effort con fail-open senza permesso posizione
 - i18n: nuove stringhe in inglese in `values/` + italiano in `values-it/` (prima erano solo in italiano nel default)
-- Docs: README sezioni WebDAV + SMB con esempi Synology/OMV/TrueNAS/Nextcloud e troubleshooting
+- Home/away condiviso (`HomeAway`): anche SMB ha URL casa/fuori + host rilevamento con migrazione dai vecchi host/share/percorso; WebDAV ha riga URL completo; mapping che cambiano rete restano validi
+- Verifica connessione per tutti i backend (Nextcloud, File, WebDAV, SMB) con sezioni uniformi campi → test → clear; riga server Nextcloud di nuovo cliccabile
 
 ### Fixed
 - Ripristinati `authenticationHeaders` (Nextcloud) e `authHeaders` (WebDAV) rimossi per errore durante redazione `toString`

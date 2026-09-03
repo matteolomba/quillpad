@@ -3,9 +3,9 @@ package org.qosp.notes.data.sync.webdav
 import android.util.Base64
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import org.qosp.notes.data.sync.core.HomeAway
 import org.qosp.notes.preferences.PreferenceRepository
 import org.qosp.notes.preferences.WebDavTrustMode
-
 data class WebDavConfig(
     val homeUrl: String,
     val awayUrl: String,
@@ -29,27 +29,10 @@ data class WebDavConfig(
      * If detectionHost is blank, always use homeUrl (or awayUrl if home blank).
      * If detectionHost reachable → homeUrl, else awayUrl (fallback to homeUrl).
      */
-    suspend fun effectiveBaseUrl(): String {
-        val home = homeUrl.trim()
-        val away = awayUrl.trim()
-        val host = detectionHost.trim()
-        if (host.isEmpty()) {
-            return home.ifEmpty { away }
-        }
-        val useHome = try {
-            NetworkReachability.isHostReachable(host)
-        } catch (_: Exception) {
-            false
-        }
-        return if (useHome) {
-            home.ifEmpty { away }
-        } else {
-            away.ifEmpty { home }
-        }
-    }
+    suspend fun effectiveBaseUrl(): String =
+        HomeAway(homeUrl, awayUrl, detectionHost).effective()
 
     /**
-     * Full collection URL where notes are stored.
      * Combines effective base URL + remotePath with normalization.
      */
     suspend fun effectiveCollectionUrl(): String {

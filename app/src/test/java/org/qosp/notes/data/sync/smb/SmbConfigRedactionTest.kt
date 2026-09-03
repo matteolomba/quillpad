@@ -8,9 +8,9 @@ class SmbConfigRedactionTest {
     @Test
     fun toString_neverContainsPassword() {
         val config = SmbConfig(
-            host = "nas.local",
-            share = "notes",
-            path = "/",
+            homeUrl = "smb://nas.local/notes",
+            awayUrl = "",
+            detectionHost = "",
             username = "quill",
             password = "s3cr3t-pw",
             domain = ""

@@ -68,6 +68,20 @@ class WebDavViewModel(
         preferenceRepository.putEncryptedStrings(PreferenceRepository.WEBDAV_URL_HOME to norm)
     }
 
+    /** Quick fill: full collection URL goes to home, remote path resets (no duplication). */
+    fun setFullUrl(url: String) = viewModelScope.launch {
+        val norm = normalizeUrl(url)
+        if (norm.isBlank()) return@launch
+        val prevHome = preferenceRepository.getEncryptedString(PreferenceRepository.WEBDAV_URL_HOME).first()
+        val prevPath = preferenceRepository.getEncryptedString(PreferenceRepository.WEBDAV_REMOTE_PATH).first()
+        if (norm != prevHome || prevPath != "/") {
+            noteRepository.deleteIdMappingsForCloudService(CloudService.WEBDAV)
+        }
+        preferenceRepository.putEncryptedStrings(
+            PreferenceRepository.WEBDAV_URL_HOME to norm,
+            PreferenceRepository.WEBDAV_REMOTE_PATH to "/",
+        )
+    }
     fun setAwayUrl(url: String) = viewModelScope.launch {
         val norm = if (url.isBlank()) "" else normalizeUrl(url)
         preferenceRepository.putEncryptedStrings(PreferenceRepository.WEBDAV_URL_AWAY to norm)

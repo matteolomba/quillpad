@@ -34,6 +34,22 @@ class SmbBackend(
     private var cacheExpTime = timeSource.markNow()
     private val mutex = Mutex()
 
+    /** Resolved endpoint for the current network (home/away via detection host). */
+    private data class Endpoint(
+        val hostPort: String,
+        val bareHost: String,
+        val port: Int,
+        val share: String,
+        val dir: String,
+    )
+
+    private suspend fun endpoint(): Endpoint {
+        val (hostPort, share, path) = config.effectiveParts()
+        val (bareHost, port) = SmbConfig.splitHostPort(hostPort)
+        val dir = path.trim('/').let { if (it.isEmpty()) "" else it }
+        return Endpoint(hostPort, bareHost, port, share, dir)
+    }
+
     private val Note.smbFileName: String
         get() {
             val t = title.ifBlank { "Untitled" }.trim()
@@ -50,27 +66,26 @@ class SmbBackend(
         else -> content
     }
 
-    private fun effectiveDir(): String = config.effectivePath.trim('/').let { if (it.isEmpty()) "" else it }
-
-    private fun filePath(fileName: String): String {
-        val dir = effectiveDir()
-        return if (dir.isEmpty()) fileName else "$dir/$fileName"
-    }
+    private fun filePath(ep: Endpoint, fileName: String): String =
+        if (ep.dir.isEmpty()) fileName else "${ep.dir}/$fileName"
 
     private fun filePathFromIdStr(idStr: String): String {
-        // idStr stored as smb://host/share/path/file.md or just path
-        return if (idStr.startsWith("smb://")) {
-            // strip smb://host/share/
-            val afterShare = idStr.substringAfter("/${config.share}/", "")
-            if (afterShare.isEmpty()) idStr else afterShare
+        // idStr stored as smb://host/share/dir/file.md — strip scheme + host + share
+        // generically so mappings survive home/away host changes.
+        return if (idStr.startsWith("smb://", ignoreCase = true)) {
+            val rest = idStr.substringAfter("://")
+            val segments = rest.split('/').filter { it.isNotEmpty() }.drop(2)
+            segments.joinToString("/")
         } else idStr
     }
 
-    private fun idStrFor(fileName: String): String = "smb://${config.host}/${config.share}/${filePath(fileName)}"
+    private fun idStrFor(ep: Endpoint, fileName: String): String =
+        "smb://${ep.hostPort}/${ep.share}/${filePath(ep, fileName)}"
 
     private fun titleFromFileName(name: String): String = name.substringBeforeLast('.')
 
-    private suspend fun <T> withShare(block: suspend (DiskShare) -> T): T = withContext(Dispatchers.IO) {
+    private suspend fun <T> withShare(block: suspend (DiskShare, Endpoint) -> T): T = withContext(Dispatchers.IO) {
+        val ep = endpoint()
         // Bound timeouts: default smbj waits OS-default on dead hosts (slow test + sync).
         // LAN handshake stays ~ms; unreachable hosts now fail in ~5s (connect) / 15s (ops).
         val smbClientConfig = com.hierynomus.smbj.SmbConfig.builder()
@@ -82,26 +97,24 @@ class SmbBackend(
         var session: com.hierynomus.smbj.session.Session? = null
         var share: DiskShare? = null
         try {
-            val (bareHost, port) = SmbConfig.splitHostPort(config.host)
-            connection = client.connect(bareHost, port)
+            connection = client.connect(ep.bareHost, ep.port)
             val pwChars = config.getPassword().toCharArray()
             try {
                 val ac = AuthenticationContext(
                     config.username,
                     pwChars,
-                    config.domain.ifBlank { bareHost }
+                    config.domain.ifBlank { ep.bareHost }
                 )
                 session = connection.authenticate(ac)
             } finally {
                 java.util.Arrays.fill(pwChars, '\u0000')
             }
-            share = session.connectShare(config.share) as DiskShare
+            share = session.connectShare(ep.share) as DiskShare
             // ensure directory exists
-            val dir = effectiveDir()
-            if (dir.isNotEmpty() && !share.folderExists(dir)) {
-                try { share.mkdir(dir) } catch (_: Exception) {}
+            if (ep.dir.isNotEmpty() && !share.folderExists(ep.dir)) {
+                try { share.mkdir(ep.dir) } catch (_: Exception) {}
             }
-            block(share)
+            block(share, ep)
         } finally {
             try { share?.close() } catch (_: Exception) {}
             try { session?.logoff() } catch (_: Exception) {}
@@ -113,16 +126,15 @@ class SmbBackend(
     override suspend fun isAvailable(): AvailabilityStatus = mutex.withLock {
         if (cachedStatus != null && !cacheExpTime.hasPassedNow()) return@withLock cachedStatus!!
         val status = try {
-            withShare { share ->
+            withShare { share, ep ->
                 // Try list dir
-                val dir = effectiveDir()
                 try {
-                    share.list(dir)
+                    share.list(ep.dir)
                 } catch (e: Exception) {
                     // try to create dir then list again
-                    if (dir.isNotEmpty()) {
-                        try { share.mkdir(dir) } catch (_: Exception) {}
-                        share.list(dir)
+                    if (ep.dir.isNotEmpty()) {
+                        try { share.mkdir(ep.dir) } catch (_: Exception) {}
+                        share.list(ep.dir)
                     } else throw e
                 }
             }
@@ -131,11 +143,11 @@ class SmbBackend(
             val msg = e.message ?: e.toString()
             when {
                 msg.contains("STATUS_LOGON_FAILURE", true) || msg.contains("authentication", true) ->
-                    AvailabilityStatus.Unavailable("SMB authentication failed for ${config.username}@${config.host}")
+                    AvailabilityStatus.Unavailable("SMB authentication failed for ${config.username}")
                 msg.contains("STATUS_BAD_NETWORK_NAME", true) ->
-                    AvailabilityStatus.Unavailable("SMB share not found: ${config.share} on ${config.host}")
+                    AvailabilityStatus.Unavailable("SMB share not found")
                 msg.contains("UnknownHost", true) ->
-                    AvailabilityStatus.Unavailable("Cannot reach SMB host: ${config.host}")
+                    AvailabilityStatus.Unavailable("Cannot reach SMB host")
                 else -> AvailabilityStatus.Unavailable("SMB unavailable: $msg")
             }
         }
@@ -147,15 +159,15 @@ class SmbBackend(
     override suspend fun createNote(note: Note): SyncNote = withContext(Dispatchers.IO) {
         val fileName = note.smbFileName
         val content = note.toStorableContent()
-        val path = filePath(fileName)
-        Log.d(tag, "createNote: $fileName -> $path on ${config.host}/${config.share}")
-        withShare { share ->
+        withShare { share, ep ->
+            val path = filePath(ep, fileName)
+            Log.d(tag, "createNote: $fileName -> $path on ${ep.hostPort}/${ep.share}")
             // Ensure not exists? Overwrite if exists
             writeFile(share, path, content)
             val info = try { share.getFileInformation(path) } catch (_: Exception) { null }
             val lastMod = info?.basicInformation?.lastWriteTime?.toEpochMillis()?.div(1000) ?: (System.currentTimeMillis() / 1000)
             val etag = "${lastMod}:${content.length}"
-            SyncNote(id = 0, idStr = idStrFor(fileName), content = content, title = note.title, lastModified = lastMod, extra = etag)
+            SyncNote(id = 0, idStr = idStrFor(ep, fileName), content = content, title = note.title, lastModified = lastMod, extra = etag)
         }
     }
 
@@ -163,10 +175,10 @@ class SmbBackend(
         val oldIdStr = mapping.storageUri ?: ""
         val oldPath = filePathFromIdStr(oldIdStr)
         val newFileName = note.smbFileName
-        val newPath = filePath(newFileName)
         val content = note.toStorableContent()
-        Log.d(tag, "updateNote: $oldPath -> $newPath")
-        withShare { share ->
+        Log.d(tag, "updateNote: $oldPath -> $newFileName")
+        withShare { share, ep ->
+            val newPath = filePath(ep, newFileName)
             if (oldPath != newPath && oldPath.isNotEmpty()) {
                 // Write new, delete old
                 writeFile(share, newPath, content)
@@ -179,12 +191,12 @@ class SmbBackend(
             val info = try { share.getFileInformation(newPath) } catch (_: Exception) { null }
             val lastMod = info?.basicInformation?.lastWriteTime?.toEpochMillis()?.div(1000) ?: (System.currentTimeMillis() / 1000)
             val etag = "${lastMod}:${content.length}"
-            mapping.copy(storageUri = idStrFor(newFileName), extras = etag)
+            mapping.copy(storageUri = idStrFor(ep, newFileName), extras = etag)
         }
     }
 
     override suspend fun deleteNote(mapping: IdMapping): Boolean = try {
-        withShare { share ->
+        withShare { share, _ ->
             val path = filePathFromIdStr(mapping.storageUri ?: return@withShare false)
             try {
                 share.rm(path)
@@ -200,7 +212,7 @@ class SmbBackend(
     }
 
     override suspend fun getNote(mapping: IdMapping): SyncNote? = try {
-        withShare { share ->
+        withShare { share, ep ->
             val path = filePathFromIdStr(mapping.storageUri ?: return@withShare null)
             if (!share.fileExists(path) && !share.fileExists(path.replace("/", "\\"))) return@withShare null
             val content = readFile(share, path) ?: readFile(share, path.replace("/", "\\")) ?: return@withShare null
@@ -210,7 +222,7 @@ class SmbBackend(
             val lastMod = info?.basicInformation?.lastWriteTime?.toEpochMillis()?.div(1000) ?: mapping.extras?.substringBefore(':')?.toLongOrNull() ?: 0L
             val etag = mapping.extras ?: "${lastMod}:${content.length}"
             val title = titleFromFileName(path.substringAfterLast('/').substringAfterLast('\\'))
-            SyncNote(id = 0, idStr = mapping.storageUri ?: idStrFor(title), content = content, title = title, lastModified = lastMod, extra = etag)
+            SyncNote(id = 0, idStr = mapping.storageUri ?: idStrFor(ep, title), content = content, title = title, lastModified = lastMod, extra = etag)
         }
     } catch (e: Exception) {
         Log.e(tag, "getNote failed", e)
@@ -218,8 +230,8 @@ class SmbBackend(
     }
 
     override suspend fun getAll(): List<SyncNote>? = try {
-        withShare { share ->
-            val dir = effectiveDir()
+        withShare { share, ep ->
+            val dir = ep.dir
             val list = try { share.list(dir) } catch (e: Exception) {
                 Log.w(tag, "list failed for $dir", e)
                 return@withShare emptyList<SyncNote>()
@@ -239,7 +251,7 @@ class SmbBackend(
                     val lastMod = info.lastWriteTime.toEpochMillis() / 1000
                     val etag = "${lastMod}:${info.endOfFile}"
                     val title = titleFromFileName(name)
-                    result.add(SyncNote(id = 0, idStr = idStrFor(name), content = content, title = title, lastModified = lastMod, extra = etag))
+                    result.add(SyncNote(id = 0, idStr = idStrFor(ep, name), content = content, title = title, lastModified = lastMod, extra = etag))
                 } catch (e: Exception) {
                     Log.w(tag, "getAll: failed to read $name", e)
                 }

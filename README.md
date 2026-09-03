@@ -41,6 +41,7 @@ Questo fork aggiunge un backend WebDAV nativo che salva ogni nota come file `.md
 **Configurazione (Impostazioni → Sincronizzazione → WebDAV):**
 
 - **URL WebDAV (casa):** es. `https://nas.local:5006/notes/` o `https://192.168.1.10:8080/webdav/notes/` — base collection (con `/` finale).
+- **URL WebDAV completo:** incolla l\'URL collezione intero per compilare casa in un colpo solo (la cartella si azzera da sola, niente duplicati).
 - **URL WebDAV (fuori casa):** opzionale, es. `https://nas.example.com/notes/` — usato quando il rilevamento fallisce.
 - **Host rilevamento rete locale:** es. `192.168.1.10` o `nas.local` — l'app prova `InetAddress.isReachable` + TCP connect su porte 80/443/5006/8080 con timeout 1.5 s; se raggiungibile → usa URL casa, altrimenti URL fuori casa. Se vuoto → sempre URL casa.
 - **Username:** Basic Auth WebDAV (campo separato, salvato cifrato in EncryptedSharedPreferences).
@@ -80,25 +81,24 @@ Backend SMB nativo via `smbj 0.13.0` (SMB2/3, pure Java, BouncyCastle) — nessu
 
 **Configurazione (Impostazioni → Sincronizzazione → SMB):**
 
-- **URL SMB:** incolla `smb://nas.local/notes` per compilare host/condivisione/percorso in un colpo solo (oppure compilali sotto uno a uno).
-- **Host SMB:** es. `192.168.1.10` o `nas.local` (supporta anche `host:port` se mappato)
-- **Share SMB:** nome condivisione, es. `notes` → `smb://nas.local/notes`
-- **Percorso SMB:** sottocartella dentro share, es. `/` o `/notes/` (default `/`)
+- **URL SMB (casa):** es. `smb://nas.local/notes` — con `host:porta` se mappata
+- **URL SMB (fuori casa):** opzionale, es. `smb://nas.example.com/notes` — usato quando il rilevamento fallisce
+- **Host rilevamento rete locale:** es. `192.168.1.10` o `nas.local` — stessa logica auto-switch di WebDAV (stesso helper `HomeAway`); se vuoto → sempre URL casa
 - **Username:** campo separato, salvato cifrato in EncryptedSharedPreferences.
 - **Password:** campo separato, mai mostrata dopo il salvataggio (solo "Password impostata"); salvata cifrata, mai scritta nei log. Domain NTLM opzionale (default host).
-- **Verifica connessione:** prova subito host/share/percorso/credenziali attuali (bypassa la cache 30 s) e mostra l'errore esatto (auth fallita, share non trovata, host irraggiungibile).
+- **Verifica connessione:** prova subito gli URL/credenziali attuali (bypassa la cache 30 s) e mostra l\'errore esatto (auth fallita, share non trovata, host irraggiungibile).
 
 **Esempi NAS:**
 
-- **Synology DSM:** Cartella condivisa `notes` → `Host nas.local`, `Share notes`, `Percorso /`, utente DSM con permessi R/W
-- **OpenMediaVault:** SMB/CIFS → Condivisioni → `notes` su `/srv/.../notes`, `Host 192.168.1.10`, `Share notes`
-- **TrueNAS:** Sharing → SMB → `notes` path `/mnt/pool/notes`, `Host truenas.local`, `Share notes`
+- **Synology DSM:** Cartella condivisa `notes` → `URL smb://nas.local/notes`, utente DSM con permessi R/W
+- **OpenMediaVault:** SMB/CIFS → Condivisioni → `notes` su `/srv/.../notes`, `URL smb://192.168.1.10/notes`
+- **TrueNAS:** Sharing → SMB → `notes` path `/mnt/pool/notes`, `URL smb://truenas.local/notes`
 
 **Note:**
+
+- Tutte le sezioni (Nextcloud, File, WebDAV, SMB) hanno la stessa struttura: campi → **Verifica connessione** → cancella credenziali. La verifica usa sempre un backend fresco e mostra l\'errore esatto.
+- SMB esistenti con host/share/percorso singoli continuano a funzionare: vengono migrati logicamente a URL casa finché non compili i nuovi campi.
 - ETag = `lastModifiedSeconds:size`, risoluzione conflitti timestamp 1 s come WebDAV/Nextcloud
-- Timeout limitati: 5 s connect / 15 s operazioni — host irraggiungibili falliscono in fretta invece di restare appesi
-- `isAvailable()` prova `connect → authenticate → connectShare → list(effectiveDir)` e crea directory se manca; cache 30 s (la Verifica connessione usa sempre un backend fresco)
-- `getAll()` lista via `share.list(dir)` filtrando `.md/.txt`, poi `openFile` + `readBytes` per contenuto
 - Testato con container `dperson/samba` e `smbprotocol` Python; unit test `SmbBackendTest` fa CRUD reale su `127.0.0.1:445` (skip se server non disponibile)
 - Log: `adb logcat -s SmbBackend`
 

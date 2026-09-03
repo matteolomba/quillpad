@@ -106,12 +106,18 @@
                         app:subText="@string/preferences_nextcloud_set_your_credentials"
                         app:iconSrc="@drawable/ic_person"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_nextcloud_test"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_test_connection"
+                        app:subText="@string/preferences_test_connection_hint"
+                        app:iconSrc="@drawable/ic_sync"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_nextcloud_clear_credentials"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         app:text="@string/preference_nextcloud_clear_credentials"
                         app:iconSrc="@drawable/ic_logout"/>
-
                     <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_trust_self_signed_certificate"
                         android:layout_width="match_parent"
@@ -154,6 +160,14 @@
                         app:subText="@string/preferences_file_storage_location"
                         app:text="@string/preferences_file_storage_select"/>
 
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_storage_test"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_test_connection"
+                        app:subText="@string/preferences_test_connection_hint"
+                        app:iconSrc="@drawable/ic_sync"/>
+
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/layout_webdav_settings"
@@ -180,6 +194,13 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_webdav_url_full"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_webdav_url_full"
+                        app:subText="@string/preferences_webdav_set_url_full"
+                        app:iconSrc="@drawable/ic_web"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_webdav_url_home"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -189,7 +210,6 @@
                     <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_webdav_url_away"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
                         app:text="@string/preferences_webdav_url_away"
                         app:subText="@string/preferences_webdav_set_url_away"
                         app:iconSrc="@drawable/ic_web"/>
@@ -273,33 +293,26 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
-                        android:id="@+id/setting_smb_url"
+                        android:id="@+id/setting_smb_url_home"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:text="@string/preferences_smb_url"
-                        app:subText="@string/preferences_smb_set_url"
+                        app:text="@string/preferences_smb_url_home"
+                        app:subText="@string/preferences_smb_set_url_home"
                         app:iconSrc="@drawable/ic_web"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
-                        android:id="@+id/setting_smb_host"
+                        android:id="@+id/setting_smb_url_away"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:text="@string/preferences_smb_host"
-                        app:subText="@string/preferences_smb_set_host"
+                        app:text="@string/preferences_smb_url_away"
+                        app:subText="@string/preferences_smb_set_url_away"
                         app:iconSrc="@drawable/ic_web"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
-                        android:id="@+id/setting_smb_share"
+                        android:id="@+id/setting_smb_detection_host"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:text="@string/preferences_smb_share"
-                        app:subText="@string/preferences_smb_set_share"
-                        app:iconSrc="@drawable/ic_file"/>
-                    <org.qosp.notes.ui.utils.views.PreferenceView
-                        android:id="@+id/setting_smb_path"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:text="@string/preferences_smb_path"
-                        app:subText="@string/preferences_smb_set_path"
-                        app:iconSrc="@drawable/ic_file"/>
+                        app:text="@string/preferences_smb_detection_host"
+                        app:subText="@string/preferences_smb_set_detection_host"
+                        app:iconSrc="@drawable/ic_wifi"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_smb_username"
                         android:layout_width="match_parent"

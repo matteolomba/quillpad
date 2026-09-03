@@ -8,7 +8,7 @@ import org.qosp.notes.data.sync.core.AvailabilityStatus
 class SmbBackendTest {
     @Test
     fun testSmbIsAvailableAndCrud() = runBlocking {
-        val config = SmbConfig(host = "127.0.0.1", share = "notes", path = "/", username = "quill", password = "quill123", domain = "")
+        val config = SmbConfig(homeUrl = "smb://127.0.0.1/notes", awayUrl = "", detectionHost = "", username = "quill", password = "quill123", domain = "")
         val backend = SmbBackend(config)
         val status = backend.isAvailable()
         println("isAvailable: $status")
@@ -54,7 +54,7 @@ class SmbBackendTest {
 
     @Test
     fun testSmbNegativeAuth() = runBlocking {
-        val config = SmbConfig(host = "127.0.0.1", share = "notes", path = "/", username = "quill", password = "wrong", domain = "")
+        val config = SmbConfig(homeUrl = "smb://127.0.0.1/notes", awayUrl = "", detectionHost = "", username = "quill", password = "wrong", domain = "")
         val backend = SmbBackend(config)
         val status = backend.isAvailable()
         println("negative auth status: $status")

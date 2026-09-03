@@ -1,20 +1,30 @@
 package org.qosp.notes.ui.settings
 
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import me.msoul.datastore.EnumPreference
+import org.qosp.notes.R
 import org.qosp.notes.data.repo.NoteRepository
+import org.qosp.notes.data.sync.fs.StorageBackend
+import org.qosp.notes.data.sync.fs.StorageConfig
+import org.qosp.notes.data.sync.core.AvailabilityStatus
+import org.qosp.notes.data.sync.nextcloud.BackendValidationResult
 import org.qosp.notes.data.sync.nextcloud.NextcloudConfig
 import org.qosp.notes.preferences.CloudService
 import org.qosp.notes.preferences.PreferenceRepository
 import org.qosp.notes.preferences.SyncMode
 
 class SettingsViewModel(
+    private val applicationContext: android.content.Context,
     private val preferenceRepository: PreferenceRepository,
     private val noteRepository: NoteRepository
 ) : ViewModel() {
@@ -22,6 +32,27 @@ class SettingsViewModel(
     val appPreferences = preferenceRepository.getAll()
     val loggedInUsername = NextcloudConfig.fromPreferences(preferenceRepository).map { it?.username }
 
+    private val _storageTestState = MutableStateFlow<AvailabilityStatus?>(null)
+    val storageTestState: StateFlow<AvailabilityStatus?> = _storageTestState.asStateFlow()
+
+    /** Probe current storage location with a fresh backend (no cache). */
+    fun testStorage() = viewModelScope.launch(Dispatchers.IO) {
+        _storageTestState.value = null
+        val raw = preferenceRepository.getEncryptedString(PreferenceRepository.STORAGE_LOCATION).first()
+        if (raw.isBlank()) {
+            _storageTestState.value = AvailabilityStatus.Unavailable(
+                applicationContext.getString(R.string.preferences_file_storage_select)
+            )
+            return@launch
+        }
+        val result = StorageBackend(applicationContext, StorageConfig(raw.toUri())).validateConfig()
+        _storageTestState.value = when (result) {
+            BackendValidationResult.Success -> AvailabilityStatus.Available
+            else -> AvailabilityStatus.Unavailable(
+                applicationContext.getString(R.string.message_storage_not_accessible)
+            )
+        }
+    }
     fun <T> setPreference(pref: T) where T : Enum<T>, T : EnumPreference {
         when (pref) {
             is CloudService -> {

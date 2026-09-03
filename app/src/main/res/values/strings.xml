@@ -369,6 +369,8 @@
     <string name="preferences_webdav_pinned_cert">Certificate fingerprint (SHA-256)</string>
     <string name="preferences_webdav_set_url_home">Set home WebDAV URL</string>
     <string name="preferences_webdav_set_url_away">Set away WebDAV URL</string>
+    <string name="preferences_webdav_url_full">Full WebDAV URL</string>
+    <string name="preferences_webdav_set_url_full">Paste full URL (e.g. https://nas.local:5006/notes/)</string>
     <string name="preferences_webdav_set_detection_host">Set detection host (e.g. 192.168.1.10)</string>
     <string name="preferences_webdav_set_credentials">Set WebDAV credentials</string>
     <string name="preferences_webdav_set_username">Set WebDAV username</string>
@@ -379,16 +381,14 @@
     <string name="preferences_webdav_info">WebDAV saves each note as an .md file. Configure home/away URLs plus a host to ping for auto-switch. Supports self-signed certificates and pinning.</string>
     <string name="preference_webdav_clear_credentials">Clear WebDAV credentials</string>
     <string name="preferences_cloud_service_smb">SMB</string>
-    <string name="preferences_smb_host">SMB host</string>
-    <string name="preferences_smb_share">SMB share</string>
-    <string name="preferences_smb_path">SMB path</string>
+    <string name="preferences_smb_url_home">Home SMB URL</string>
+    <string name="preferences_smb_url_away">Away SMB URL</string>
+    <string name="preferences_smb_detection_host">Local network detection host</string>
     <string name="preferences_smb_username">SMB username</string>
     <string name="preferences_smb_password">SMB password</string>
-    <string name="preferences_smb_url">SMB URL</string>
-    <string name="preferences_smb_set_host">Set host (e.g. 192.168.1.10 or nas.local)</string>
-    <string name="preferences_smb_set_share">Set share (e.g. notes)</string>
-    <string name="preferences_smb_set_path">Set path (e.g. / or /notes/)</string>
-    <string name="preferences_smb_set_url">Paste full URL (e.g. smb://nas.local/notes)</string>
+    <string name="preferences_smb_set_url_home">Set home SMB URL (e.g. smb://nas.local/notes)</string>
+    <string name="preferences_smb_set_url_away">Set away SMB URL (optional)</string>
+    <string name="preferences_smb_set_detection_host">Set detection host (e.g. 192.168.1.10)</string>
     <string name="preferences_smb_url_invalid">Invalid SMB URL (expected smb://host/share/...)</string>
     <string name="preferences_smb_set_credentials">Set SMB credentials</string>
     <string name="preferences_smb_set_username">Set SMB username</string>
@@ -402,8 +402,10 @@
     <string name="preference_smb_clear_credentials">Clear SMB credentials</string>
     <string name="message_field_required">This field cannot be empty.</string>
     <string name="message_url_must_be_http">URL must start with http:// or https://.</string>
-    <string name="message_test_incomplete_smb">Fill in host, share, username and password first.</string>
+    <string name="message_test_incomplete_smb">Fill in SMB URL, username and password first.</string>
     <string name="message_test_incomplete_webdav">Fill in URL, username and password first.</string>
+    <string name="message_test_incomplete_nextcloud">Fill in server URL, username and password first.</string>
+    <string name="message_storage_not_accessible">Storage location not accessible — reselect the folder.</string>
     <string name="preferences_sync_ssids">Allowed Wi-Fi networks</string>
     <string name="preferences_sync_ssids_any">Any Wi-Fi network</string>
     <string name="preferences_sync_ssids_set">Set SSIDs (comma-separated, empty = any)</string>

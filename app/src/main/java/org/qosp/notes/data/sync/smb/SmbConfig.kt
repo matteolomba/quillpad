@@ -3,37 +3,47 @@ package org.qosp.notes.data.sync.smb
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import org.qosp.notes.data.sync.core.HomeAway
 import org.qosp.notes.preferences.PreferenceRepository
+import java.io.IOException
 
 data class SmbConfig(
-    val host: String,
-    val share: String,
-    val path: String,
+    val homeUrl: String,
+    val awayUrl: String,
+    val detectionHost: String,
     val username: String,
     private val password: String,
     val domain: String
 ) {
-    val effectivePath: String
-        get() = path.trim().trim('/').let { if (it.isEmpty()) "" else "$it/" }
+    /** Resolve the effective `smb://host/share/path` for current network, then split it. */
+    suspend fun effectiveParts(): Triple<String, String, String> {
+        val url = HomeAway(homeUrl, awayUrl, detectionHost).effective()
+        return parseUrl(url)
+            ?: throw IOException("Invalid SMB URL (expected smb://host/share/...): ${url.ifBlank { "<empty>" }}")
+    }
 
-    val smbUrl: String
-        get() = "smb://$host/$share/${effectivePath}"
-
-    fun filePath(fileName: String): String = "${effectivePath}$fileName"
+    fun filePathFor(fileName: String, effectivePath: String): String = "$effectivePath$fileName"
     fun getPassword(): String = password
 
     /** Host without port (for NTLM domain fallback and display). */
-    val bareHost: String get() = splitHostPort(host).first
+    fun bareHostOf(hostPort: String): String = splitHostPort(hostPort).first
 
     /** Port parsed from `host:port`, default 445. */
-    val port: Int get() = splitHostPort(host).second
+    fun portOf(hostPort: String): Int = splitHostPort(hostPort).second
 
     // NEVER leak password via data-class toString (logs, crash reports).
     override fun toString(): String =
-        "SmbConfig(host=$host, share=$share, path=$path, username=$username, password=[REDACTED], domain=$domain)"
+        "SmbConfig(homeUrl=$homeUrl, awayUrl=$awayUrl, detectionHost=$detectionHost, username=$username, password=[REDACTED], domain=$domain)"
 
     companion object {
         const val DEFAULT_PORT = 445
+
+        /** Trim + ensure `smb://` scheme. Empty stays empty (clears the field). */
+        fun normalizeUrl(raw: String): String {
+            val s = raw.trim()
+            if (s.isEmpty()) return ""
+            return if (s.startsWith("smb://", ignoreCase = true)) s else "smb://$s"
+        }
 
         /** `smb://[user@]host[:port]/share[/path]` (scheme optional). Null when host/share missing. */
         fun parseUrl(raw: String): Triple<String, String, String>? {
@@ -73,26 +83,39 @@ data class SmbConfig(
         }
 
         fun fromPreferences(preferenceRepository: PreferenceRepository): Flow<SmbConfig?> {
-            val host = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_HOST)
-            val share = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_SHARE)
-            val path = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_PATH)
+            val homeUrl = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_URL_HOME)
+            val awayUrl = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_URL_AWAY)
+            val detectionHost = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_DETECTION_HOST)
+            // Legacy single-endpoint keys: kept as fallback so existing setups keep working.
+            val legacyHost = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_HOST)
+            val legacyShare = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_SHARE)
+            val legacyPath = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_PATH)
             val username = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_USERNAME)
             val password = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_PASSWORD)
             val domain = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_DOMAIN)
 
             val stringsFlow: Flow<List<String>> = combine(
-                host, share, path, username, password, domain
+                homeUrl, awayUrl, detectionHost, legacyHost, legacyShare, legacyPath, username, password, domain
             ) { args: Array<String> -> args.toList() }
 
             return stringsFlow.map { list ->
                 val h = list[0].trim()
-                val s = list[1].trim().trim('/')
-                val p = list[2].trim()
-                val u = list[3].trim()
-                val pw = list[4]
-                val d = list[5].trim()
-                if (h.isBlank() || s.isBlank() || u.isBlank() || pw.isBlank()) null
-                else SmbConfig(host = h, share = s, path = p.ifBlank { "/" }, username = u, password = pw, domain = d)
+                val a = list[1].trim()
+                val d = list[2].trim()
+                val lh = list[3].trim()
+                val ls = list[4].trim().trim('/')
+                val lp = list[5].trim()
+                val u = list[6].trim()
+                val pw = list[7]
+                val dom = list[8].trim()
+                // Migrate legacy host/share/path to a home URL when the new keys are still empty.
+                val home = h.ifEmpty {
+                    if (lh.isNotBlank() && ls.isNotBlank()) {
+                        "smb://$lh/$ls/${lp.trim().trim('/')}/".replace("/+$/".toRegex(), "/")
+                    } else ""
+                }
+                if ((home.isBlank() && a.isBlank()) || u.isBlank() || pw.isBlank()) null
+                else SmbConfig(homeUrl = home, awayUrl = a, detectionHost = d, username = u, password = pw, domain = dom)
             }
         }
     }

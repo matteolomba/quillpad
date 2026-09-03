@@ -28,14 +28,15 @@ import org.qosp.notes.ui.settings.SettingsViewModel
 import org.qosp.notes.ui.settings.showPreferenceDialog
 import org.qosp.notes.ui.sync.nextcloud.NextcloudAccountDialog
 import org.qosp.notes.ui.sync.nextcloud.NextcloudServerDialog
-import org.qosp.notes.ui.sync.smb.SmbHostDialog
-import org.qosp.notes.ui.sync.smb.SmbUrlDialog
+import org.qosp.notes.ui.sync.nextcloud.NextcloudViewModel
+import org.qosp.notes.ui.sync.smb.SmbDetectionHostDialog
+import org.qosp.notes.ui.sync.smb.SmbUrlAwayDialog
+import org.qosp.notes.ui.sync.smb.SmbUrlHomeDialog
 import org.qosp.notes.ui.sync.smb.SmbPasswordDialog
-import org.qosp.notes.ui.sync.smb.SmbPathDialog
-import org.qosp.notes.ui.sync.smb.SmbShareDialog
 import org.qosp.notes.ui.sync.smb.SmbUsernameDialog
 import org.qosp.notes.ui.sync.smb.SmbViewModel
 import org.qosp.notes.ui.sync.webdav.WebDavDetectionHostDialog
+import org.qosp.notes.ui.sync.webdav.WebDavFullUrlDialog
 import org.qosp.notes.ui.sync.webdav.WebDavPasswordDialog
 import org.qosp.notes.ui.sync.webdav.WebDavPinnedCertDialog
 import org.qosp.notes.ui.sync.webdav.WebDavRemotePathDialog
@@ -50,6 +51,7 @@ import org.qosp.notes.ui.utils.viewBinding
 class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
     private val binding by viewBinding(FragmentSyncSettingsBinding::bind)
     private val model: SettingsViewModel by activityViewModel()
+    private val nextcloudModel: NextcloudViewModel by viewModel()
     private val webDavModel: WebDavViewModel by viewModel()
     private val smbModel: SmbViewModel by viewModel()
 
@@ -68,11 +70,13 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
     private var webDavRemotePath = ""
     private var webDavPinnedCert = ""
     private var webDavUsername = ""
-    private var smbHost = ""
-    private var smbShare = ""
-    private var smbPath = ""
+    private var smbHomeUrl = ""
+    private var smbAwayUrl = ""
+    private var smbDetectionHost = ""
     private var smbUsername = ""
     private var syncSsids = ""
+    private var lastNextcloudTest: AvailabilityStatus? = null
+    private var lastStorageTest: AvailabilityStatus? = null
     private var lastWebDavTest: AvailabilityStatus? = null
     private var lastSmbTest: AvailabilityStatus? = null
 
@@ -82,7 +86,6 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
     private fun openSsidDialog() {
         SyncSsidDialog.build(syncSsids).show(childFragmentManager, null)
     }
-
     private fun hasLocationPermission(): Boolean = ContextCompat.checkSelfPermission(
         requireContext(), Manifest.permission.ACCESS_FINE_LOCATION
     ) == PackageManager.PERMISSION_GRANTED
@@ -118,8 +121,9 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
         setupSyncModeListener()
         setupSyncSsidsListener()
         setupBackgroundSyncListener()
-        setupNewNotesSyncableListener()
+        setupNextcloudServerListener()
         setupNextcloudAccountListener()
+        setupNextcloudTestListener()
         setupClearNextcloudCredentialsListener()
         setupTrustCertificatesListener()
 
@@ -173,6 +177,22 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
                 getString(R.string.preferences_nextcloud_set_your_credentials)
             }
         }
+        nextcloudModel.testState.collect(viewLifecycleOwner) { state ->
+            if (state !== lastNextcloudTest) {
+                lastNextcloudTest = state
+                when (state) {
+                    null -> binding.settingNextcloudTest.subText = getString(R.string.preferences_test_connection_testing)
+                    is AvailabilityStatus.Available -> {
+                        binding.settingNextcloudTest.subText = getString(R.string.preferences_test_connection_success)
+                        Toast.makeText(requireContext(), getString(R.string.preferences_test_connection_success), Toast.LENGTH_SHORT).show()
+                    }
+                    is AvailabilityStatus.Unavailable -> {
+                        binding.settingNextcloudTest.subText = state.reason
+                        Toast.makeText(requireContext(), state.reason, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
 
         model.getEncryptedString(PreferenceRepository.STORAGE_LOCATION).collect(viewLifecycleOwner) { u ->
             val uri = u.toUri()
@@ -180,10 +200,21 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
             val appName = if (u.isNotBlank()) context?.let { uri.toFriendlyString(it) } else null
             binding.settingStorageLocation.subText = appName ?: getString(R.string.preferences_file_storage_select)
         }
-
-        model.getEncryptedString(PreferenceRepository.SYNC_WIFI_SSIDS).collect(viewLifecycleOwner) {
-            syncSsids = it
-            binding.settingSyncSsids.subText = it.ifEmpty { getString(R.string.preferences_sync_ssids_any) }
+        model.storageTestState.collect(viewLifecycleOwner) { state ->
+            if (state !== lastStorageTest) {
+                lastStorageTest = state
+                when (state) {
+                    null -> binding.settingStorageTest.subText = getString(R.string.preferences_test_connection_testing)
+                    is AvailabilityStatus.Available -> {
+                        binding.settingStorageTest.subText = getString(R.string.preferences_test_connection_success)
+                        Toast.makeText(requireContext(), getString(R.string.preferences_test_connection_success), Toast.LENGTH_SHORT).show()
+                    }
+                    is AvailabilityStatus.Unavailable -> {
+                        binding.settingStorageTest.subText = state.reason
+                        Toast.makeText(requireContext(), state.reason, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
         }
         // ENCRYPTED - WebDAV
         webDavModel.homeUrl.collect(viewLifecycleOwner) {
@@ -230,20 +261,17 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
                 }
             }
         }
-        smbModel.host.collect(viewLifecycleOwner) {
-            smbHost = it
-            binding.settingSmbHost.subText = it.ifEmpty { getString(R.string.preferences_smb_set_host) }
-            refreshSmbUrlRow()
+        smbModel.homeUrl.collect(viewLifecycleOwner) {
+            smbHomeUrl = it
+            binding.settingSmbUrlHome.subText = it.ifEmpty { getString(R.string.preferences_smb_set_url_home) }
         }
-        smbModel.share.collect(viewLifecycleOwner) {
-            smbShare = it
-            binding.settingSmbShare.subText = it.ifEmpty { getString(R.string.preferences_smb_set_share) }
-            refreshSmbUrlRow()
+        smbModel.awayUrl.collect(viewLifecycleOwner) {
+            smbAwayUrl = it
+            binding.settingSmbUrlAway.subText = it.ifEmpty { getString(R.string.preferences_smb_set_url_away) }
         }
-        smbModel.path.collect(viewLifecycleOwner) {
-            smbPath = it
-            binding.settingSmbPath.subText = it.ifEmpty { getString(R.string.preferences_smb_set_path) }
-            refreshSmbUrlRow()
+        smbModel.detectionHost.collect(viewLifecycleOwner) {
+            smbDetectionHost = it
+            binding.settingSmbDetectionHost.subText = it.ifEmpty { getString(R.string.preferences_smb_set_detection_host) }
         }
         smbModel.username.collect(viewLifecycleOwner) { u ->
             smbUsername = u
@@ -275,6 +303,9 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
     }
 
     private fun setupWebDavListeners() {
+        binding.settingWebdavUrlFull.setOnClickListener {
+            WebDavFullUrlDialog().show(childFragmentManager, null)
+        }
         binding.settingWebdavUrlHome.setOnClickListener {
             WebDavUrlHomeDialog.build(webDavHomeUrl).show(childFragmentManager, null)
         }
@@ -309,26 +340,15 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
         }
     }
 
-    private fun refreshSmbUrlRow() {
-        binding.settingSmbUrl.subText = if (smbHost.isBlank() || smbShare.isBlank()) {
-            getString(R.string.preferences_smb_set_url)
-        } else {
-            "smb://$smbHost/$smbShare${smbPath.ifBlank { "/" }}"
-        }
-    }
-
     private fun setupSmbListeners() {
-        binding.settingSmbUrl.setOnClickListener {
-            SmbUrlDialog().show(childFragmentManager, null)
+        binding.settingSmbUrlHome.setOnClickListener {
+            SmbUrlHomeDialog.build(smbHomeUrl).show(childFragmentManager, null)
         }
-        binding.settingSmbHost.setOnClickListener {
-            SmbHostDialog.build(smbHost).show(childFragmentManager, null)
+        binding.settingSmbUrlAway.setOnClickListener {
+            SmbUrlAwayDialog.build(smbAwayUrl).show(childFragmentManager, null)
         }
-        binding.settingSmbShare.setOnClickListener {
-            SmbShareDialog.build(smbShare).show(childFragmentManager, null)
-        }
-        binding.settingSmbPath.setOnClickListener {
-            SmbPathDialog.build(smbPath).show(childFragmentManager, null)
+        binding.settingSmbDetectionHost.setOnClickListener {
+            SmbDetectionHostDialog.build(smbDetectionHost).show(childFragmentManager, null)
         }
         binding.settingSmbUsername.setOnClickListener {
             SmbUsernameDialog.build(smbUsername).show(childFragmentManager, null)
@@ -342,6 +362,14 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
         binding.settingSmbClearCredentials.setOnClickListener {
             smbModel.clear()
         }
+    }
+
+    private fun setupNextcloudTestListener() = binding.settingNextcloudTest.setOnClickListener {
+        nextcloudModel.testConnection()
+    }
+
+    private fun setupStorageTestListener() = binding.settingStorageTest.setOnClickListener {
+        model.testStorage()
     }
 
     private fun setupLocalLocationListener() = binding.settingStorageLocation.setOnClickListener {
