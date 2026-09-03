@@ -17,6 +17,10 @@ data class NextcloudConfig(
     val authenticationHeaders: Map<String, String>
         get() = mapOf("Authorization" to credentials)
 
+    // NEVER leak password via data-class toString (logs, crash reports).
+    override fun toString(): String =
+        "NextcloudConfig(remoteAddress=$remoteAddress, username=$username, password=[REDACTED])"
+
     companion object {
         fun fromPreferences(preferenceRepository: PreferenceRepository): Flow<NextcloudConfig?> {
             val url = preferenceRepository.getEncryptedString(PreferenceRepository.NEXTCLOUD_INSTANCE_URL)

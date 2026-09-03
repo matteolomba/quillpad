@@ -371,6 +371,9 @@
     <string name="preferences_webdav_set_url_away">Imposta URL WebDAV (fuori)</string>
     <string name="preferences_webdav_set_detection_host">Imposta host rilevamento (es. 192.168.1.10)</string>
     <string name="preferences_webdav_set_credentials">Imposta credenziali WebDAV</string>
+    <string name="preferences_webdav_set_username">Imposta username WebDAV</string>
+    <string name="preferences_webdav_set_password">Imposta password WebDAV</string>
+    <string name="preferences_webdav_password_is_set">Password impostata (tocca per cambiarla)</string>
     <string name="preferences_webdav_set_remote_path">Imposta cartella (default /notes/)</string>
     <string name="preferences_webdav_set_pinned_cert">Imposta fingerprint (hex o sha256/...)</string>
     <string name="preferences_webdav_info">WebDAV salva ogni nota come file .md. Configura URL casa/fuori e un host da pingare per auto-switch. Supporta certificati self-signed e pinning.</string>
@@ -385,6 +388,13 @@
     <string name="preferences_smb_set_share">Imposta share (es. notes)</string>
     <string name="preferences_smb_set_path">Imposta percorso (es. / o /notes/)</string>
     <string name="preferences_smb_set_credentials">Imposta credenziali SMB</string>
+    <string name="preferences_smb_set_username">Imposta username SMB</string>
+    <string name="preferences_smb_set_password">Imposta password SMB</string>
+    <string name="preferences_smb_password_is_set">Password impostata (tocca per cambiarla)</string>
+    <string name="preferences_test_connection">Verifica connessione</string>
+    <string name="preferences_test_connection_hint">Prova la connessione con le impostazioni attuali</string>
+    <string name="preferences_test_connection_testing">Verifica in corso…</string>
+    <string name="preferences_test_connection_success">Connessione riuscita</string>
     <string name="preferences_smb_info">SMB salva ogni nota come file .md direttamente su share di rete. Richiede SMB2/3 sul NAS (Synology, OMV, TrueNAS). Nessun servizio WebDAV necessario.</string>
     <string name="preference_smb_clear_credentials">Cancella credenziali SMB</string>
     <string name="error_report_email" translatable="false">sixface@msn.com</string>

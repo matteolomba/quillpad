@@ -77,12 +77,17 @@ class SmbBackend(
         var share: DiskShare? = null
         try {
             connection = client.connect(config.host)
-            val ac = AuthenticationContext(
-                config.username,
-                config.getPassword().toCharArray(),
-                config.domain.ifBlank { config.host }
-            )
-            session = connection.authenticate(ac)
+            val pwChars = config.getPassword().toCharArray()
+            try {
+                val ac = AuthenticationContext(
+                    config.username,
+                    pwChars,
+                    config.domain.ifBlank { config.host }
+                )
+                session = connection.authenticate(ac)
+            } finally {
+                java.util.Arrays.fill(pwChars, '\u0000')
+            }
             share = session.connectShare(config.share) as DiskShare
             // ensure directory exists
             val dir = effectiveDir()

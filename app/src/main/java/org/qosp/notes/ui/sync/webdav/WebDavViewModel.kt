@@ -2,15 +2,23 @@ package org.qosp.notes.ui.sync.webdav
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.qosp.notes.data.repo.NoteRepository
+import org.qosp.notes.data.sync.core.AvailabilityStatus
+import org.qosp.notes.data.sync.webdav.ValidateWebDav
+import org.qosp.notes.data.sync.webdav.WebDavConfig
 import org.qosp.notes.preferences.CloudService
 import org.qosp.notes.preferences.PreferenceRepository
-
+import org.qosp.notes.preferences.WebDavTrustMode
 class WebDavViewModel(
     private val preferenceRepository: PreferenceRepository,
-    private val noteRepository: NoteRepository
+    private val noteRepository: NoteRepository,
+    private val validateWebDav: ValidateWebDav,
 ) : ViewModel() {
 
     val homeUrl = preferenceRepository.getEncryptedString(PreferenceRepository.WEBDAV_URL_HOME)
@@ -21,6 +29,37 @@ class WebDavViewModel(
     val remotePath = preferenceRepository.getEncryptedString(PreferenceRepository.WEBDAV_REMOTE_PATH)
     val pinnedCert = preferenceRepository.getEncryptedString(PreferenceRepository.WEBDAV_PINNED_CERT)
 
+    private val _testState = MutableStateFlow<AvailabilityStatus?>(null)
+    val testState: StateFlow<AvailabilityStatus?> = _testState.asStateFlow()
+
+    /** Rebuild config from CURRENT prefs and probe it with a fresh backend (no 30s cache). */
+    fun testConnection() = viewModelScope.launch(Dispatchers.IO) {
+        _testState.value = null
+        val h = homeUrl.first()
+        val a = awayUrl.first()
+        val d = detectionHost.first()
+        val u = username.first()
+        val p = password.first()
+        val rp = remotePath.first()
+        val pin = pinnedCert.first()
+        val trust = preferenceRepository.get<WebDavTrustMode>().first()
+        if ((h.isBlank() && a.isBlank()) || u.isBlank() || p.isBlank()) {
+            _testState.value = AvailabilityStatus.Unavailable("URL, username e password obbligatori")
+            return@launch
+        }
+        _testState.value = validateWebDav(
+            WebDavConfig(
+                homeUrl = h,
+                awayUrl = a,
+                detectionHost = d,
+                username = u,
+                password = p,
+                remotePath = rp.ifBlank { "/notes/" },
+                trustMode = trust,
+                pinnedCertHash = pin.takeIf { it.isNotBlank() }
+            )
+        )
+    }
     fun setHomeUrl(url: String) = viewModelScope.launch {
         val norm = normalizeUrl(url)
         val prev = preferenceRepository.getEncryptedString(PreferenceRepository.WEBDAV_URL_HOME).first()
@@ -48,6 +87,17 @@ class WebDavViewModel(
         preferenceRepository.putEncryptedStrings(PreferenceRepository.WEBDAV_PINNED_CERT to pin.trim())
     }
 
+    fun setUsername(user: String) = viewModelScope.launch {
+        val norm = user.trim()
+        if (norm.isBlank()) return@launch
+        val prevUser = preferenceRepository.getEncryptedString(PreferenceRepository.WEBDAV_USERNAME).first()
+        if (norm != prevUser) noteRepository.deleteIdMappingsForCloudService(CloudService.WEBDAV)
+        preferenceRepository.putEncryptedStrings(PreferenceRepository.WEBDAV_USERNAME to norm)
+    }
+    fun setPassword(pass: String) = viewModelScope.launch {
+        if (pass.isEmpty()) return@launch
+        preferenceRepository.putEncryptedStrings(PreferenceRepository.WEBDAV_PASSWORD to pass)
+    }
     fun setCredentials(user: String, pass: String) = viewModelScope.launch {
         val prevUser = preferenceRepository.getEncryptedString(PreferenceRepository.WEBDAV_USERNAME).first()
         if (user != prevUser) noteRepository.deleteIdMappingsForCloudService(CloudService.WEBDAV)
@@ -56,7 +106,6 @@ class WebDavViewModel(
             PreferenceRepository.WEBDAV_PASSWORD to pass
         )
     }
-
     fun clearCredentials() = viewModelScope.launch {
         preferenceRepository.putEncryptedStrings(
             PreferenceRepository.WEBDAV_URL_HOME to "",

@@ -43,8 +43,9 @@ Questo fork aggiunge un backend WebDAV nativo che salva ogni nota come file `.md
 - **URL WebDAV (casa):** es. `https://nas.local:5006/notes/` o `https://192.168.1.10:8080/webdav/notes/` — base collection (con `/` finale).
 - **URL WebDAV (fuori casa):** opzionale, es. `https://nas.example.com/notes/` — usato quando il rilevamento fallisce.
 - **Host rilevamento rete locale:** es. `192.168.1.10` o `nas.local` — l'app prova `InetAddress.isReachable` + TCP connect su porte 80/443/5006/8080 con timeout 1.5 s; se raggiungibile → usa URL casa, altrimenti URL fuori casa. Se vuoto → sempre URL casa.
-- **Username / Password:** Basic Auth WebDAV.
-- **Cartella remota:** default `/notes/` — viene appesa alla base URL (evita duplicazione se la base già termina con `/notes/`).
+- **Username:** Basic Auth WebDAV (campo separato, salvato cifrato in EncryptedSharedPreferences).
+- **Password:** campo separato, mai mostrata dopo il salvataggio (solo "Password impostata"); salvata cifrata, mai scritta nei log.
+- **Verifica connessione:** prova subito le impostazioni attuali (bypassa la cache 30 s) e mostra l'errore esatto (auth fallita, host irraggiungibile, cartella mancante, errore SSL/pin).
 - **Modalità certificato:**
   - `Sistema (sicuro)` — trust store di sistema (default)
   - `Ignora (self-signed)` — `TrustAll` + `hostnameVerifier` permissivo (per certificati autofirmati interni)
@@ -82,8 +83,9 @@ Backend SMB nativo via `smbj 0.13.0` (SMB2/3, pure Java, BouncyCastle) — nessu
 - **Host SMB:** es. `192.168.1.10` o `nas.local` (supporta anche `host:port` se mappato)
 - **Share SMB:** nome condivisione, es. `notes` → `smb://nas.local/notes`
 - **Percorso SMB:** sottocartella dentro share, es. `/` o `/notes/` (default `/`)
-- **Username / Password / Domain:** autenticazione NTLM (domain opzionale, default host)
-- Share deve essere SMB2/3 e scrivibile dall'utente (Synology: Pannello di controllo → Cartella condivisa → Modifica → Permessi)
+- **Username:** campo separato, salvato cifrato in EncryptedSharedPreferences.
+- **Password:** campo separato, mai mostrata dopo il salvataggio (solo "Password impostata"); salvata cifrata, mai scritta nei log. Domain NTLM opzionale (default host).
+- **Verifica connessione:** prova subito host/share/percorso/credenziali attuali (bypassa la cache 30 s) e mostra l'errore esatto (auth fallita, share non trovata, host irraggiungibile).
 
 **Esempi NAS:**
 

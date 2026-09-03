@@ -17,10 +17,16 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 - `CloudService.WEBDAV` + `SMB` + `WebDavTrustMode` enum, chiavi `PreferenceRepository` cifrate (`SMB_HOST/SHARE/PATH/...`)
 - `WebDavClientProvider` con cache client e `HttpLoggingInterceptor`; `SmbBackend` con `SMBClient` per-operazione e `withShare` helper
 - Test: `WebDavBackendTest` + `SmbBackendTest` con CRUD reale su `wsgidav` (8181) e `dperson/samba` (445), `Assume` se server non disponibile, `isReturnDefaultValues=true` per `Log`
+- Credenziali separate: username e password in campi/dialog separati per WebDAV e SMB (password mai precompilata né mostrata, solo "Password impostata"); password escluse da `toString`/log e azzerate in memoria dopo uso SMB
+- Verifica connessione: righe "Verifica connessione" per WebDAV e SMB con `ValidateWebDav`/`ValidateSmb` su backend fresco (bypassa cache 30 s), esito con Toast + motivo errore esatto
 - Docs: README sezioni WebDAV + SMB con esempi Synology/OMV/TrueNAS/Nextcloud e troubleshooting
+
+### Fixed
+- Ripristinati `authenticationHeaders` (Nextcloud) e `authHeaders` (WebDAV) rimossi per errore durante redazione `toString`
 
 ### Changed
 - `BackendProvider` ora combina `WebDavConfig` + `SmbConfig` via `Quad` + `combine`; `SynchronizeNotes` mappa `WEBDAV`/`SMB` via `storageUri`; `ConnectionManager` considera entrambi come servizi di rete
 - `MainActivity` drawer header gestisce `WEBDAV` e `SMB`
+
 ## [1.5.13] - 2026-09-01
 - Versione upstream

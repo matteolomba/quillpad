@@ -20,8 +20,11 @@ data class SmbConfig(
         get() = "smb://$host/$share/${effectivePath}"
 
     fun filePath(fileName: String): String = "${effectivePath}$fileName"
-
     fun getPassword(): String = password
+
+    // NEVER leak password via data-class toString (logs, crash reports).
+    override fun toString(): String =
+        "SmbConfig(host=$host, share=$share, path=$path, username=$username, password=[REDACTED], domain=$domain)"
 
     companion object {
         fun fromPreferences(preferenceRepository: PreferenceRepository): Flow<SmbConfig?> {

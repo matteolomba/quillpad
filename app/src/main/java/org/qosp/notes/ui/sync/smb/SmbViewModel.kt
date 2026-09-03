@@ -2,15 +2,23 @@ package org.qosp.notes.ui.sync.smb
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.qosp.notes.data.repo.NoteRepository
+import org.qosp.notes.data.sync.core.AvailabilityStatus
+import org.qosp.notes.data.sync.smb.SmbConfig
+import org.qosp.notes.data.sync.smb.ValidateSmb
 import org.qosp.notes.preferences.CloudService
 import org.qosp.notes.preferences.PreferenceRepository
 
 class SmbViewModel(
     private val preferenceRepository: PreferenceRepository,
-    private val noteRepository: NoteRepository
+    private val noteRepository: NoteRepository,
+    private val validateSmb: ValidateSmb,
 ) : ViewModel() {
     val host = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_HOST)
     val share = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_SHARE)
@@ -19,6 +27,24 @@ class SmbViewModel(
     val password = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_PASSWORD)
     val domain = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_DOMAIN)
 
+    private val _testState = MutableStateFlow<AvailabilityStatus?>(null)
+    val testState: StateFlow<AvailabilityStatus?> = _testState.asStateFlow()
+
+    /** Rebuild config from CURRENT prefs and probe it with a fresh backend (no 30s cache). */
+    fun testConnection() = viewModelScope.launch(Dispatchers.IO) {
+        _testState.value = null
+        val h = host.first().trim()
+        val s = share.first().trim().trim('/')
+        val p = path.first().trim()
+        val u = username.first().trim()
+        val pw = password.first()
+        val d = domain.first().trim()
+        if (h.isBlank() || s.isBlank() || u.isBlank() || pw.isBlank()) {
+            _testState.value = AvailabilityStatus.Unavailable("Host, share, username e password obbligatori")
+            return@launch
+        }
+        _testState.value = validateSmb(SmbConfig(host = h, share = s, path = p.ifBlank { "/" }, username = u, password = pw, domain = d))
+    }
     fun setHost(v: String) = viewModelScope.launch {
         val norm = v.trim()
         val prev = host.first()
@@ -39,6 +65,17 @@ class SmbViewModel(
     }
     fun setDomain(v: String) = viewModelScope.launch {
         preferenceRepository.putEncryptedStrings(PreferenceRepository.SMB_DOMAIN to v.trim())
+    }
+    fun setUsername(u: String) = viewModelScope.launch {
+        val norm = u.trim()
+        if (norm.isBlank()) return@launch
+        val prevU = username.first()
+        if (norm != prevU) noteRepository.deleteIdMappingsForCloudService(CloudService.SMB)
+        preferenceRepository.putEncryptedStrings(PreferenceRepository.SMB_USERNAME to norm)
+    }
+    fun setPassword(p: String) = viewModelScope.launch {
+        if (p.isEmpty()) return@launch
+        preferenceRepository.putEncryptedStrings(PreferenceRepository.SMB_PASSWORD to p)
     }
     fun setCredentials(u: String, p: String) = viewModelScope.launch {
         val prevU = username.first()

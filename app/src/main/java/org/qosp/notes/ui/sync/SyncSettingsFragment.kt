@@ -5,11 +5,13 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.Toast
 import androidx.appcompat.widget.Toolbar
 import androidx.core.net.toUri
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.qosp.notes.R
+import org.qosp.notes.data.sync.core.AvailabilityStatus
 import org.qosp.notes.data.sync.fs.toFriendlyString
 import org.qosp.notes.databinding.FragmentSyncSettingsBinding
 import org.qosp.notes.preferences.AppPreferences
@@ -21,17 +23,19 @@ import org.qosp.notes.ui.settings.SettingsViewModel
 import org.qosp.notes.ui.settings.showPreferenceDialog
 import org.qosp.notes.ui.sync.nextcloud.NextcloudAccountDialog
 import org.qosp.notes.ui.sync.nextcloud.NextcloudServerDialog
-import org.qosp.notes.ui.sync.smb.SmbAccountDialog
 import org.qosp.notes.ui.sync.smb.SmbHostDialog
+import org.qosp.notes.ui.sync.smb.SmbPasswordDialog
 import org.qosp.notes.ui.sync.smb.SmbPathDialog
 import org.qosp.notes.ui.sync.smb.SmbShareDialog
+import org.qosp.notes.ui.sync.smb.SmbUsernameDialog
 import org.qosp.notes.ui.sync.smb.SmbViewModel
-import org.qosp.notes.ui.sync.webdav.WebDavAccountDialog
 import org.qosp.notes.ui.sync.webdav.WebDavDetectionHostDialog
+import org.qosp.notes.ui.sync.webdav.WebDavPasswordDialog
 import org.qosp.notes.ui.sync.webdav.WebDavPinnedCertDialog
 import org.qosp.notes.ui.sync.webdav.WebDavRemotePathDialog
 import org.qosp.notes.ui.sync.webdav.WebDavUrlAwayDialog
 import org.qosp.notes.ui.sync.webdav.WebDavUrlHomeDialog
+import org.qosp.notes.ui.sync.webdav.WebDavUsernameDialog
 import org.qosp.notes.ui.sync.webdav.WebDavViewModel
 import org.qosp.notes.ui.utils.StorageLocationContract
 import org.qosp.notes.ui.utils.collect
@@ -57,16 +61,19 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
     private var webDavDetectionHost = ""
     private var webDavRemotePath = ""
     private var webDavPinnedCert = ""
+    private var webDavUsername = ""
     private var smbHost = ""
     private var smbShare = ""
     private var smbPath = ""
+    private var smbUsername = ""
+    private var lastWebDavTest: AvailabilityStatus? = null
+    private var lastSmbTest: AvailabilityStatus? = null
 
     private val locationListener = registerForActivityResult(StorageLocationContract) { uri ->
         uri?.let {
             // Get the previous location before setting the new one
             val previousLocation = storageLocation?.toString() ?: ""
             val newLocation = it.toString()
-
             // Set the new location
             model.setEncryptedString(PreferenceRepository.STORAGE_LOCATION, newLocation)
             Log.i(TAG, "Storing location: $it")
@@ -173,19 +180,34 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
             webDavRemotePath = it
             binding.settingWebdavRemotePath.subText = it.ifEmpty { getString(R.string.preferences_webdav_set_remote_path) }
         }
-        webDavModel.pinnedCert.collect(viewLifecycleOwner) {
-            webDavPinnedCert = it
-            binding.settingWebdavPinnedCert.subText = it.ifEmpty { getString(R.string.preferences_webdav_set_pinned_cert) }
-        }
-        // WebDAV username display
+        // WebDAV username display (password value NEVER shown)
         webDavModel.username.collect(viewLifecycleOwner) { u ->
-            binding.settingWebdavAccount.subText = if (u.isNotBlank()) {
-                getString(R.string.indicator_nextcloud_currently_logged_in_as, u)
+            webDavUsername = u
+            binding.settingWebdavUsername.subText = u.ifEmpty { getString(R.string.preferences_webdav_set_username) }
+        }
+        webDavModel.password.collect(viewLifecycleOwner) { p ->
+            binding.settingWebdavPassword.subText = if (p.isNotEmpty()) {
+                getString(R.string.preferences_webdav_password_is_set)
             } else {
-                getString(R.string.preferences_webdav_set_credentials)
+                getString(R.string.preferences_webdav_set_password)
             }
         }
-        // ENCRYPTED - SMB
+        webDavModel.testState.collect(viewLifecycleOwner) { state ->
+            if (state !== lastWebDavTest) {
+                lastWebDavTest = state
+                when (state) {
+                    null -> binding.settingWebdavTest.subText = getString(R.string.preferences_test_connection_testing)
+                    is AvailabilityStatus.Available -> {
+                        binding.settingWebdavTest.subText = getString(R.string.preferences_test_connection_success)
+                        Toast.makeText(requireContext(), getString(R.string.preferences_test_connection_success), Toast.LENGTH_SHORT).show()
+                    }
+                    is AvailabilityStatus.Unavailable -> {
+                        binding.settingWebdavTest.subText = state.reason
+                        Toast.makeText(requireContext(), state.reason, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
         smbModel.host.collect(viewLifecycleOwner) {
             smbHost = it
             binding.settingSmbHost.subText = it.ifEmpty { getString(R.string.preferences_smb_set_host) }
@@ -199,10 +221,30 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
             binding.settingSmbPath.subText = it.ifEmpty { getString(R.string.preferences_smb_set_path) }
         }
         smbModel.username.collect(viewLifecycleOwner) { u ->
-            binding.settingSmbAccount.subText = if (u.isNotBlank()) {
-                getString(R.string.indicator_nextcloud_currently_logged_in_as, u)
+            smbUsername = u
+            binding.settingSmbUsername.subText = u.ifEmpty { getString(R.string.preferences_smb_set_username) }
+        }
+        smbModel.password.collect(viewLifecycleOwner) { p ->
+            binding.settingSmbPassword.subText = if (p.isNotEmpty()) {
+                getString(R.string.preferences_smb_password_is_set)
             } else {
-                getString(R.string.preferences_smb_set_credentials)
+                getString(R.string.preferences_smb_set_password)
+            }
+        }
+        smbModel.testState.collect(viewLifecycleOwner) { state ->
+            if (state !== lastSmbTest) {
+                lastSmbTest = state
+                when (state) {
+                    null -> binding.settingSmbTest.subText = getString(R.string.preferences_test_connection_testing)
+                    is AvailabilityStatus.Available -> {
+                        binding.settingSmbTest.subText = getString(R.string.preferences_test_connection_success)
+                        Toast.makeText(requireContext(), getString(R.string.preferences_test_connection_success), Toast.LENGTH_SHORT).show()
+                    }
+                    is AvailabilityStatus.Unavailable -> {
+                        binding.settingSmbTest.subText = state.reason
+                        Toast.makeText(requireContext(), state.reason, Toast.LENGTH_LONG).show()
+                    }
+                }
             }
         }
     }
@@ -217,8 +259,11 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
         binding.settingWebdavDetectionHost.setOnClickListener {
             WebDavDetectionHostDialog.build(webDavDetectionHost).show(childFragmentManager, null)
         }
-        binding.settingWebdavAccount.setOnClickListener {
-            WebDavAccountDialog().show(childFragmentManager, null)
+        binding.settingWebdavUsername.setOnClickListener {
+            WebDavUsernameDialog.build(webDavUsername).show(childFragmentManager, null)
+        }
+        binding.settingWebdavPassword.setOnClickListener {
+            WebDavPasswordDialog().show(childFragmentManager, null)
         }
         binding.settingWebdavRemotePath.setOnClickListener {
             WebDavRemotePathDialog.build(webDavRemotePath).show(childFragmentManager, null)
@@ -230,6 +275,9 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
         }
         binding.settingWebdavPinnedCert.setOnClickListener {
             WebDavPinnedCertDialog.build(webDavPinnedCert).show(childFragmentManager, null)
+        }
+        binding.settingWebdavTest.setOnClickListener {
+            webDavModel.testConnection()
         }
         binding.settingWebdavClearCredentials.setOnClickListener {
             webDavModel.clearCredentials()
@@ -246,8 +294,14 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
         binding.settingSmbPath.setOnClickListener {
             SmbPathDialog.build(smbPath).show(childFragmentManager, null)
         }
-        binding.settingSmbAccount.setOnClickListener {
-            SmbAccountDialog().show(childFragmentManager, null)
+        binding.settingSmbUsername.setOnClickListener {
+            SmbUsernameDialog.build(smbUsername).show(childFragmentManager, null)
+        }
+        binding.settingSmbPassword.setOnClickListener {
+            SmbPasswordDialog().show(childFragmentManager, null)
+        }
+        binding.settingSmbTest.setOnClickListener {
+            smbModel.testConnection()
         }
         binding.settingSmbClearCredentials.setOnClickListener {
             smbModel.clear()

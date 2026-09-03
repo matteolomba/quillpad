@@ -21,6 +21,9 @@ data class WebDavConfig(
     val authHeaders: Map<String, String>
         get() = mapOf("Authorization" to credentials)
 
+    // NEVER leak password/credentials via data-class toString (logs, crash reports).
+    override fun toString(): String =
+        "WebDavConfig(homeUrl=$homeUrl, awayUrl=$awayUrl, detectionHost=$detectionHost, username=$username, password=[REDACTED], remotePath=$remotePath, trustMode=$trustMode, pinnedCertHash=${if (pinnedCertHash.isNullOrBlank()) "null" else "[SET]"})"
     /**
      * Resolve effective base URL based on home/away + detection host.
      * If detectionHost is blank, always use homeUrl (or awayUrl if home blank).

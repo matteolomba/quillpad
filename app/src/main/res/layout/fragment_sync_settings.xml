@@ -194,11 +194,18 @@
                         app:subText="@string/preferences_webdav_set_detection_host"
                         app:iconSrc="@drawable/ic_wifi"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
-                        android:id="@+id/setting_webdav_account"
+                        android:id="@+id/setting_webdav_username"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         app:text="@string/preferences_webdav_username"
-                        app:subText="@string/preferences_webdav_set_credentials"
+                        app:subText="@string/preferences_webdav_set_username"
+                        app:iconSrc="@drawable/ic_person"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_webdav_password"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_webdav_password"
+                        app:subText="@string/preferences_webdav_set_password"
                         app:iconSrc="@drawable/ic_person"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_webdav_remote_path"
@@ -220,6 +227,13 @@
                         app:text="@string/preferences_webdav_pinned_cert"
                         app:subText="@string/preferences_webdav_set_pinned_cert"
                         app:iconSrc="@drawable/ic_person"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_webdav_test"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_test_connection"
+                        app:subText="@string/preferences_test_connection_hint"
+                        app:iconSrc="@drawable/ic_sync"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_webdav_clear_credentials"
                         android:layout_width="match_parent"
@@ -273,12 +287,26 @@
                         app:subText="@string/preferences_smb_set_path"
                         app:iconSrc="@drawable/ic_file"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
-                        android:id="@+id/setting_smb_account"
+                        android:id="@+id/setting_smb_username"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         app:text="@string/preferences_smb_username"
-                        app:subText="@string/preferences_smb_set_credentials"
+                        app:subText="@string/preferences_smb_set_username"
                         app:iconSrc="@drawable/ic_person"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_smb_password"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_smb_password"
+                        app:subText="@string/preferences_smb_set_password"
+                        app:iconSrc="@drawable/ic_person"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_smb_test"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_test_connection"
+                        app:subText="@string/preferences_test_connection_hint"
+                        app:iconSrc="@drawable/ic_sync"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_smb_clear_credentials"
                         android:layout_width="match_parent"
