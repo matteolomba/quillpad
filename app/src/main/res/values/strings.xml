@@ -432,6 +432,17 @@
     <string name="preferences_sync_note_unmapped">Not linked to any remote file yet</string>
     <string name="preferences_sync_note_versions">%1$d local versions kept</string>
     <string name="preferences_sync_retry">Retry now</string>
+    <string name="preferences_sync_conflict_title">Sync conflict — both sides changed</string>
+    <string name="preferences_sync_conflict_remote">Remote “%1$s” (%2$s):\n%3$s</string>
+    <string name="preferences_sync_conflict_keep_local">Keep my version</string>
+    <string name="preferences_sync_conflict_keep_remote">Use remote version</string>
+    <string name="preferences_sync_conflict_keep_both">Keep both (duplicate mine)</string>
+    <string name="preferences_sync_conflict_copy_suffix">(copy)</string>
+    <string name="preferences_sync_conflict_resolved">Conflict resolved</string>
+    <string name="preferences_sync_conflict_failed">Action failed</string>
+    <string name="preferences_sync_version_restore_title">Restore version from %1$s?</string>
+    <string name="preferences_sync_version_restore">Restore</string>
+    <string name="preferences_sync_version_restored">Version restored</string>
     <string name="error_report_email" translatable="false">sixface@msn.com</string>
     <!-- Widget Strings -->
     <string name="widget_description">Show your recent notes on home screen</string>

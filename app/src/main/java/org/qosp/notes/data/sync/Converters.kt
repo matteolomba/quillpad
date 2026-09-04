@@ -44,3 +44,10 @@ fun SyncNote.getMapping(noteId: Long, service: CloudService) = IdMapping(
     isDeletedLocally = false,
     storageUri = idStr
 )
+
+/** Stable identity of the synced payload: title + storable content, SHA-256 hex. */
+fun Note.syncContentHash(): String {
+    val digest = java.security.MessageDigest.getInstance("SHA-256")
+    val bytes = ("$title\n${toStorableContent()}").toByteArray(Charsets.UTF_8)
+    return digest.digest(bytes).joinToString("") { "%02x".format(it) }
+}

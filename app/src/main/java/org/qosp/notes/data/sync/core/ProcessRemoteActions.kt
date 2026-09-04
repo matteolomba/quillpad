@@ -13,6 +13,7 @@ import org.qosp.notes.data.sync.core.RemoteOperation.Create
 import org.qosp.notes.data.sync.core.RemoteOperation.Delete
 import org.qosp.notes.data.sync.core.RemoteOperation.Update
 import org.qosp.notes.data.sync.getMapping
+import org.qosp.notes.data.sync.syncContentHash
 import org.qosp.notes.di.SyncScope
 import org.qosp.notes.ui.utils.Toaster
 import java.util.concurrent.ConcurrentHashMap
@@ -180,16 +181,18 @@ class ProcessRemoteActions(
         val created = syncProvider.createNote(note)
         idMappingDao.insert(created.getMapping(note.id, syncProvider.type))
         noteDao.updateLastModified(note.id, created.lastModified)
+        idMappingDao.updateSyncState(note.id, syncProvider.type, note.syncContentHash(), created.lastModified)
         true
     } catch (e: Exception) {
         Log.e(tag, "processRemoteOperation: Failed to create note ID=${note.id}: ${e.message}", e)
         throw e
     }
-
     private suspend fun updateRemote(note: Note, syncProvider: ISyncBackend): Boolean = try {
         idMappingDao.getByLocalIdAndProvider(note.id, syncProvider.type)?.let {
             val updatedMapping = syncProvider.updateNote(note, it)
             idMappingDao.update(updatedMapping)
+            // Converged now: remote mtime ≈ now, local payload is what we just pushed.
+            idMappingDao.updateSyncState(note.id, syncProvider.type, note.syncContentHash(), java.time.Instant.now().epochSecond)
         }
         true
     } catch (e: Exception) {

@@ -983,6 +983,8 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
         val overview = statusTracker.overview.value
         val (textRes, detail, colorAttr) = when {
             overview.paused -> Triple(R.string.preferences_sync_paused_status, null, android.R.attr.textColorSecondary)
+            info?.state == NoteSyncState.CONFLICT ->
+                Triple(R.string.preferences_sync_conflict_title, null, android.R.attr.colorError)
             info?.state == NoteSyncState.ERROR ->
                 Triple(R.string.preferences_sync_status_last_failed, info.detail, android.R.attr.colorError)
             info?.state == NoteSyncState.PENDING ->

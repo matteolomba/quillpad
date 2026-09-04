@@ -15,6 +15,7 @@ import org.qosp.notes.data.dao.ReminderDao
 import org.qosp.notes.data.model.Note
 import org.qosp.notes.data.model.NoteEntity
 import org.qosp.notes.data.model.NoteVersion
+import org.qosp.notes.data.sync.core.SyncNote
 import org.qosp.notes.data.sync.core.AvailabilityStatus
 import org.qosp.notes.data.sync.core.BackendProvider
 import org.qosp.notes.data.sync.core.BaseResult
@@ -33,6 +34,7 @@ import org.qosp.notes.data.sync.core.SynchronizeNotes
 import org.qosp.notes.data.sync.getMapping
 import org.qosp.notes.data.sync.toLocalNote
 import org.qosp.notes.data.sync.updateLocalNote
+import org.qosp.notes.data.sync.syncContentHash
 import org.qosp.notes.di.SyncScope
 import org.qosp.notes.preferences.CloudService
 import org.qosp.notes.preferences.SortMethod
@@ -125,8 +127,10 @@ class NoteRepositoryImpl(
                 when (action) {
                     is NoteAction.Create -> {
                         val syncNote = action.remoteNote
-                        val noteId = insertNote(syncNote.toLocalNote(defaultPinned = false), sync = false)
+                        val localNote = syncNote.toLocalNote(defaultPinned = false)
+                        val noteId = insertNote(localNote, sync = false)
                         idMappingDao.insert(syncNote.getMapping(noteId, syncProvider.type))
+                        idMappingDao.updateSyncState(noteId, syncProvider.type, localNote.syncContentHash(), syncNote.lastModified)
                         statusTracker.markSynced(noteId)
                     }
 
@@ -146,7 +150,14 @@ class NoteRepositoryImpl(
                             extras = action.remoteNote.extra
                         )
                         updateNote(note, sync = false)
+                        idMappingDao.updateSyncState(note.id, syncProvider.type, note.syncContentHash(), action.remoteNote.lastModified)
                         statusTracker.markSynced(action.note.id)
+                    }
+
+                    is NoteAction.Conflict -> {
+                        // Both sides changed: snapshot local, surface to user, do NOT overwrite.
+                        snapshotVersion(action.note, NoteVersion.ORIGIN_LOCAL_UPDATE)
+                        statusTracker.markConflict(action.note.id, action.remoteNote)
                     }
 
                     is NoteAction.Delete -> {
@@ -159,6 +170,7 @@ class NoteRepositoryImpl(
                 val failedId = when (action) {
                     is NoteAction.Create -> -1L
                     is NoteAction.Update -> action.note.id
+                    is NoteAction.Conflict -> action.note.id
                     is NoteAction.Delete -> action.note.id
                 }
                 if (failedId != -1L) statusTracker.markError(failedId, e.message ?: "Apply failed")
@@ -185,18 +197,87 @@ class NoteRepositoryImpl(
         }
     }
 
+    override suspend fun resolveConflict(noteId: Long, resolution: ConflictResolution): Boolean {
+        val remote = statusTracker.conflicts.value[noteId] ?: return false
+        val local = getById(noteId).first() ?: return false
+        val provider = backendProvider.syncProvider.value?.type ?: return false
+        return try {
+            when (resolution) {
+                ConflictResolution.KEEP_LOCAL -> {
+                    // Local becomes newer → next sync pushes it. Hash re-arms on push success.
+                    updateNotes(local.copy(modifiedDate = Instant.now().epochSecond), sync = true)
+                }
+                ConflictResolution.KEEP_REMOTE -> {
+                    applyRemoteContent(local, remote, provider)
+                }
+            }
+            statusTracker.resolveConflict(noteId)
+            true
+        } catch (e: Exception) {
+            Log.e(tag, "resolveConflict: failed for note $noteId", e)
+            statusTracker.markError(noteId, e.message ?: "Resolve failed")
+            false
+        }
+    }
+
+    override suspend fun restoreNoteVersion(noteId: Long, versionId: Long): Boolean {
+        val version = try {
+            noteVersionDao.listByNote(noteId, 100).firstOrNull { it.versionId == versionId }
+        } catch (_: Exception) {
+            null
+        } ?: return false
+        val local = getById(noteId).first() ?: return false
+        return try {
+            // Snapshot current content first — restore itself stays recoverable.
+            snapshotVersion(local, NoteVersion.ORIGIN_LOCAL_UPDATE)
+            val restored = versionToNote(local, version.title, version.content)
+            updateNotes(restored.copy(modifiedDate = Instant.now().epochSecond), sync = true)
+            true
+        } catch (e: Exception) {
+            Log.e(tag, "restoreNoteVersion: failed for note $noteId", e)
+            statusTracker.markError(noteId, e.message ?: "Restore failed")
+            false
+        }
+    }
+
+    /** Rebuild a Note from stored markdown, parsing task lists for list-type notes. */
+    private fun versionToNote(local: Note, title: String, storableContent: String): Note {
+        val base = local.copy(title = title, content = storableContent)
+        return if (local.isList) {
+            val tasks = base.mdToTaskList(storableContent)
+            base.copy(content = "", taskList = tasks, isList = true)
+        } else {
+            base
+        }
+    }
+
+    /** Overwrite local with remote content (list-aware), then mark converged. */
+    private suspend fun applyRemoteContent(local: Note, remote: SyncNote, provider: CloudService) {
+        val merged = remote.updateLocalNote(local)
+        val note = if (local.isList) {
+            val tasks = merged.mdToTaskList(merged.content)
+            merged.copy(content = "", taskList = tasks, isList = true)
+        } else {
+            merged
+        }
+        updateNote(note, sync = false)
+        idMappingDao.updateSyncState(note.id, provider, note.syncContentHash(), remote.lastModified)
+        statusTracker.markSynced(note.id)
+    }
+
     private fun applyRemoteUpdates(remoteUpdates: List<NoteAction>) {
         for (action in remoteUpdates) {
             try {
                 when (action) {
                     is NoteAction.Create -> processRemoteActions(action.note.id, Create(action.note))
                     is NoteAction.Update -> processRemoteActions(action.note.id, Update(action.note))
+                    is NoteAction.Conflict -> Unit // resolved explicitly via resolveConflict
                     is NoteAction.Delete -> processRemoteActions(action.note.id, Delete(action.note))
                 }
             } catch (e: Exception) {
                 Log.e(tag, "applyRemoteUpdates: Failed to apply action $action: ${e.message}")
             }
-        }
+    }
     }
 
     private suspend fun applyMappingChanges(syncResult: SyncNotesResult, syncProvider: ISyncBackend) {
@@ -273,6 +354,7 @@ class NoteRepositoryImpl(
         Log.d(tag, "deleteNotes: Permanently deleting ${notes.size} notes")
         val array = notes.map { it.toEntity() }.toTypedArray()
         noteDao.delete(*array)
+        noteVersionDao.deleteByNoteId(*notes.map { it.id }.toLongArray())
         if (sync) notes.filterNot { it.isLocalOnly }.forEach {
             processRemoteActions(it.id, Delete(it))
         }
@@ -289,6 +371,7 @@ class NoteRepositoryImpl(
         val noteIds = noteDao.getDeleted(defaultOf()).first().map { it.id }.toLongArray()
         Log.d(tag, "permanentlyDeleteNotesInBin: Permanently deleting ${noteIds.size} notes from bin")
         idMappingDao.deleteByLocalId(*noteIds)
+        noteVersionDao.deleteByNoteId(*noteIds)
         noteDao.permanentlyDeleteNotesInBin()
     }
 

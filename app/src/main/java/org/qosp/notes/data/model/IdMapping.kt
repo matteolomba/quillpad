@@ -25,4 +25,7 @@ data class IdMapping(
     val isDeletedLocally: Boolean,
     val isBeingUpdated: Boolean = false,
     val storageUri: String? = null,
+    val lastSyncedHash: String? = null,
+    /** Epoch seconds both sides agreed on at the last converged sync. */
+    val lastSyncedAt: Long = 0L,
 ) : Parcelable

@@ -18,6 +18,10 @@ interface NoteRepository {
     suspend fun permanentlyDeleteNotesInBin()
 
     suspend fun syncNotes(): BaseResult
+    /** Resolve an open sync conflict. KEEP_BOTH is orchestrated by the caller (duplicate + KEEP_REMOTE). */
+    suspend fun resolveConflict(noteId: Long, resolution: ConflictResolution): Boolean
+    /** Replace local content with a stored version (snapshots current first) and push. */
+    suspend fun restoreNoteVersion(noteId: Long, versionId: Long): Boolean
     fun getById(noteId: Long): Flow<Note?>
     fun getDeleted(sortMethod: SortMethod = defaultOf()): Flow<List<Note>>
     fun getArchived(sortMethod: SortMethod = defaultOf()): Flow<List<Note>>
@@ -29,4 +33,9 @@ interface NoteRepository {
     fun getNotesWithoutNotebook(sortMethod: SortMethod = defaultOf()): Flow<List<Note>>
     suspend fun getNotesByCloudService(provider: CloudService): Map<IdMapping, Note?>
     suspend fun deleteIdMappingsForCloudService(cloudService: CloudService)
+}
+
+enum class ConflictResolution {
+    KEEP_LOCAL,
+    KEEP_REMOTE,
 }

@@ -362,6 +362,17 @@
     <string name="preferences_sync_note_unmapped">Non ancora collegata a file remoti</string>
     <string name="preferences_sync_note_versions">%1$d versioni locali conservate</string>
     <string name="preferences_sync_retry">Riprova ora</string>
+    <string name="preferences_sync_conflict_title">Conflitto sync — modificata da entrambe le parti</string>
+    <string name="preferences_sync_conflict_remote">Remota “%1$s” (%2$s):\n%3$s</string>
+    <string name="preferences_sync_conflict_keep_local">Tieni la mia versione</string>
+    <string name="preferences_sync_conflict_keep_remote">Usa la versione remota</string>
+    <string name="preferences_sync_conflict_keep_both">Tieni entrambe (duplica la mia)</string>
+    <string name="preferences_sync_conflict_copy_suffix">(copia)</string>
+    <string name="preferences_sync_conflict_resolved">Conflitto risolto</string>
+    <string name="preferences_sync_conflict_failed">Operazione fallita</string>
+    <string name="preferences_sync_version_restore_title">Ripristinare la versione del %1$s?</string>
+    <string name="preferences_sync_version_restore">Ripristina</string>
+    <string name="preferences_sync_version_restored">Versione ripristinata</string>
     <string name="message_certificates_invalid">Errore del certificato: abilitare \"Considera attendibile in certificato autofirmato\" per continuare.</string>
     <string name="preferences_default_editor_mode_view">Modalità visualizzazione</string>
     <string name="preferences_default_editor_mode_edit">Modalità modifica</string>

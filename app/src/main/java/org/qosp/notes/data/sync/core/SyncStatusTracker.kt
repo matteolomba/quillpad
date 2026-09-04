@@ -10,6 +10,7 @@ enum class NoteSyncState {
     SYNCED,
     PENDING,
     ERROR,
+    CONFLICT,
 }
 
 data class NoteSyncInfo(
@@ -23,6 +24,7 @@ data class SyncOverview(
     val lastError: String? = null,
     val pendingCount: Int = 0,
     val errorCount: Int = 0,
+    val conflictCount: Int = 0,
     val paused: Boolean = false,
 )
 
@@ -33,9 +35,12 @@ data class SyncOverview(
 class SyncStatusTracker {
     private val _overview = MutableStateFlow(SyncOverview())
     val overview: StateFlow<SyncOverview> = _overview.asStateFlow()
-
     private val _notes = MutableStateFlow<Map<Long, NoteSyncInfo>>(emptyMap())
     val notes: StateFlow<Map<Long, NoteSyncInfo>> = _notes.asStateFlow()
+
+    /** Remote side of each open conflict (in-memory; re-detected on next sync if lost). */
+    private val _conflicts = MutableStateFlow<Map<Long, SyncNote>>(emptyMap())
+    val conflicts: StateFlow<Map<Long, SyncNote>> = _conflicts.asStateFlow()
 
     fun markPending(noteId: Long) = setNote(noteId, NoteSyncInfo(NoteSyncState.PENDING, null))
 
@@ -43,6 +48,16 @@ class SyncStatusTracker {
 
     fun markError(noteId: Long, reason: String) =
         setNote(noteId, NoteSyncInfo(NoteSyncState.ERROR, reason.take(300)))
+
+    fun markConflict(noteId: Long, remote: SyncNote) {
+        _conflicts.update { it + (noteId to remote) }
+        setNote(noteId, NoteSyncInfo(NoteSyncState.CONFLICT, null))
+    }
+
+    fun resolveConflict(noteId: Long) {
+        _conflicts.update { it - noteId }
+        if (_notes.value[noteId]?.state == NoteSyncState.CONFLICT) clearNote(noteId)
+    }
 
     fun clearNote(noteId: Long) {
         _notes.update { it - noteId }
@@ -66,13 +81,13 @@ class SyncStatusTracker {
         _notes.update { it + (noteId to info) }
         refreshCounts()
     }
-
     private fun refreshCounts() {
         val values = _notes.value.values
         _overview.update {
             it.copy(
                 pendingCount = values.count { v -> v.state == NoteSyncState.PENDING },
                 errorCount = values.count { v -> v.state == NoteSyncState.ERROR },
+                conflictCount = values.count { v -> v.state == NoteSyncState.CONFLICT },
             )
         }
     }

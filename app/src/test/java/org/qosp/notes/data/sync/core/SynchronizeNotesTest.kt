@@ -16,6 +16,7 @@ import org.junit.Test
 import org.qosp.notes.data.model.IdMapping
 import org.qosp.notes.data.model.Note
 import org.qosp.notes.data.repo.IdMappingRepository
+import org.qosp.notes.data.sync.syncContentHash
 import org.qosp.notes.preferences.CloudService
 
 class SynchronizeNotesTest {
@@ -333,5 +334,89 @@ class SynchronizeNotesTest {
         // Then
         assertEquals(0, result.localUpdates.size)
         assertEquals(0, result.remoteUpdates.size)
+    }
+
+    // ---- Conflict detection (last-synced hash) ----
+
+    private fun armedMapping(localId: Long, hash: String, at: Long) = IdMapping(
+        localNoteId = localId,
+        remoteNoteId = null,
+        provider = CloudService.WEBDAV,
+        extras = null,
+        isDeletedLocally = false,
+        storageUri = "webdav://nas/notes/note.md",
+        lastSyncedHash = hash,
+        lastSyncedAt = at,
+    )
+
+    @Test
+    fun `both sides changed since sync produces Conflict`() = runTest {
+        val syncedHash = Note(title = "T", content = "original").syncContentHash()
+        val localNote = Note(id = 1L, title = "T", content = "local edit", modifiedDate = 105L)
+        val remoteNote = SyncNote(id = 0L, idStr = "webdav://nas/notes/note.md", title = "T", lastModified = 110L, content = "remote edit")
+        coEvery { idMappingRepository.getAllByProvider(CloudService.WEBDAV) } returns
+            listOf(armedMapping(1L, syncedHash, 100L))
+
+        val result = synchronizeNotes(listOf(localNote), listOf(remoteNote), CloudService.WEBDAV)
+
+        assertEquals(1, result.localUpdates.size)
+        val action = result.localUpdates[0] as NoteAction.Conflict
+        assertEquals(localNote, action.note)
+        assertEquals(remoteNote, action.remoteNote)
+    }
+
+    @Test
+    fun `only remote changed produces Update not Conflict`() = runTest {
+        val localNote = Note(id = 1L, title = "T", content = "same", modifiedDate = 105L)
+        val remoteNote = SyncNote(id = 0L, idStr = "webdav://nas/notes/note.md", title = "T", lastModified = 110L, content = "remote edit")
+        coEvery { idMappingRepository.getAllByProvider(CloudService.WEBDAV) } returns
+            listOf(armedMapping(1L, localNote.syncContentHash(), 100L))
+
+        val result = synchronizeNotes(listOf(localNote), listOf(remoteNote), CloudService.WEBDAV)
+
+        assertEquals(1, result.localUpdates.size)
+        result.localUpdates[0] as NoteAction.Update
+    }
+
+    @Test
+    fun `legacy mapping without hash never conflicts`() = runTest {
+        val localNote = Note(id = 1L, title = "T", content = "local edit", modifiedDate = 105L)
+        val remoteNote = SyncNote(id = 0L, idStr = "webdav://nas/notes/note.md", title = "T", lastModified = 110L, content = "remote edit")
+        coEvery { idMappingRepository.getAllByProvider(CloudService.WEBDAV) } returns
+            listOf(
+                IdMapping(
+                    localNoteId = 1L, remoteNoteId = null, provider = CloudService.WEBDAV,
+                    extras = null, isDeletedLocally = false, storageUri = "webdav://nas/notes/note.md",
+                )
+            )
+
+        val result = synchronizeNotes(listOf(localNote), listOf(remoteNote), CloudService.WEBDAV)
+
+        assertEquals(1, result.localUpdates.size)
+        result.localUpdates[0] as NoteAction.Update
+    }
+
+    @Test
+    fun `remote older than last sync is not a conflict`() = runTest {
+        val syncedHash = Note(title = "T", content = "original").syncContentHash()
+        val localNote = Note(id = 1L, title = "T", content = "local edit", modifiedDate = 110L)
+        val remoteNote = SyncNote(id = 0L, idStr = "webdav://nas/notes/note.md", title = "T", lastModified = 104L, content = "remote edit")
+        coEvery { idMappingRepository.getAllByProvider(CloudService.WEBDAV) } returns
+            listOf(armedMapping(1L, syncedHash, 120L))
+
+        val result = synchronizeNotes(listOf(localNote), listOf(remoteNote), CloudService.WEBDAV)
+
+        // Local (110) is newer than remote (104) → push, no conflict.
+        assertEquals(0, result.localUpdates.size)
+        assertEquals(1, result.remoteUpdates.size)
+        result.remoteUpdates[0] as NoteAction.Update
+    }
+    @Test
+    fun `syncContentHash is stable and content-sensitive`() {
+        val a = Note(title = "T", content = "hello")
+        val b = Note(title = "T", content = "hello")
+        val c = Note(title = "T", content = "bye")
+        assertEquals(a.syncContentHash(), b.syncContentHash())
+        assert(a.syncContentHash() != c.syncContentHash())
     }
 }

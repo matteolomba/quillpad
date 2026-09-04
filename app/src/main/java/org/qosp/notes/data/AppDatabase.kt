@@ -30,7 +30,7 @@ import org.qosp.notes.data.model.Tag
         IdMapping::class,
         NoteVersion::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true
 )
 @TypeConverters(DatabaseConverters::class)
@@ -93,6 +93,15 @@ abstract class AppDatabase : RoomDatabase() {
                     )
                     execSQL("CREATE INDEX IF NOT EXISTS note_versions_note_index ON note_versions (noteId)")
                     execSQL("CREATE INDEX IF NOT EXISTS note_versions_note_time_index ON note_versions (noteId, createdAt)")
+                }
+            }
+        }
+
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.apply {
+                    execSQL("ALTER TABLE cloud_ids ADD COLUMN lastSyncedHash TEXT")
+                    execSQL("ALTER TABLE cloud_ids ADD COLUMN lastSyncedAt INTEGER NOT NULL DEFAULT (0)")
                 }
             }
         }

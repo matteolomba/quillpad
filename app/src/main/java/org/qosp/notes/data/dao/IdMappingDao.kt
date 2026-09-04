@@ -19,6 +19,9 @@ interface IdMappingDao {
     @Query("UPDATE cloud_ids SET extras = :extras WHERE localNoteId = :localId AND provider = :cloudService")
     suspend fun updateNoteExtras(localId: Long, cloudService: CloudService, extras: String?)
 
+    @Query("UPDATE cloud_ids SET lastSyncedHash = :hash, lastSyncedAt = :at WHERE localNoteId = :localId AND provider = :cloudService")
+    suspend fun updateSyncState(localId: Long, cloudService: CloudService, hash: String, at: Long)
+
     @Query("DELETE FROM cloud_ids WHERE localNoteId IN (:ids)")
     suspend fun deleteByLocalId(vararg ids: Long)
 

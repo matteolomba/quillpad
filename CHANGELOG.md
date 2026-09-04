@@ -24,7 +24,9 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 - Home/away condiviso (`HomeAway`): anche SMB ha URL casa/fuori + host rilevamento con migrazione dai vecchi host/share/percorso; WebDAV ha riga URL completo; mapping che cambiano rete restano validi
 - Verifica connessione per tutti i backend (Nextcloud, File, WebDAV, SMB) con sezioni uniformi campi → test → clear; riga server Nextcloud di nuovo cliccabile
 - Versioni locali: snapshot automatico prima che la sync sovrascriva/cestini una nota (`note_versions`, cap 5/nota, migration 5→6); conteggio nel dialog stato sync
-- Dialog stato sync per-nota dall'editor con retry manuale; indicatore chip nell'editor (ok/pending/errore)
+- Rilevamento conflitti veri: `lastSyncedHash`/`lastSyncedAt` per mapping (migration 6→7); remoto+locale modificati → stato CONFLICT senza overwrite, risoluzione Tieni mia / Usa remota / Tieni entrambe dal dialog
+- Restore versioni: lista nel dialog nota con anteprima, snapshot del corrente prima del restore, push immediato, cascata su delete definitiva
+- Dialog stato sync per-nota dall'editor con retry manuale; indicatore chip nell'editor (ok/pending/errore/conflitto)
 
 ### Fixed
 - SMB: `withShare` non autenticava mai la sessione (`session` restava null) — ora `connection.authenticate(ac)` con password azzerata dopo l'uso

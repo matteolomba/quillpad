@@ -5,6 +5,7 @@ import org.qosp.notes.data.model.IdMapping
 import org.qosp.notes.data.model.Note
 import org.qosp.notes.data.repo.IdMappingRepository
 import org.qosp.notes.data.sync.getMapping
+import org.qosp.notes.data.sync.syncContentHash
 import org.qosp.notes.preferences.CloudService
 import kotlin.math.abs
 
@@ -61,9 +62,14 @@ class SynchronizeNotes(private val idMappingRepository: IdMappingRepository) {
                                 logDebug("Local note (${localNote.title}) is newer ${localNote.modifiedDate}, ${remoteNote.lastModified}")
                                 remoteUpdates.add(NoteAction.Update(localNote, remoteNote))
                             } else if (localNote.modifiedDate < remoteNote.lastModified) {
-                                // Remote note is newer, update local
-                                logDebug("Remote note(${remoteNote.title}) is newer ${remoteNote.lastModified}, ${localNote.modifiedDate}")
-                                localUpdates.add(NoteAction.Update(localNote, remoteNote))
+                                // Remote is newer: pull, unless local also changed since last sync → conflict.
+                                if (isConflict(mapping, localNote, remoteNote)) {
+                                    logDebug("Conflict on ${localNote.title}: both sides changed")
+                                    localUpdates.add(NoteAction.Conflict(localNote, remoteNote))
+                                } else {
+                                    logDebug("Remote note(${remoteNote.title}) is newer ${remoteNote.lastModified}, ${localNote.modifiedDate}")
+                                    localUpdates.add(NoteAction.Update(localNote, remoteNote))
+                                }
                             }
                             // If equal, no action needed
                         } else {
@@ -129,8 +135,13 @@ class SynchronizeNotes(private val idMappingRepository: IdMappingRepository) {
                     if (remoteNote != null) {
                         // Both local and remote notes exist with the same title, compare last modified times
                         if (abs(localNote.modifiedDate - remoteNote.lastModified) <= 1) {
-                            // About the same note, just create mapping
-                            mappingUpdates.add(remoteNote.getMapping(localNote.id, service))
+                            // About the same note, just create mapping (already converged → arm conflict detection).
+                            mappingUpdates.add(
+                                remoteNote.getMapping(localNote.id, service).copy(
+                                    lastSyncedHash = localNote.syncContentHash(),
+                                    lastSyncedAt = remoteNote.lastModified,
+                                )
+                            )
                         } else if (localNote.modifiedDate > remoteNote.lastModified) {
                             // Local note is newer, update remote
                             logDebug("Local note (${localNote.title}) is newer ${localNote.modifiedDate}, ${remoteNote.lastModified}")
@@ -171,14 +182,26 @@ class SynchronizeNotes(private val idMappingRepository: IdMappingRepository) {
         }
         return SyncNotesResult(localUpdates, remoteUpdates, mappingUpdates)
     }
+
+    /**
+     * True conflict: remote changed after the last converged sync AND the local
+     * payload differs from what that sync recorded. Null hash (legacy mapping)
+     * or unchanged local side → not a conflict, newer side wins as before.
+     */
+    private fun isConflict(mapping: IdMapping, localNote: Note, remoteNote: SyncNote): Boolean {
+        val syncedHash = mapping.lastSyncedHash ?: return false
+        if (remoteNote.lastModified <= mapping.lastSyncedAt + 1) return false
+        return localNote.syncContentHash() != syncedHash
+    }
 }
 
 sealed interface NoteAction {
     data class Create(val note: Note, val remoteNote: SyncNote) : NoteAction
     data class Update(val note: Note, val remoteNote: SyncNote) : NoteAction
     data class Delete(val note: Note, val remoteNote: SyncNote) : NoteAction
+    /** Both sides changed since the last converged sync — needs user resolution. */
+    data class Conflict(val note: Note, val remoteNote: SyncNote) : NoteAction
 }
-
 data class SyncNotesResult(
     val localUpdates: List<NoteAction>,
     val remoteUpdates: List<NoteAction>,
