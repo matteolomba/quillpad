@@ -264,6 +264,45 @@ class SmbBackend(
         Log.e(tag, "getAll failed", e)
         null
     }
+    /**
+     * Write/read/delete probe with a dotfile the sync listing ignores
+     * ([getAll] skips dotfiles and non-.md/.txt). Null = fully writable,
+     * else a short human-readable reason (used by the connection check).
+     */
+    suspend fun probePermissions(): String? = withContext(Dispatchers.IO) {
+        val probe = ".quillpad-probe-${System.currentTimeMillis()}.probe"
+        val content = "quillpad write probe"
+        var path = probe
+        try {
+            withShare { share, ep ->
+                path = filePath(ep, probe)
+                try {
+                    writeFile(share, path, content)
+                } catch (e: Exception) {
+                    throw java.io.IOException("SMB write denied ($probe): ${e.message?.take(160)}")
+                }
+                val read = try {
+                    readFile(share, path)
+                } catch (e: Exception) {
+                    throw java.io.IOException("SMB read failed ($probe): ${e.message?.take(160)}")
+                }
+                if (read != content) throw java.io.IOException("SMB read-back mismatch ($probe)")
+                val deleted = try {
+                    share.rm(path); true
+                } catch (_: Exception) {
+                    try { share.rm(path.replace("/", "\\")); true } catch (_: Exception) { false }
+                }
+                if (!deleted) throw java.io.IOException("SMB delete denied ($probe)")
+            }
+            null
+        } catch (e: Exception) {
+            // Best-effort cleanup, then report. Never throws.
+            try {
+                withShare { share, _ -> try { share.rm(path) } catch (_: Exception) {} }
+            } catch (_: Exception) {}
+            e.message ?: "SMB permission probe failed"
+        }
+    }
 
     private fun writeFile(share: DiskShare, path: String, content: String) {
         val bytes = content.toByteArray(Charsets.UTF_8)

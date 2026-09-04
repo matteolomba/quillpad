@@ -60,6 +60,20 @@ class SmbBackendTest {
         println("negative auth status: $status")
         assertTrue(status is AvailabilityStatus.Unavailable)
     }
+
+    @Test
+    fun testValidateFullAccessAndReadOnlyDenial() = runBlocking {
+        val rw = SmbConfig(homeUrl = "smb://127.0.0.1/notes", awayUrl = "", detectionHost = "", username = "quill", password = "quill123", domain = "")
+        val ok = ValidateSmb()(rw)
+        println("validate rw: $ok")
+        org.junit.Assume.assumeTrue("SMB server not available, skipping: $ok", ok is AvailabilityStatus.Available)
+
+        val ro = SmbConfig(homeUrl = "smb://127.0.0.1/notesro", awayUrl = "", detectionHost = "", username = "quill", password = "quill123", domain = "")
+        val denied = ValidateSmb()(ro)
+        println("validate ro: $denied")
+        assertTrue(denied is AvailabilityStatus.Unavailable)
+        assertTrue((denied as AvailabilityStatus.Unavailable).reason.contains("denied", ignoreCase = true))
+    }
 }
 
 fun org.qosp.notes.data.sync.core.SyncNote.getMapping(noteId: Long, service: org.qosp.notes.preferences.CloudService): org.qosp.notes.data.model.IdMapping {

@@ -12,7 +12,16 @@ class ValidateWebDav(
 ) {
     suspend operator fun invoke(config: WebDavConfig): AvailabilityStatus {
         return try {
-            WebDavBackend(config, clientProvider).isAvailable()
+            val backend = WebDavBackend(config, clientProvider)
+            when (val status = backend.isAvailable()) {
+                is AvailabilityStatus.Unavailable -> status
+                is AvailabilityStatus.Available -> {
+                    // Reachable is not enough: prove we can write, read back and delete.
+                    backend.probePermissions()?.let {
+                        AvailabilityStatus.Unavailable(it)
+                    } ?: AvailabilityStatus.Available
+                }
+            }
         } catch (e: Exception) {
             AvailabilityStatus.Unavailable("WebDAV check failed: ${e.message ?: "Unknown error"}")
         }

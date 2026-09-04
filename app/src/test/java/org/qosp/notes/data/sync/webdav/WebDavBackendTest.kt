@@ -71,6 +71,25 @@ class WebDavBackendTest {
         println("getAll after delete: ${all2?.size}")
         assertTrue(all2?.none { it.title == "TestWebDAV" } == true)
     }
+
+    @Test
+    fun testValidateFullAccessAndReadOnlyDenial() = runBlocking {
+        val provider = mockk<WebDavClientProvider>()
+        coEvery { provider.getClientFor(any(), any()) } returns okhttp3.OkHttpClient()
+        fun cfg(url: String) = WebDavConfig(
+            homeUrl = url, awayUrl = "", detectionHost = "",
+            username = "user", password = "pass", remotePath = "/",
+            trustMode = WebDavTrustMode.SYSTEM, pinnedCertHash = null
+        )
+        val ok = ValidateWebDav(provider)(cfg("http://127.0.0.1:8181/"))
+        println("validate rw: $ok")
+        org.junit.Assume.assumeTrue("WebDAV server not available, skipping: $ok", ok is AvailabilityStatus.Available)
+
+        val denied = ValidateWebDav(provider)(cfg("http://127.0.0.1:8182/"))
+        println("validate ro: $denied")
+        assertTrue(denied is AvailabilityStatus.Unavailable)
+        assertTrue((denied as AvailabilityStatus.Unavailable).reason.contains("denied", ignoreCase = true))
+    }
 }
 
 class WebDavSecurityTest {

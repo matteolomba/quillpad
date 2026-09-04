@@ -279,6 +279,52 @@ class WebDavBackend(
         }
     }
 
+    /**
+     * Write/read/delete probe with a `.probe` file the sync listing ignores
+     * ([getAll] only takes .md/.txt). Null = fully writable, else a short
+     * human-readable reason (used by the connection check).
+     */
+    suspend fun probePermissions(): String? {
+        val client = clientProvider.getClientFor(config.trustMode, config.pinnedCertHash)
+        val col = collectionUrl().trimEnd('/')
+        if (col.isBlank()) return "WebDAV URL not configured"
+        val name = ".quillpad-probe-${System.currentTimeMillis()}.probe"
+        val url = "$col/$name"
+        val content = "quillpad write probe"
+        val body = content.toRequestBody("text/plain; charset=utf-8".toMediaType())
+        fun deleteQuietly() {
+            try {
+                Request.Builder().url(url).delete().header("Authorization", config.credentials)
+                    .build().let { client.newCall(it).execute().close() }
+            } catch (_: Exception) {}
+        }
+        try {
+            client.newCall(
+                Request.Builder().url(url).put(body).header("Authorization", config.credentials).build()
+            ).execute().use {
+                if (it.code !in 200..299 && it.code != 201 && it.code != 204) {
+                    return "WebDAV write denied ($name): HTTP ${it.code}"
+                }
+            }
+            client.newCall(
+                Request.Builder().url(url).get().header("Authorization", config.credentials).build()
+            ).execute().use {
+                if (it.code != 200) return "WebDAV read failed ($name): HTTP ${it.code}"
+                if ((it.body?.string() ?: "") != content) return "WebDAV read-back mismatch ($name)"
+            }
+            client.newCall(
+                Request.Builder().url(url).delete().header("Authorization", config.credentials).build()
+            ).execute().use {
+                if (it.code !in 200..299 && it.code != 404) return "WebDAV delete denied ($name): HTTP ${it.code}"
+            }
+            return null
+        } catch (e: Exception) {
+            return "WebDAV probe failed: ${e.message?.take(160) ?: "Unknown"}"
+        } finally {
+            deleteQuietly()
+        }
+    }
+
     private fun propfindBody(): String = """<?xml version="1.0" encoding="utf-8" ?>
 <D:propfind xmlns:D="DAV:">
   <D:prop>
