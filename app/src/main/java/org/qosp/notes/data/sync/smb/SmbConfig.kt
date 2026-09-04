@@ -2,9 +2,9 @@ package org.qosp.notes.data.sync.smb
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import org.qosp.notes.data.sync.core.HomeAway
 import org.qosp.notes.preferences.PreferenceRepository
+import org.qosp.notes.preferences.SyncTimeout
 import java.io.IOException
 
 data class SmbConfig(
@@ -13,7 +13,9 @@ data class SmbConfig(
     val detectionHost: String,
     val username: String,
     private val password: String,
-    val domain: String
+    val domain: String,
+    val connectTimeoutSec: Long = 5,
+    val opTimeoutSec: Long = 15,
 ) {
     /** Resolve the effective `smb://host/share/path` for current network, then split it. */
     suspend fun effectiveParts(): Triple<String, String, String> {
@@ -93,12 +95,13 @@ data class SmbConfig(
             val username = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_USERNAME)
             val password = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_PASSWORD)
             val domain = preferenceRepository.getEncryptedString(PreferenceRepository.SMB_DOMAIN)
+            val timeoutFlow: Flow<SyncTimeout> = preferenceRepository.get<SyncTimeout>()
 
             val stringsFlow: Flow<List<String>> = combine(
                 homeUrl, awayUrl, detectionHost, legacyHost, legacyShare, legacyPath, username, password, domain
             ) { args: Array<String> -> args.toList() }
 
-            return stringsFlow.map { list ->
+            return combine(stringsFlow, timeoutFlow) { list: List<String>, timeout: SyncTimeout ->
                 val h = list[0].trim()
                 val a = list[1].trim()
                 val d = list[2].trim()
@@ -115,7 +118,7 @@ data class SmbConfig(
                     } else ""
                 }
                 if ((home.isBlank() && a.isBlank()) || u.isBlank() || pw.isBlank()) null
-                else SmbConfig(homeUrl = home, awayUrl = a, detectionHost = d, username = u, password = pw, domain = dom)
+                else SmbConfig(homeUrl = home, awayUrl = a, detectionHost = d, username = u, password = pw, domain = dom, connectTimeoutSec = timeout.connectSec, opTimeoutSec = timeout.opSec)
             }
         }
     }

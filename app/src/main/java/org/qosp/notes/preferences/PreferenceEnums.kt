@@ -170,11 +170,24 @@ enum class SyncMode(override val nameResource: Int) : HasNameResource, EnumPrefe
     ALWAYS(R.string.preferences_sync_on_wifi_data),
 }
 
+enum class SyncTimeout(
+    override val nameResource: Int,
+    val connectSec: Long,
+    val opSec: Long,
+) : HasNameResource, EnumPreference by key("sync_timeout") {
+    SHORT(R.string.preferences_sync_timeout_short, 5, 10),
+    NORMAL(R.string.preferences_sync_timeout_normal, 15, 30) { override val isDefault = true },
+    LONG(R.string.preferences_sync_timeout_long, 30, 60),
+}
 enum class BackgroundSync(override val nameResource: Int) : HasNameResource, EnumPreference by key("background_sync") {
     ENABLED(R.string.preferences_background_sync_enabled) { override val isDefault = true },
     DISABLED(R.string.preferences_background_sync_disabled),
 }
 
+enum class SyncPaused(override val nameResource: Int) : HasNameResource, EnumPreference by key("sync_paused") {
+    NO(R.string.no) { override val isDefault = true },
+    YES(R.string.yes),
+}
 enum class NewNotesSyncable(override val nameResource: Int) : HasNameResource, EnumPreference by key("new_notes_syncable") {
     YES(R.string.yes) { override val isDefault = true },
     NO(R.string.no),

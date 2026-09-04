@@ -61,11 +61,24 @@ class WebDavViewModel(
             )
         )
     }
+    /** Silent auto-probe after each save; runs only when the config is complete. */
+    private fun autoTestIfComplete() = viewModelScope.launch(Dispatchers.IO) {
+        try {
+            val h = homeUrl.first()
+            val a = awayUrl.first()
+            val u = username.first().trim()
+            val p = password.first()
+            if ((h.isNotBlank() || a.isNotBlank()) && u.isNotBlank() && p.isNotEmpty()) {
+                testConnection()
+            }
+        } catch (_: Exception) { }
+    }
     fun setHomeUrl(url: String) = viewModelScope.launch {
         val norm = normalizeUrl(url)
         val prev = preferenceRepository.getEncryptedString(PreferenceRepository.WEBDAV_URL_HOME).first()
         if (norm != prev) noteRepository.deleteIdMappingsForCloudService(CloudService.WEBDAV)
         preferenceRepository.putEncryptedStrings(PreferenceRepository.WEBDAV_URL_HOME to norm)
+        autoTestIfComplete()
     }
 
     /** Quick fill: full collection URL goes to home, remote path resets (no duplication). */
@@ -81,14 +94,17 @@ class WebDavViewModel(
             PreferenceRepository.WEBDAV_URL_HOME to norm,
             PreferenceRepository.WEBDAV_REMOTE_PATH to "/",
         )
+        autoTestIfComplete()
     }
     fun setAwayUrl(url: String) = viewModelScope.launch {
         val norm = if (url.isBlank()) "" else normalizeUrl(url)
         preferenceRepository.putEncryptedStrings(PreferenceRepository.WEBDAV_URL_AWAY to norm)
+        autoTestIfComplete()
     }
 
     fun setDetectionHost(host: String) = viewModelScope.launch {
         preferenceRepository.putEncryptedStrings(PreferenceRepository.WEBDAV_DETECTION_HOST to host.trim())
+        autoTestIfComplete()
     }
 
     fun setRemotePath(path: String) = viewModelScope.launch {
@@ -96,10 +112,12 @@ class WebDavViewModel(
         val prev = preferenceRepository.getEncryptedString(PreferenceRepository.WEBDAV_REMOTE_PATH).first()
         if (norm != prev) noteRepository.deleteIdMappingsForCloudService(CloudService.WEBDAV)
         preferenceRepository.putEncryptedStrings(PreferenceRepository.WEBDAV_REMOTE_PATH to norm)
+        autoTestIfComplete()
     }
 
     fun setPinnedCert(pin: String) = viewModelScope.launch {
         preferenceRepository.putEncryptedStrings(PreferenceRepository.WEBDAV_PINNED_CERT to pin.trim())
+        autoTestIfComplete()
     }
 
     fun setUsername(user: String) = viewModelScope.launch {
@@ -108,10 +126,12 @@ class WebDavViewModel(
         val prevUser = preferenceRepository.getEncryptedString(PreferenceRepository.WEBDAV_USERNAME).first()
         if (norm != prevUser) noteRepository.deleteIdMappingsForCloudService(CloudService.WEBDAV)
         preferenceRepository.putEncryptedStrings(PreferenceRepository.WEBDAV_USERNAME to norm)
+        autoTestIfComplete()
     }
     fun setPassword(pass: String) = viewModelScope.launch {
         if (pass.isEmpty()) return@launch
         preferenceRepository.putEncryptedStrings(PreferenceRepository.WEBDAV_PASSWORD to pass)
+        autoTestIfComplete()
     }
     fun setCredentials(user: String, pass: String) = viewModelScope.launch {
         val prevUser = preferenceRepository.getEncryptedString(PreferenceRepository.WEBDAV_USERNAME).first()
@@ -120,6 +140,7 @@ class WebDavViewModel(
             PreferenceRepository.WEBDAV_USERNAME to user,
             PreferenceRepository.WEBDAV_PASSWORD to pass
         )
+        autoTestIfComplete()
     }
     fun clearCredentials() = viewModelScope.launch {
         preferenceRepository.putEncryptedStrings(
@@ -133,7 +154,6 @@ class WebDavViewModel(
         )
         noteRepository.deleteIdMappingsForCloudService(CloudService.WEBDAV)
     }
-
     private fun normalizeUrl(url: String): String {
         var u = url.trim()
         if (u.isEmpty()) return ""

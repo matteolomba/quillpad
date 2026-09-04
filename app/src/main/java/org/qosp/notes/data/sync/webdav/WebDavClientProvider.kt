@@ -2,6 +2,7 @@ package org.qosp.notes.data.sync.webdav
 
 import android.annotation.SuppressLint
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.withLock
 import okhttp3.CertificatePinner
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -20,11 +21,9 @@ class WebDavClientProvider(
     private val preferenceRepository: PreferenceRepository
 ) {
 
-    private val systemClient: OkHttpClient by lazy { buildSystemClient() }
-    private val trustAllClient: OkHttpClient by lazy { buildTrustAllClient() }
-
-    // Cache for pinned clients keyed by pin value
-    private val pinnedCache = mutableMapOf<String, OkHttpClient>()
+    // Cache keyed by trust mode + pin + timeout: timeout changes must take effect immediately.
+    private val clientCache = mutableMapOf<String, OkHttpClient>()
+    private val cacheMutex = kotlinx.coroutines.sync.Mutex()
 
     suspend fun getClient(): OkHttpClient {
         val mode = preferenceRepository.get<WebDavTrustMode>().first()
@@ -32,24 +31,30 @@ class WebDavClientProvider(
         return getClientFor(mode, pin)
     }
 
-    fun getClientFor(mode: WebDavTrustMode, pinnedHash: String?): OkHttpClient {
-        return when (mode) {
-            WebDavTrustMode.TRUST_ALL -> trustAllClient
+    suspend fun getClientFor(mode: WebDavTrustMode, pinnedHash: String?): OkHttpClient {
+        val timeout = preferenceRepository.get<org.qosp.notes.preferences.SyncTimeout>().first()
+        val pin = pinnedHash?.trim().orEmpty()
+        val key = "${mode.name}|$pin|${timeout.name}"
+        cacheMutex.withLock {
+            clientCache[key]?.let { return it }
+        }
+        val client = when (mode) {
+            WebDavTrustMode.TRUST_ALL -> buildTrustAllClient(timeout.connectSec, timeout.opSec)
             WebDavTrustMode.PINNED -> {
-                val pin = pinnedHash?.trim().orEmpty()
                 if (pin.isEmpty()) {
-                    systemClient
+                    buildSystemClient(timeout.connectSec, timeout.opSec)
                 } else if (pin.startsWith("sha256/")) {
-                    getOrCreatePinnerClient(pin)
+                    getOrCreatePinnerClient(pin, timeout.connectSec, timeout.opSec)
                 } else {
-                    getOrCreateFingerprintClient(pin)
+                    getOrCreateFingerprintClient(pin, timeout.connectSec, timeout.opSec)
                 }
             }
-            WebDavTrustMode.SYSTEM -> systemClient
+            WebDavTrustMode.SYSTEM -> buildSystemClient(timeout.connectSec, timeout.opSec)
         }
+        cacheMutex.withLock { clientCache[key] = client }
+        return client
     }
-
-    private fun buildSystemClient(): OkHttpClient {
+    private fun buildSystemClient(connectSec: Long, opSec: Long): OkHttpClient {
         val interceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BASIC
             redactHeader("Authorization")
@@ -57,14 +62,14 @@ class WebDavClientProvider(
         }
         return OkHttpClient.Builder()
             .addInterceptor(interceptor)
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .writeTimeout(30, TimeUnit.SECONDS)
+            .connectTimeout(connectSec, TimeUnit.SECONDS)
+            .readTimeout(opSec, TimeUnit.SECONDS)
+            .writeTimeout(opSec, TimeUnit.SECONDS)
             .build()
     }
 
     @SuppressLint("TrustAllX509TrustManager", "CustomX509TrustManager")
-    private fun buildTrustAllClient(): OkHttpClient {
+    private fun buildTrustAllClient(connectSec: Long, opSec: Long): OkHttpClient {
         val interceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BASIC
             redactHeader("Authorization")
@@ -80,47 +85,33 @@ class WebDavClientProvider(
             .addInterceptor(interceptor)
             .sslSocketFactory(sslContext.socketFactory, trustAll[0] as X509TrustManager)
             .hostnameVerifier { _, _ -> true }
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .writeTimeout(30, TimeUnit.SECONDS)
+            .connectTimeout(connectSec, TimeUnit.SECONDS)
+            .readTimeout(opSec, TimeUnit.SECONDS)
+            .writeTimeout(opSec, TimeUnit.SECONDS)
             .build()
     }
 
-    private fun getOrCreatePinnerClient(pin: String): OkHttpClient {
-        return pinnedCache.getOrPut("pinner:$pin") {
-            val interceptor = HttpLoggingInterceptor().apply {
-                level = HttpLoggingInterceptor.Level.BASIC
-                redactHeader("Authorization")
-            }
-            // pin is like "sha256/AAAAAAAA..." — need domain; use wildcard pinner that matches any host
-            // Extract host later? For now apply to all hosts via pattern "**"
-            // Actually CertificatePinner needs host pattern; we add pin for "**" not valid — so we add for any host by using
-            // pinner that will be checked manually. Simpler: use pinner with common pattern and also trustAll fallback?
-            // Approach: build pinner for "*" and rely on OkHttp checking; if host doesn't match pattern, it won't check.
-            // Workaround: use custom TrustManager that verifies pin instead, to avoid host pattern issue.
-            // So delegate to fingerprint logic after converting base64 to hex
-            val hex = try {
-                val b64 = pin.removePrefix("sha256/")
-                val bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
-                bytes.joinToString("") { "%02x".format(it) }
-            } catch (_: Exception) {
-                pin
-            }
-            buildFingerprintClient(hex)
+    private fun getOrCreatePinnerClient(pin: String, connectSec: Long, opSec: Long): OkHttpClient {
+        // pin is like "sha256/AAAAAAAA..." — checked manually via custom TrustManager
+        // (CertificatePinner needs host patterns, unusable for user-configured hosts).
+        // Convert base64 to hex, then delegate to fingerprint logic.
+        val hex = try {
+            val b64 = pin.removePrefix("sha256/")
+            val bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
+            bytes.joinToString("") { "%02x".format(it) }
+        } catch (_: Exception) {
+            pin
         }
+        return buildFingerprintClient(hex, connectSec, opSec)
     }
 
-    private fun getOrCreateFingerprintClient(hexPin: String): OkHttpClient {
-        return pinnedCache.getOrPut("fp:$hexPin") {
-            buildFingerprintClient(hexPin)
-        }
+    private fun getOrCreateFingerprintClient(hexPin: String, connectSec: Long, opSec: Long): OkHttpClient {
+        return buildFingerprintClient(hexPin, connectSec, opSec)
     }
-
     @SuppressLint("TrustAllX509TrustManager", "CustomX509TrustManager")
-    private fun buildFingerprintClient(hexPin: String): OkHttpClient {
+    private fun buildFingerprintClient(hexPin: String, connectSec: Long, opSec: Long): OkHttpClient {
         val normalizedPin = hexPin.replace(":", "").replace(" ", "").lowercase()
         val interceptor = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BASIC
             redactHeader("Authorization")
         }
 
@@ -171,9 +162,9 @@ class WebDavClientProvider(
             .addInterceptor(interceptor)
             .sslSocketFactory(sslContext.socketFactory, pinningTrustManager)
             .hostnameVerifier { _, _ -> true } // pinning covers hostname verification; keep permissive for self-signed
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .writeTimeout(30, TimeUnit.SECONDS)
+            .connectTimeout(connectSec, TimeUnit.SECONDS)
+            .readTimeout(opSec, TimeUnit.SECONDS)
+            .writeTimeout(opSec, TimeUnit.SECONDS)
             .build()
     }
 }

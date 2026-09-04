@@ -7,12 +7,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import me.msoul.datastore.defaultOf
+import org.qosp.notes.data.model.IdMapping
 import org.qosp.notes.data.dao.IdMappingDao
 import org.qosp.notes.data.dao.NoteDao
+import org.qosp.notes.data.dao.NoteVersionDao
 import org.qosp.notes.data.dao.ReminderDao
-import org.qosp.notes.data.model.IdMapping
 import org.qosp.notes.data.model.Note
 import org.qosp.notes.data.model.NoteEntity
+import org.qosp.notes.data.model.NoteVersion
 import org.qosp.notes.data.sync.core.AvailabilityStatus
 import org.qosp.notes.data.sync.core.BackendProvider
 import org.qosp.notes.data.sync.core.BaseResult
@@ -23,6 +25,7 @@ import org.qosp.notes.data.sync.core.ProcessRemoteActions
 import org.qosp.notes.data.sync.core.RemoteOperation.Create
 import org.qosp.notes.data.sync.core.RemoteOperation.Delete
 import org.qosp.notes.data.sync.core.RemoteOperation.Update
+import org.qosp.notes.data.sync.core.SyncStatusTracker
 import org.qosp.notes.data.sync.core.Success
 import org.qosp.notes.data.sync.core.SyncMethod
 import org.qosp.notes.data.sync.core.SyncNotesResult
@@ -35,16 +38,17 @@ import org.qosp.notes.preferences.CloudService
 import org.qosp.notes.preferences.SortMethod
 import org.qosp.notes.ui.utils.Toaster
 import java.time.Instant
-
 class NoteRepositoryImpl(
     private val noteDao: NoteDao,
     private val idMappingDao: IdMappingDao,
+    private val noteVersionDao: NoteVersionDao,
     private val reminderDao: ReminderDao,
     private val backendProvider: BackendProvider,
     private val synchronizeNotes: SynchronizeNotes,
     private val processRemoteActions: ProcessRemoteActions,
     private val syncingScope: SyncScope,
-    private val toaster: Toaster
+    private val toaster: Toaster,
+    private val statusTracker: SyncStatusTracker,
 ) : NoteRepository {
 
     private val tag = NoteRepositoryImpl::class.java.simpleName
@@ -101,16 +105,17 @@ class NoteRepositoryImpl(
                     tag, "sync updates: ${syncResult.localUpdates.size} local, " +
                         "${syncResult.remoteUpdates.size} remote"
                 )
-
                 if (syncMethod == SyncMethod.TITLE) applyMappingChanges(syncResult, syncProvider) // Initial import
                 applyLocalUpdates(syncResult.localUpdates, syncProvider)
                 applyRemoteUpdates(syncResult.remoteUpdates)
                 Log.i(tag, "syncNotes: Synchronization completed successfully")
+                statusTracker.setLastResult(null)
+                Success
             } catch (e: Exception) {
                 Log.e(tag, "syncNotes: Synchronization failed: ${e.message}", e)
+                statusTracker.setLastResult(e.message ?: "Unknown error")
                 return@withLock GenericError(e.message ?: "Unknown error")
             }
-            Success
         }
     }
 
@@ -122,9 +127,12 @@ class NoteRepositoryImpl(
                         val syncNote = action.remoteNote
                         val noteId = insertNote(syncNote.toLocalNote(defaultPinned = false), sync = false)
                         idMappingDao.insert(syncNote.getMapping(noteId, syncProvider.type))
+                        statusTracker.markSynced(noteId)
                     }
 
                     is NoteAction.Update -> {
+                        // Snapshot BEFORE the remote content overwrites local (last-writer-wins safety net).
+                        snapshotVersion(action.note, NoteVersion.ORIGIN_LOCAL_UPDATE)
                         val mergedNote = action.remoteNote.updateLocalNote(action.note)
                         val note = if (action.note.isList) {
                             val tasks = mergedNote.mdToTaskList(mergedNote.content)
@@ -138,15 +146,42 @@ class NoteRepositoryImpl(
                             extras = action.remoteNote.extra
                         )
                         updateNote(note, sync = false)
+                        statusTracker.markSynced(action.note.id)
                     }
 
                     is NoteAction.Delete -> {
+                        snapshotVersion(action.note, NoteVersion.ORIGIN_LOCAL_DELETE)
                         moveNotesToBin(action.note, sync = false)
+                        statusTracker.clearNote(action.note.id)
                     }
                 }
             } catch (e: Exception) {
+                val failedId = when (action) {
+                    is NoteAction.Create -> -1L
+                    is NoteAction.Update -> action.note.id
+                    is NoteAction.Delete -> action.note.id
+                }
+                if (failedId != -1L) statusTracker.markError(failedId, e.message ?: "Apply failed")
                 Log.e(tag, "applyLocalUpdates: Failed to apply action $action: ${e.message}")
             }
+    }
+    }
+
+    /** Archive current local content before a sync overwrite/delete (cap kept). Never fails sync. */
+    private suspend fun snapshotVersion(note: Note, origin: String) {
+        try {
+            noteVersionDao.insert(
+                NoteVersion(
+                    noteId = note.id,
+                    title = note.title,
+                    content = note.toStorableContent(),
+                    createdAt = Instant.now().epochSecond,
+                    origin = origin,
+                )
+            )
+            noteVersionDao.prune(note.id, NoteVersion.MAX_PER_NOTE)
+        } catch (e: Exception) {
+            Log.w(tag, "snapshotVersion: skipped for note ${note.id}: ${e.message}")
         }
     }
 

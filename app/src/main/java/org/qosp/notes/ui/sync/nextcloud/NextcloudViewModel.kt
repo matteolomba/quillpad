@@ -76,8 +76,20 @@ class NextcloudViewModel(
         preferenceRepository.putEncryptedStrings(
             PreferenceRepository.NEXTCLOUD_INSTANCE_URL to url,
         )
+        autoTestIfComplete()
     }
 
+    /** Silent auto-probe after each save; runs only when the config is complete. */
+    private fun autoTestIfComplete() = viewModelScope.launch(Dispatchers.IO) {
+        try {
+            val savedUrl = preferenceRepository.getEncryptedString(PreferenceRepository.NEXTCLOUD_INSTANCE_URL).first()
+            val u = username.first()
+            val p = password.first()
+            if (savedUrl.isNotBlank() && u.isNotBlank() && p.isNotEmpty()) {
+                testConnection()
+            }
+        } catch (_: Exception) { }
+    }
     suspend fun authenticate(username: String, password: String): BackendValidationResult {
         val config = NextcloudConfig(
             username = username,
@@ -96,6 +108,7 @@ class NextcloudViewModel(
                 PreferenceRepository.NEXTCLOUD_USERNAME to username,
                 PreferenceRepository.NEXTCLOUD_PASSWORD to password,
             )
+            _testState.value = AvailabilityStatus.Available
         }
         return response
     }

@@ -409,6 +409,29 @@
     <string name="preferences_sync_ssids">Allowed Wi-Fi networks</string>
     <string name="preferences_sync_ssids_any">Any Wi-Fi network</string>
     <string name="preferences_sync_ssids_set">Set SSIDs (comma-separated, empty = any)</string>
+    <string name="preferences_network_section">Network</string>
+    <string name="preferences_sync_timeout">Connection timeout</string>
+    <string name="preferences_sync_timeout_short">Short (5s connect / 10s operations)</string>
+    <string name="preferences_sync_timeout_normal">Normal (15s connect / 30s operations)</string>
+    <string name="preferences_sync_timeout_long">Long (30s connect / 60s operations)</string>
+    <string name="preferences_sync_export">Export sync settings</string>
+    <string name="preferences_sync_export_hint">Save to a JSON file (no passwords)</string>
+    <string name="preferences_sync_import">Import sync settings</string>
+    <string name="preferences_sync_import_hint">Load from a JSON file</string>
+    <string name="message_sync_exported">Settings exported.</string>
+    <string name="message_sync_imported">Settings imported (%1$d values). Re-enter passwords.</string>
+    <string name="message_sync_import_failed">Import failed: %1$s</string>
+    <string name="preferences_sync_paused">Pause syncing</string>
+    <string name="preferences_sync_paused_status">Sync paused</string>
+    <string name="preferences_sync_status_errors">%d notes failed to sync</string>
+    <string name="preferences_sync_status_pending">Syncing %d notes…</string>
+    <string name="preferences_sync_status_pending_simple">Sync pending</string>
+    <string name="preferences_sync_status_last_failed">Last sync failed</string>
+    <string name="preferences_sync_status_ok">Last sync completed</string>
+    <string name="preferences_sync_note_title">Sync status — note %1$d</string>
+    <string name="preferences_sync_note_unmapped">Not linked to any remote file yet</string>
+    <string name="preferences_sync_note_versions">%1$d local versions kept</string>
+    <string name="preferences_sync_retry">Retry now</string>
     <string name="error_report_email" translatable="false">sixface@msn.com</string>
     <!-- Widget Strings -->
     <string name="widget_description">Show your recent notes on home screen</string>

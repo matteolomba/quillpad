@@ -54,6 +54,7 @@ class SmbBackend(
         get() {
             val t = title.ifBlank { "Untitled" }.trim()
                 .replace(Regex("[/\\\\:*?\"<>|]"), "_")
+                .replace(Regex("\\.+\\.+"), "_")
             val ext = if (isMarkdownEnabled) "md" else "txt"
             return "$t.$ext"
         }
@@ -86,11 +87,10 @@ class SmbBackend(
 
     private suspend fun <T> withShare(block: suspend (DiskShare, Endpoint) -> T): T = withContext(Dispatchers.IO) {
         val ep = endpoint()
-        // Bound timeouts: default smbj waits OS-default on dead hosts (slow test + sync).
-        // LAN handshake stays ~ms; unreachable hosts now fail in ~5s (connect) / 15s (ops).
+        // Bound timeouts from settings: unreachable hosts fail fast instead of hanging.
         val smbClientConfig = com.hierynomus.smbj.SmbConfig.builder()
-            .withTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
-            .withSoTimeout(5, java.util.concurrent.TimeUnit.SECONDS)
+            .withTimeout(config.opTimeoutSec, java.util.concurrent.TimeUnit.SECONDS)
+            .withSoTimeout(config.connectTimeoutSec, java.util.concurrent.TimeUnit.SECONDS)
             .build()
         val client = SMBClient(smbClientConfig)
         var connection: com.hierynomus.smbj.connection.Connection? = null
@@ -109,9 +109,11 @@ class SmbBackend(
             } finally {
                 java.util.Arrays.fill(pwChars, '\u0000')
             }
-            share = session.connectShare(ep.share) as DiskShare
+            val activeSession = requireNotNull(session) { "SMB session not established" }
+            share = activeSession.connectShare(ep.share) as DiskShare
             // ensure directory exists
-            if (ep.dir.isNotEmpty() && !share.folderExists(ep.dir)) {
+            val dir = ep.dir
+            if (dir.isNotEmpty() && !share.folderExists(dir)) {
                 try { share.mkdir(ep.dir) } catch (_: Exception) {}
             }
             block(share, ep)

@@ -23,8 +23,14 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 - i18n: nuove stringhe in inglese in `values/` + italiano in `values-it/` (prima erano solo in italiano nel default)
 - Home/away condiviso (`HomeAway`): anche SMB ha URL casa/fuori + host rilevamento con migrazione dai vecchi host/share/percorso; WebDAV ha riga URL completo; mapping che cambiano rete restano validi
 - Verifica connessione per tutti i backend (Nextcloud, File, WebDAV, SMB) con sezioni uniformi campi → test → clear; riga server Nextcloud di nuovo cliccabile
+- Versioni locali: snapshot automatico prima che la sync sovrascriva/cestini una nota (`note_versions`, cap 5/nota, migration 5→6); conteggio nel dialog stato sync
+- Dialog stato sync per-nota dall'editor con retry manuale; indicatore chip nell'editor (ok/pending/errore)
 
 ### Fixed
+- SMB: `withShare` non autenticava mai la sessione (`session` restava null) — ora `connection.authenticate(ac)` con password azzerata dopo l'uso
+- WebDAV: parser PROPFIND indurito contro XXE (niente DOCTYPE/entità esterne); href assoluti accettati solo same-origin (niente leak Basic-auth); nomi file con `/ \ ..` neutralizzati; stesso guard `..` su SMB
+- `RetryPolicy`: `UnknownHostException` ora retryable (DNS transient); `fragment_editor.xml` riavvolto nel `LinearLayout` originale (era rimasto rotto dall'inserimento chip)
+- Test sicurezza WebDAV (`WebDavSecurityTest`: XXE rifiutato, XML valido ok, same-origin, href relativi)
 - Ripristinati `authenticationHeaders` (Nextcloud) e `authHeaders` (WebDAV) rimossi per errore durante redazione `toString`
 
 ### Changed

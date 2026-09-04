@@ -77,6 +77,8 @@ class SettingsViewModel(
     fun setEncryptedString(key: String, value: String) =
         viewModelScope.launch { preferenceRepository.putEncryptedStrings(key to value) }
 
+    suspend fun putEncryptedStrings(vararg pairs: Pair<String, String>) =
+        preferenceRepository.putEncryptedStrings(*pairs)
     fun clearNextcloudCredentials() = viewModelScope.launch {
         preferenceRepository.putEncryptedStrings(
             PreferenceRepository.NEXTCLOUD_INSTANCE_URL to "",

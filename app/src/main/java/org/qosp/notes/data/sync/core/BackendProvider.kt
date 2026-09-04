@@ -21,6 +21,7 @@ import org.qosp.notes.di.SyncScope
 import org.qosp.notes.preferences.AppPreferences
 import org.qosp.notes.preferences.CloudService
 import org.qosp.notes.preferences.PreferenceRepository
+import org.qosp.notes.preferences.SyncPaused
 import org.qosp.notes.ui.utils.ConnectionManager
 
 class BackendProvider(
@@ -55,11 +56,15 @@ class BackendProvider(
             CloudService.SMB -> smbConfig?.let { SmbBackend(it) }
         }
     }.stateIn(syncingScope, SharingStarted.Eagerly, null)
-
     val isSyncing: Boolean
-        get() = syncProvider.value != null && connectionManager.isConnectionAvailable(
-            syncMode = pref.value?.syncMode,
-            cloudService = syncProvider.value?.type,
-            allowedSsids = allowedSsids.value,
-        )
+        get() = syncProvider.value != null && !isPaused &&
+            connectionManager.isConnectionAvailable(
+                syncMode = pref.value?.syncMode,
+                cloudService = syncProvider.value?.type,
+                allowedSsids = allowedSsids.value,
+            )
+
+    /** User-requested pause, independent of network/service state. */
+    val isPaused: Boolean
+        get() = pref.value?.syncPaused == SyncPaused.YES
 }

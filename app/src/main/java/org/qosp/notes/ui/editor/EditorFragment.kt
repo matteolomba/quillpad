@@ -65,6 +65,9 @@ import org.qosp.notes.data.model.Attachment
 import org.qosp.notes.data.model.Note
 import org.qosp.notes.data.model.NoteColor
 import org.qosp.notes.data.model.NoteTask
+import org.qosp.notes.data.sync.core.BackendProvider
+import org.qosp.notes.data.sync.core.NoteSyncState
+import org.qosp.notes.data.sync.core.SyncStatusTracker
 import org.qosp.notes.databinding.FragmentEditorBinding
 import org.qosp.notes.databinding.LayoutAttachmentBinding
 import org.qosp.notes.preferences.DefaultEditorMode
@@ -77,6 +80,7 @@ import org.qosp.notes.ui.attachments.uri
 import org.qosp.notes.ui.common.BaseDialog
 import org.qosp.notes.ui.common.BaseFragment
 import org.qosp.notes.ui.common.showMoveToNotebookDialog
+import org.qosp.notes.ui.sync.NoteSyncDialog
 import org.qosp.notes.ui.editor.dialog.InsertHyperlinkDialog
 import org.qosp.notes.ui.editor.dialog.InsertImageDialog
 import org.qosp.notes.ui.editor.dialog.InsertTableDialog
@@ -85,8 +89,8 @@ import org.qosp.notes.ui.editor.markdown.applyTo
 import org.qosp.notes.ui.editor.markdown.insertMarkdown
 import org.qosp.notes.ui.editor.markdown.toggleCheckmarkCurrentLine
 import org.qosp.notes.ui.media.MediaActivity
-import org.qosp.notes.ui.recorder.RECORDED_ATTACHMENT
 import org.qosp.notes.ui.recorder.RECORD_CODE
+import org.qosp.notes.ui.recorder.RECORDED_ATTACHMENT
 import org.qosp.notes.ui.recorder.RecordAudioDialog
 import org.qosp.notes.ui.reminders.EditReminderDialog
 import org.qosp.notes.ui.tasks.TaskRecyclerListener
@@ -104,8 +108,8 @@ import org.qosp.notes.ui.utils.navigateSafely
 import org.qosp.notes.ui.utils.requestFocusAndKeyboard
 import org.qosp.notes.ui.utils.resId
 import org.qosp.notes.ui.utils.resolveAttribute
-import org.qosp.notes.ui.utils.shareAttachment
 import org.qosp.notes.ui.utils.shareNote
+import org.qosp.notes.ui.utils.shareAttachment
 import org.qosp.notes.ui.utils.viewBinding
 import org.qosp.notes.ui.utils.views.BottomSheet
 import org.qosp.notes.ui.widget.WidgetUpdateHelper
@@ -120,7 +124,9 @@ private typealias Data = EditorViewModel.Data
 class EditorFragment : BaseFragment(R.layout.fragment_editor) {
     private val binding by viewBinding(FragmentEditorBinding::bind)
     private val model: EditorViewModel by viewModel()
-
+    private val statusTracker by inject<SyncStatusTracker>()
+    private val backendProvider by inject<BackendProvider>()
+    private var currentNoteId: Long? = null
     private val args: EditorFragmentArgs by navArgs()
     private var snackbar: Snackbar? = null
     private var mainMenu: Menu? = null
@@ -311,10 +317,10 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
         setupAttachmentsRecycler()
         setupTasksRecycler()
         observeData()
+        observeSyncState()
         setupEditTexts()
         setupMarkdown()
         setupListeners()
-
         toolbar.setTitleTextColor(Color.TRANSPARENT)
         ViewCompat.setTransitionName(binding.root, args.transitionName)
         binding.scrollView.liftAppBarOnScroll(
@@ -949,9 +955,49 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
         }
     }
 
+    /** Per-note sync indicator: visible whenever sync is active for this note. */
+    private fun observeSyncState() = with(binding) {
+        syncStatusRow.setOnClickListener {
+            currentNoteId?.let { NoteSyncDialog.build(it).show(childFragmentManager, null) }
+        }
+        model.data.collect(viewLifecycleOwner) { data ->
+            currentNoteId = data.note?.id
+            refreshSyncChip()
+        }
+        statusTracker.notes.collect(viewLifecycleOwner) {
+            refreshSyncChip()
+        }
+        statusTracker.overview.collect(viewLifecycleOwner) {
+            refreshSyncChip()
+        }
+    }
+
+    private fun refreshSyncChip() = with(binding) {
+        val noteId = currentNoteId
+        val backend = backendProvider.syncProvider.value
+        if (noteId == null || backend == null) {
+            syncStatusRow.isVisible = false
+            return@with
+        }
+        val info = statusTracker.notes.value[noteId]
+        val overview = statusTracker.overview.value
+        val (textRes, detail, colorAttr) = when {
+            overview.paused -> Triple(R.string.preferences_sync_paused_status, null, android.R.attr.textColorSecondary)
+            info?.state == NoteSyncState.ERROR ->
+                Triple(R.string.preferences_sync_status_last_failed, info.detail, android.R.attr.colorError)
+            info?.state == NoteSyncState.PENDING ->
+                Triple(R.string.preferences_sync_status_pending_simple, null, android.R.attr.textColorSecondary)
+            overview.lastError != null && info == null ->
+                Triple(R.string.preferences_sync_status_last_failed, overview.lastError, android.R.attr.colorError)
+            else -> Triple(R.string.preferences_sync_status_ok, null, android.R.attr.textColorSecondary)
+        }
+        textViewSyncState.text = if (detail.isNullOrBlank()) getString(textRes) else "$detail"
+        syncStatusRow.isVisible = true
+        syncStatusDot.setBackgroundColor(requireContext().resolveAttribute(colorAttr) ?: Color.GRAY)
+    }
+
     private fun setupListeners() = with(binding) {
         bottomToolbar.setOnMenuItemClickListener {
-
             val span = when (it.itemId) {
                 R.id.action_insert_bold -> MarkdownSpan.BOLD
                 R.id.action_insert_italics -> MarkdownSpan.ITALICS

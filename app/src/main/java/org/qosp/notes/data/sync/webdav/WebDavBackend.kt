@@ -39,11 +39,13 @@ class WebDavBackend(
 
     private val Note.filename: String
         get() {
-            val titleToSet = title.ifBlank { "Untitled" }
+            // Strip path separators + traversal so a title can never escape the collection.
+            val titleToSet = title.ifBlank { "Untitled" }.trim()
+                .replace(Regex("[/\\\\]"), "_")
+                .replace(Regex("\\.+\\.+"), "_")
             val ext = if (isMarkdownEnabled) "md" else "txt"
-            return "${titleToSet.trim()}.$ext"
+            return "${titleToSet.ifBlank { "Untitled" }}.$ext"
         }
-
     private fun Note.toStorableContent(): String = when {
         isList -> taskList.joinToString("\n") {
             val prefix = if (it.isDone) "- [x]" else "- [ ]"
@@ -310,7 +312,16 @@ class WebDavBackend(
     internal fun parsePropfind(xml: String, baseUrl: String): List<WebDavResource> {
         val result = mutableListOf<WebDavResource>()
         try {
-            val factory = javax.xml.parsers.DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+            val factory = javax.xml.parsers.DocumentBuilderFactory.newInstance().apply {
+                isNamespaceAware = true
+                // Harden PROPFIND parsing: server XML must never resolve entities (XXE).
+                setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+                setFeature("http://xml.org/sax/features/external-general-entities", false)
+                setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+                setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
+                isXIncludeAware = false
+                isExpandEntityReferences = false
+            }
             val builder = factory.newDocumentBuilder()
             val doc = builder.parse(org.xml.sax.InputSource(StringReader(xml)))
             val responses = doc.getElementsByTagNameNS("DAV:", "response")
@@ -401,8 +412,21 @@ class WebDavBackend(
         return decoded.substringBeforeLast('.').ifEmpty { decoded }
     }
 
-    private fun resolveHref(baseUrl: String, href: String): String {
-        if (href.startsWith("http://") || href.startsWith("https://")) return href
+    internal fun resolveHref(baseUrl: String, href: String): String {
+        // Never follow absolute hrefs off-origin: the Basic credential must stay on our server.
+        if (href.startsWith("http://") || href.startsWith("https://")) {
+            return try {
+                val base = java.net.URL(baseUrl)
+                val target = java.net.URL(href)
+                val sameOrigin = target.protocol.equals(base.protocol, true) &&
+                    target.host.equals(base.host, true) &&
+                    (if (target.port == -1) target.defaultPort else target.port) ==
+                    (if (base.port == -1) base.defaultPort else base.port)
+                if (sameOrigin) href else baseUrl.trimEnd('/') + "/" + target.path.trimStart('/')
+            } catch (_: Exception) {
+                baseUrl
+            }
+        }
         // href may be like /remote.php/webdav/notes/file.md
         // Try to resolve against baseUrl's origin
         return try {

@@ -12,16 +12,26 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.qosp.notes.R
 import org.qosp.notes.data.sync.core.AvailabilityStatus
+import org.qosp.notes.data.sync.core.SyncSettingsIo
+import org.qosp.notes.data.sync.core.SyncStatusTracker
 import org.qosp.notes.data.sync.fs.toFriendlyString
 import org.qosp.notes.databinding.FragmentSyncSettingsBinding
 import org.qosp.notes.preferences.AppPreferences
+import org.qosp.notes.preferences.BackgroundSync
 import org.qosp.notes.preferences.CloudService
+import org.qosp.notes.preferences.NewNotesSyncable
 import org.qosp.notes.preferences.PreferenceRepository
 import org.qosp.notes.preferences.SyncMode
+import org.qosp.notes.preferences.SyncPaused
+import org.qosp.notes.preferences.TrustSelfSignedCertificate
 import org.qosp.notes.preferences.WebDavTrustMode
 import org.qosp.notes.ui.common.BaseFragment
 import org.qosp.notes.ui.settings.SettingsViewModel
@@ -54,7 +64,7 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
     private val nextcloudModel: NextcloudViewModel by viewModel()
     private val webDavModel: WebDavViewModel by viewModel()
     private val smbModel: SmbViewModel by viewModel()
-
+    private val statusTracker by inject<SyncStatusTracker>()
     override val hasMenu = false
     override val toolbar: Toolbar
         get() = binding.layoutAppBar.toolbar
@@ -86,10 +96,91 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
     private fun openSsidDialog() {
         SyncSsidDialog.build(syncSsids).show(childFragmentManager, null)
     }
+
+    private val exportLauncher =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+            if (uri != null) doExport(uri)
+        }
+
+    private val importLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) doImport(uri)
+        }
+
     private fun hasLocationPermission(): Boolean = ContextCompat.checkSelfPermission(
         requireContext(), Manifest.permission.ACCESS_FINE_LOCATION
     ) == PackageManager.PERMISSION_GRANTED
 
+    private fun doExport(uri: Uri) {
+        lifecycleScope.launch {
+            try {
+                val strings = SyncSettingsIo.exportableStringKeys.associateWith { key ->
+                    model.getEncryptedString(key).first()
+                }
+                val prefs = model.appPreferences.first()
+                val enums = mapOf(
+                    "cloud_service" to prefs.cloudService.name,
+                    "sync_mode" to prefs.syncMode.name,
+                    "background_sync" to prefs.backgroundSync.name,
+                    "sync_paused" to prefs.syncPaused.name,
+                    "new_notes_syncable" to prefs.newNotesSyncable.name,
+                    "webdav_trust_mode" to prefs.webDavTrustMode.name,
+                    "trust_self_signed_certificate" to prefs.trustSelfSignedCertificate.name,
+                )
+                val json = SyncSettingsIo.export(strings, enums)
+                requireContext().contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(json.toByteArray())
+                } ?: throw IllegalStateException("Cannot open file")
+            } catch (e: Exception) {
+                Toast.makeText(
+                    requireContext(),
+                    getString(R.string.message_sync_import_failed, e.message ?: "?"),
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
+    private fun doImport(uri: Uri) {
+        lifecycleScope.launch {
+            try {
+                val json = requireContext().contentResolver.openInputStream(uri)?.use { ins ->
+                    ins.bufferedReader().readText()
+                } ?: throw IllegalStateException("Cannot open file")
+                val data = SyncSettingsIo.parse(json)
+                model.putEncryptedStrings(*data.strings.map { (k, v) -> k to v }.toTypedArray())
+                data.enums.forEach { (k, v) -> applyImportedEnum(k, v) }
+                Toast.makeText(
+                    requireContext(),
+                    getString(R.string.message_sync_imported, data.strings.size + data.enums.size),
+                    Toast.LENGTH_LONG
+                ).show()
+            } catch (e: Exception) {
+                Toast.makeText(
+                    requireContext(),
+                    getString(R.string.message_sync_import_failed, e.message ?: "?"),
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
+    private suspend fun applyImportedEnum(key: String, value: String) {
+        try {
+            when (key) {
+                "cloud_service" -> model.setPreferenceSuspending(CloudService.valueOf(value))
+                "sync_mode" -> model.setPreferenceSuspending(SyncMode.valueOf(value))
+                "background_sync" -> model.setPreferenceSuspending(BackgroundSync.valueOf(value))
+                "sync_paused" -> model.setPreferenceSuspending(SyncPaused.valueOf(value))
+                "new_notes_syncable" -> model.setPreferenceSuspending(NewNotesSyncable.valueOf(value))
+                "webdav_trust_mode" -> model.setPreferenceSuspending(WebDavTrustMode.valueOf(value))
+                "trust_self_signed_certificate" ->
+                    model.setPreferenceSuspending(TrustSelfSignedCertificate.valueOf(value))
+            }
+        } catch (_: IllegalArgumentException) {
+            // Unknown enum value from another app version: skip, keep current.
+        }
+    }
     private val locationListener = registerForActivityResult(StorageLocationContract) { uri ->
         uri?.let {
             // Get the previous location before setting the new one
@@ -105,6 +196,7 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
             val takeFlags: Int = Intent.FLAG_GRANT_READ_URI_PERMISSION or
                 Intent.FLAG_GRANT_WRITE_URI_PERMISSION
             context?.contentResolver?.takePersistableUriPermission(it, takeFlags)
+            model.testStorage()
         }
     }
 
@@ -115,18 +207,21 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
             binding.layoutAppBar.appBar,
             requireContext().resources.getDimension(R.dimen.app_bar_elevation)
         )
-
         setupPreferenceObservers()
         setupSyncServiceListener()
         setupSyncModeListener()
         setupSyncSsidsListener()
+        setupSyncPausedListener()
+        setupSyncTimeoutListener()
         setupBackgroundSyncListener()
+        setupNewNotesSyncableListener()
+        setupSyncExportListener()
+        setupSyncImportListener()
         setupNextcloudServerListener()
         setupNextcloudAccountListener()
         setupNextcloudTestListener()
         setupClearNextcloudCredentialsListener()
         setupTrustCertificatesListener()
-
         setupLocalLocationListener()
         setupWebDavListeners()
         setupSmbListeners()
@@ -143,20 +238,20 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
             val isWebDav = prefs.cloudService == CloudService.WEBDAV
             val isSmb = prefs.cloudService == CloudService.SMB
             binding.layoutGenericSettings.show(isNextcloud || isWebDav || isSmb)
+            binding.layoutNetworkSettings.show(isNextcloud || isWebDav || isSmb)
             binding.layoutNextcloudSettings.show(isNextcloud)
             binding.layoutStorageSettings.show(isFileStorage)
             binding.layoutWebdavSettings.show(isWebDav)
-            binding.layoutSmbSettings.show(isSmb)
             binding.settingSyncMode.show(isNextcloud || isWebDav || isSmb)
             binding.settingSyncSsids.show(prefs.syncMode == SyncMode.WIFI)
             binding.settingBackgroundSync.show(isNextcloud || isWebDav || isSmb)
             binding.settingNotesSyncableByDefault.show(isNextcloud || isWebDav || isSmb)
             binding.settingTrustSelfSignedCertificate.show(isNextcloud)
             // WebDAV trust mode visibility handled via layoutWebdavSettings
-            binding.settingWebdavPinnedCert.show(prefs.webDavTrustMode == WebDavTrustMode.PINNED)
-
             binding.settingSyncProvider.subText = getString(prefs.cloudService.nameResource)
             binding.settingSyncMode.subText = getString(prefs.syncMode.nameResource)
+            binding.settingSyncTimeout.subText = getString(prefs.syncTimeout.nameResource)
+            binding.settingSyncPaused.subText = getString(prefs.syncPaused.nameResource)
             binding.settingBackgroundSync.subText = getString(prefs.backgroundSync.nameResource)
             binding.settingNotesSyncableByDefault.subText = getString(prefs.newNotesSyncable.nameResource)
             binding.settingTrustSelfSignedCertificate.subText = getString(prefs.trustSelfSignedCertificate.nameResource)
@@ -395,12 +490,32 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
         }
     }
 
+    private fun setupSyncTimeoutListener() = binding.settingSyncTimeout.setOnClickListener {
+        showPreferenceDialog(R.string.preferences_sync_timeout, appPreferences.syncTimeout) { selected ->
+            model.setPreference(selected)
+        }
+    }
+
     private fun setupSyncSsidsListener() = binding.settingSyncSsids.setOnClickListener {
         if (hasLocationPermission()) {
             openSsidDialog()
         } else {
             ssidPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
         }
+    }
+
+    private fun setupSyncPausedListener() = binding.settingSyncPaused.setOnClickListener {
+        showPreferenceDialog(R.string.preferences_sync_paused, appPreferences.syncPaused) { selected ->
+            model.setPreference(selected)
+        }
+    }
+
+    private fun setupSyncExportListener() = binding.settingSyncExport.setOnClickListener {
+        exportLauncher.launch("quillpad-sync-settings.json")
+    }
+
+    private fun setupSyncImportListener() = binding.settingSyncImport.setOnClickListener {
+        importLauncher.launch(arrayOf("application/json"))
     }
 
     private fun setupBackgroundSyncListener() = binding.settingBackgroundSync.setOnClickListener {

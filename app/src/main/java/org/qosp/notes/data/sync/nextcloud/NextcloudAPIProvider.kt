@@ -3,6 +3,7 @@ package org.qosp.notes.data.sync.nextcloud
 import android.annotation.SuppressLint
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -21,14 +22,9 @@ import javax.net.ssl.X509TrustManager
 class NextcloudAPIProvider(private val preferenceRepository: PreferenceRepository) {
     private val json = Json { ignoreUnknownKeys = true }
 
-
-    private val defaultClient: NextcloudAPI by lazy {
-        builder().client(createDefaultClient()).build().create()
-    }
-
-    private val selfSignedTrustingClient: NextcloudAPI by lazy {
-        builder().client(createSelfSignedTrustingClient()).build().create()
-    }
+    // Cache keyed by trust mode + timeout so settings changes take effect immediately.
+    private val apiCache = mutableMapOf<String, NextcloudAPI>()
+    private val cacheMutex = kotlinx.coroutines.sync.Mutex()
 
     private fun builder(): Retrofit.Builder = Retrofit.Builder()
         .baseUrl("http://localhost/") // Since the URL is configurable by the user we set it later during the request
@@ -39,24 +35,36 @@ class NextcloudAPIProvider(private val preferenceRepository: PreferenceRepositor
     @OptIn(ExperimentalSerializationApi::class)
     suspend fun getAPI(): NextcloudAPI {
         val preference = preferenceRepository.get<TrustSelfSignedCertificate>().first()
-        return when (preference) {
-            TrustSelfSignedCertificate.YES -> selfSignedTrustingClient
-            TrustSelfSignedCertificate.NO -> defaultClient
+        val timeout = preferenceRepository.get<org.qosp.notes.preferences.SyncTimeout>().first()
+        val key = "${preference.name}|${timeout.name}"
+        cacheMutex.withLock {
+            apiCache[key]?.let { return it }
         }
+        val api: NextcloudAPI = when (preference) {
+            TrustSelfSignedCertificate.YES ->
+                builder().client(createSelfSignedTrustingClient(timeout.connectSec, timeout.opSec)).build().create()
+            TrustSelfSignedCertificate.NO ->
+                builder().client(createDefaultClient(timeout.connectSec, timeout.opSec)).build().create()
+        }
+        cacheMutex.withLock { apiCache[key] = api }
+        return api
     }
-
-    private fun createDefaultClient(): OkHttpClient {
+    private fun createDefaultClient(connectSec: Long, opSec: Long): OkHttpClient {
         val interceptor = HttpLoggingInterceptor()
         interceptor.setLevel(HttpLoggingInterceptor.Level.BASIC)
         interceptor.redactHeader("Authorization")
         interceptor.redactHeader("Cookie")
         interceptor.redactHeader("Set-Cookie")
 
-        return OkHttpClient.Builder().addInterceptor(interceptor).build()
+        return OkHttpClient.Builder().addInterceptor(interceptor)
+            .connectTimeout(connectSec, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(opSec, java.util.concurrent.TimeUnit.SECONDS)
+            .writeTimeout(opSec, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
     }
 
     @SuppressLint("TrustAllX509TrustManager")
-    private fun createSelfSignedTrustingClient(): OkHttpClient {
+    private fun createSelfSignedTrustingClient(connectSec: Long, opSec: Long): OkHttpClient {
         val interceptor = HttpLoggingInterceptor()
         interceptor.setLevel(HttpLoggingInterceptor.Level.BASIC)
         interceptor.redactHeader("Authorization")
@@ -79,6 +87,9 @@ class NextcloudAPIProvider(private val preferenceRepository: PreferenceRepositor
         return OkHttpClient.Builder().addInterceptor(interceptor)
             .sslSocketFactory(sslContext.socketFactory, trustAllCerts[0] as X509TrustManager)
             .hostnameVerifier { _, _ -> true } // Accept all hostnames
+            .connectTimeout(connectSec, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(opSec, java.util.concurrent.TimeUnit.SECONDS)
+            .writeTimeout(opSec, java.util.concurrent.TimeUnit.SECONDS)
             .build()
     }
 }

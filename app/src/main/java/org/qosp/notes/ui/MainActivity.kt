@@ -13,6 +13,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.get
+import androidx.core.view.isVisible
 import androidx.core.view.size
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.lifecycle.Lifecycle
@@ -38,6 +39,7 @@ import org.qosp.notes.components.backup.BackupService
 import org.qosp.notes.data.model.Attachment
 import org.qosp.notes.data.model.Notebook
 import org.qosp.notes.data.sync.core.BackendProvider
+import org.qosp.notes.data.sync.core.SyncStatusTracker
 import org.qosp.notes.data.sync.fs.StorageConfig
 import org.qosp.notes.data.sync.fs.toFriendlyString
 import org.qosp.notes.data.sync.nextcloud.NextcloudConfig
@@ -59,7 +61,7 @@ class MainActivity : BaseActivity() {
     private lateinit var binding: ActivityMainBinding
     private val activityModel: ActivityViewModel by viewModel()
     private val backendProvider by inject<BackendProvider>()
-
+    private val syncStatusTracker by inject<SyncStatusTracker>()
     private val topLevelMenu get() = binding.navigationView.menu
     private val notebooksMenu get() = topLevelMenu.findItem(R.id.menu_notebooks).subMenu
 
@@ -258,7 +260,7 @@ class MainActivity : BaseActivity() {
             header.findViewById<AppCompatImageButton>(R.id.button_sync_settings)
         val textViewUsername = header.findViewById<AppCompatTextView>(R.id.text_view_username)
         val textViewProvider = header.findViewById<AppCompatTextView>(R.id.text_view_provider)
-
+        val textViewSyncStatus = header.findViewById<AppCompatTextView>(R.id.text_view_sync_status)
         // Fixes bug that causes the header to have large padding when the keyboard is open
         ViewCompat.setOnApplyWindowInsetsListener(header) { view, insets ->
             header.setPadding(0, insets.getInsets(WindowInsetsCompat.Type.systemBars()).top, 0, 0)
@@ -268,6 +270,21 @@ class MainActivity : BaseActivity() {
         syncSettingsButton.setOnClickListener {
             binding.drawer.closeAndThen {
                 navController.navigateSafely(R.id.fragment_sync_settings)
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                syncStatusTracker.overview.collect { overview ->
+                    textViewSyncStatus.text = when {
+                        overview.paused -> getString(R.string.preferences_sync_paused_status)
+                        overview.errorCount > 0 -> getString(R.string.preferences_sync_status_errors, overview.errorCount)
+                        overview.pendingCount > 0 -> getString(R.string.preferences_sync_status_pending, overview.pendingCount)
+                        overview.lastError != null -> getString(R.string.preferences_sync_status_last_failed)
+                        overview.lastSyncAtEpochSec != null -> getString(R.string.preferences_sync_status_ok)
+                        else -> ""
+                    }
+                    textViewSyncStatus.isVisible = textViewSyncStatus.text.isNotEmpty()
+                }
             }
         }
         lifecycleScope.launch {

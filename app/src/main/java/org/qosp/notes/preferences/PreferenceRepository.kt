@@ -51,9 +51,10 @@ class PreferenceRepository(
                     defaultEditorMode = prefs.getEnum(),
                     cloudService = prefs.getEnum(),
                     syncMode = prefs.getEnum(),
+                    syncTimeout = prefs.getEnum(),
                     backgroundSync = prefs.getEnum(),
+                    syncPaused = prefs.getEnum(),
                     newNotesSyncable = prefs.getEnum(),
-                    trustSelfSignedCertificate = prefs.getEnum(),
                     webDavTrustMode = prefs.getEnum(),
                 )
             }

@@ -23,6 +23,7 @@ class ProcessRemoteActions(
     private val idMappingDao: IdMappingDao,
     private val noteDao: NoteDao,
     private val toaster: Toaster,
+    private val statusTracker: SyncStatusTracker,
 ) {
     private val tag = "ProcessRemoteActions"
 
@@ -32,16 +33,21 @@ class ProcessRemoteActions(
     // Map to track pending remote operation jobs by noteId
     private val pendingJobs = ConcurrentHashMap<Long, Job>()
 
+    // Retry attempts per noteId (reset on success or new operation)
+    private val attempts = ConcurrentHashMap<Long, Int>()
+
     /**
      * Process a remote operation for a note.
-     * This method ensures that only the latest operation for each noteId is processed,
-     * and earlier operations are ignored.
+     * Only the latest operation per noteId runs; transient network failures
+     * retry with backoff ([RetryPolicy]), pause defers to the next full sync.
      */
     operator fun invoke(noteId: Long, operation: RemoteOperation) {
-        if (!backendProvider.isSyncing) return // Not syncing now
+        if (!backendProvider.isSyncing) return // Not syncing now (paused, offline, disabled)
+        statusTracker.markPending(noteId)
 
         // Store the operation in the queue, replacing any existing operation for this noteId
         operationQueue[noteId] = operation
+        attempts.remove(noteId)
 
         if (pendingJobs[noteId] != null) return // If there's an existing job, let it finish.
         val job = syncingScope.launch { // Create a new job to process the operation
@@ -49,6 +55,13 @@ class ProcessRemoteActions(
             try {
                 // Add debounce delay to allow for batching of rapid operations
                 delay(Config.RemoteUpdateDebounceTime)
+
+                // Paused meanwhile: keep queued, a later full sync reconciles.
+                val latest = operationQueue[noteId]
+                if (backendProvider.isPaused) {
+                    if (latest == null) operationQueue.remove(noteId)
+                    return@launch
+                }
 
                 // Check backend availability before processing
                 val syncProvider = backendProvider.syncProvider.value ?: return@launch
@@ -66,24 +79,25 @@ class ProcessRemoteActions(
                 // Get the latest operation for this noteId
                 var latestAction = operationQueue.remove(noteId)
                 while (latestAction != null) {
+                    val action = latestAction
                     // Process the operation based on its type
-                    when (latestAction) {
+                    when (action) {
                         is Create -> {
-                            last = latestAction.note.content.takeLast(4)
+                            last = action.note.content.takeLast(4)
                             Log.d(tag, "insertRemoteNote: for note ID=$noteId ending ...$last")
-                            backendProvider.syncProvider.value?.let { insertRemote(it, latestAction.note) }
+                            backendProvider.syncProvider.value?.let { runWithRetry(noteId, action.note) { insertRemote(it, action.note) } }
                         }
 
                         is Update -> {
-                            last = latestAction.note.content.takeLast(4)
+                            last = action.note.content.takeLast(4)
                             Log.d(tag, "updateRemoteNote: for note ID=$noteId ending ...$last")
-                            backendProvider.syncProvider.value?.let { updateRemote(latestAction.note, it) }
+                            backendProvider.syncProvider.value?.let { runWithRetry(noteId, action.note) { updateRemote(action.note, it) } }
                         }
 
                         is Delete -> {
-                            last = latestAction.note.content.takeLast(4)
+                            last = action.note.content.takeLast(4)
                             Log.d(tag, "deleteRemoteNotes: for $noteId ending ...$last")
-                            backendProvider.syncProvider.value?.let { deleteRemoteNotes(latestAction.note, it) }
+                            backendProvider.syncProvider.value?.let { runWithRetry(noteId, action.note) { deleteRemoteNotes(action.note, it) } }
                         }
                     }
                     latestAction = operationQueue.remove(noteId)
@@ -102,30 +116,84 @@ class ProcessRemoteActions(
         pendingJobs[noteId] = job
     }
 
-    private suspend fun deleteRemoteNotes(note: Note, syncProvider: ISyncBackend) = try {
-        idMappingDao.getByLocalIdAndProvider(note.id, syncProvider.type)?.let { mapping ->
-            syncProvider.deleteNote(mapping = mapping)
-            idMappingDao.deleteByLocalId(note.id)
+    /**
+     * Run [block] with backoff retries on transient failures.
+     * Returns after success, permanent failure, pause, or exhausted attempts.
+     */
+    private suspend fun runWithRetry(noteId: Long, note: Note, block: suspend () -> Boolean) {
+        var attempt = attempts[noteId] ?: 0
+        while (true) {
+            // Paused meanwhile: drop this attempt; the next full sync reconciles by timestamp.
+            if (backendProvider.isPaused) return
+            val ok: Boolean
+            try {
+                ok = block()
+            } catch (e: Exception) {
+                if (attempt >= RetryPolicy.MAX_ATTEMPTS || !RetryPolicy.isRetryable(e)) {
+                    failPermanently(noteId, note, e)
+                    return
+                }
+                attempt++
+                attempts[noteId] = attempt
+                Log.w(tag, "runWithRetry: note $noteId attempt $attempt failed (${e.message}), retrying")
+                delay(RetryPolicy.delayFor(attempt))
+                continue
+            }
+            if (ok) {
+                attempts.remove(noteId)
+                statusTracker.markSynced(note.id)
+                return
+            }
+            // Boolean-false means transient failure without exception (backend returned false/null path).
+            if (attempt >= RetryPolicy.MAX_ATTEMPTS) {
+                failPermanently(noteId, note, null)
+                return
+            }
+            attempt++
+            attempts[noteId] = attempt
+            Log.w(tag, "runWithRetry: note $noteId attempt $attempt failed, retrying")
+            delay(RetryPolicy.delayFor(attempt))
         }
-    } catch (e: Exception) {
-        Log.e(tag, "processRemoteOperation: Failed to delete notes: ${e.message}", e)
     }
 
-    private suspend fun insertRemote(syncProvider: ISyncBackend, note: Note) = try {
+    private fun failPermanently(noteId: Long, note: Note, e: Exception?) {
+        attempts.remove(noteId)
+        val reason = e?.message ?: "Sync failed"
+        statusTracker.markError(note.id, reason)
+        Log.e(tag, "processRemoteOperation: note $noteId failed permanently: $reason", e)
+        toaster.showShort(reason)
+    }
+
+    private suspend fun deleteRemoteNotes(note: Note, syncProvider: ISyncBackend): Boolean = try {
+        idMappingDao.getByLocalIdAndProvider(note.id, syncProvider.type)?.let { mapping ->
+            if (!syncProvider.deleteNote(mapping = mapping)) return false
+            idMappingDao.deleteByLocalId(note.id)
+        }
+        statusTracker.clearNote(note.id)
+        true
+    } catch (e: Exception) {
+        Log.e(tag, "processRemoteOperation: Failed to delete notes: ${e.message}", e)
+        throw e
+    }
+
+    private suspend fun insertRemote(syncProvider: ISyncBackend, note: Note): Boolean = try {
         val created = syncProvider.createNote(note)
         idMappingDao.insert(created.getMapping(note.id, syncProvider.type))
         noteDao.updateLastModified(note.id, created.lastModified)
+        true
     } catch (e: Exception) {
         Log.e(tag, "processRemoteOperation: Failed to create note ID=${note.id}: ${e.message}", e)
-        toaster.showShort(e.message ?: "Failed to create note")
+        throw e
     }
 
-    private suspend fun updateRemote(note: Note, syncProvider: ISyncBackend) = try {
+    private suspend fun updateRemote(note: Note, syncProvider: ISyncBackend): Boolean = try {
         idMappingDao.getByLocalIdAndProvider(note.id, syncProvider.type)?.let {
             val updatedMapping = syncProvider.updateNote(note, it)
             idMappingDao.update(updatedMapping)
         }
+        true
     } catch (e: Exception) {
         Log.e(tag, "processRemoteOperation: Failed to update note ID=${note.id}: ${e.message}", e)
+        throw e
     }
 }

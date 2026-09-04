@@ -30,10 +30,22 @@
                 </org.qosp.notes.ui.utils.views.PreferenceView>
 
                 <LinearLayout
-                    android:id="@+id/layout_generic_settings"
+                    android:id="@+id/layout_network_settings"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
                     android:orientation="vertical">
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="?attr/colorOutline"/>
+                    <TextView
+                        android:text="@string/preferences_network_section"
+                        android:textStyle="bold"
+                        android:fontFamily="@font/inter_font_family"
+                        android:textColor="?attr/colorPrimary"
+                        android:padding="16dp"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_sync_mode"
                         android:layout_width="match_parent"
@@ -49,6 +61,25 @@
                         app:subText="@string/preferences_sync_ssids_any"
                         app:iconSrc="@drawable/ic_wifi"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_sync_paused"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_sync_paused"
+                        app:iconSrc="@drawable/ic_pause"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_sync_timeout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_sync_timeout"
+                        app:iconSrc="@drawable/ic_time"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/layout_generic_settings"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical">
+                    <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_background_sync"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -61,6 +92,20 @@
                         android:layout_height="wrap_content"
                         app:text="@string/preferences_new_notes_synchronizable"
                         app:iconSrc="@drawable/ic_file"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_sync_export"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_sync_export"
+                        app:subText="@string/preferences_sync_export_hint"
+                        app:iconSrc="@drawable/ic_export_note"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_sync_import"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_sync_import"
+                        app:subText="@string/preferences_sync_import_hint"
+                        app:iconSrc="@drawable/ic_restore"/>
                 </LinearLayout>
 
                 <LinearLayout

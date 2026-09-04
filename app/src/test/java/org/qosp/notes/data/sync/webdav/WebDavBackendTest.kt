@@ -16,7 +16,7 @@ class WebDavBackendTest {
         val mockRepo = mockk<PreferenceRepository>(relaxed = true)
         every { mockRepo.getEncryptedString(any()) } returns flowOf("")
         every { mockRepo.get<WebDavTrustMode>() } returns flowOf(WebDavTrustMode.SYSTEM)
-
+        every { mockRepo.get<org.qosp.notes.preferences.SyncTimeout>() } returns flowOf(org.qosp.notes.preferences.SyncTimeout.NORMAL)
         val config = WebDavConfig(
             homeUrl = "http://127.0.0.1:8181/",
             awayUrl = "",
@@ -61,5 +61,73 @@ class WebDavBackendTest {
         val all2 = backend.getAll()
         println("getAll after delete: ${all2?.size}")
         assertTrue(all2?.none { it.title == "TestWebDAV" } == true)
+    }
+}
+
+class WebDavSecurityTest {
+    @org.junit.Before
+    fun setup() {
+        io.mockk.mockkStatic(android.util.Log::class)
+        io.mockk.every { android.util.Log.e(any(), any()) } returns 0
+        io.mockk.every { android.util.Log.e(any(), any(), any()) } returns 0
+    }
+
+    private fun backend(): WebDavBackend {
+        val config = WebDavConfig(
+            homeUrl = "https://nas.local:5006/remote.php/webdav/notes/",
+            awayUrl = "",
+            detectionHost = "",
+            username = "u",
+            password = "p",
+            remotePath = "/notes/",
+            trustMode = WebDavTrustMode.SYSTEM,
+            pinnedCertHash = null,
+        )
+        val provider = mockk<WebDavClientProvider>(relaxed = true)
+        return WebDavBackend(config, provider)
+    }
+
+    @Test
+    fun `PROPFIND with DOCTYPE is rejected without parsing entities`() {
+        val xxe = """<?xml version="1.0"?>
+<!DOCTYPE response [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>
+<D:multistatus xmlns:D="DAV:"><D:response><D:href>/notes/&xxe;.md</D:href></D:response></D:multistatus>"""
+        val parsed = backend().parsePropfind(xxe, "https://nas.local:5006/remote.php/webdav/notes/")
+        // Hardened parser refuses DOCTYPE entirely: no resources, no entity expansion, no crash.
+        org.junit.Assert.assertTrue(parsed.isEmpty())
+    }
+
+    @Test
+    fun `PROPFIND without DOCTYPE still parses`() {
+        val xml = """<?xml version="1.0"?>
+<D:multistatus xmlns:D="DAV:"><D:response><D:href>/notes/hello.md</D:href><D:propstat><D:prop><D:getetag>"abc"</D:getetag></D:prop></D:propstat></D:response></D:multistatus>"""
+        val parsed = backend().parsePropfind(xml, "https://nas.local:5006/remote.php/webdav/notes/")
+        org.junit.Assert.assertEquals(1, parsed.size)
+        org.junit.Assert.assertEquals("abc", parsed[0].etag)
+    }
+
+    @Test
+    fun `absolute href off-origin never becomes request target`() {
+        val b = backend()
+        val base = "https://nas.local:5006/remote.php/webdav/notes/"
+        // Same origin passes through.
+        org.junit.Assert.assertEquals(
+            "https://nas.local:5006/other/file.md",
+            b.resolveHref(base, "https://nas.local:5006/other/file.md"),
+        )
+        // Attacker host: credentials must not follow — folded back under our collection.
+        val evil = b.resolveHref(base, "https://evil.example/file.md")
+        org.junit.Assert.assertTrue(evil.startsWith(base))
+        org.junit.Assert.assertFalse(evil.contains("evil.example"))
+    }
+
+    @Test
+    fun `relative href resolves under collection origin`() {
+        val b = backend()
+        val base = "https://nas.local:5006/remote.php/webdav/notes/"
+        org.junit.Assert.assertEquals(
+            "https://nas.local:5006/remote.php/webdav/notes/a.md",
+            b.resolveHref(base, "/remote.php/webdav/notes/a.md"),
+        )
     }
 }
