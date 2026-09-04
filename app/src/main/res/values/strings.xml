@@ -424,6 +424,7 @@
     <string name="preferences_sync_paused">Pause syncing</string>
     <string name="preferences_sync_paused_status">Sync paused</string>
     <string name="preferences_sync_status_errors">%d notes failed to sync</string>
+    <string name="preferences_sync_status_conflicts">%d sync conflicts — tap a note to resolve</string>
     <string name="preferences_sync_status_pending">Syncing %d notes…</string>
     <string name="preferences_sync_status_pending_simple">Sync pending</string>
     <string name="preferences_sync_status_last_failed">Last sync failed</string>

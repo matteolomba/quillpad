@@ -1,5 +1,6 @@
 package org.qosp.notes.data.sync.webdav
 
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
@@ -11,12 +12,21 @@ import org.qosp.notes.preferences.PreferenceRepository
 import org.qosp.notes.preferences.WebDavTrustMode
 
 class WebDavBackendTest {
+    @org.junit.Before
+    fun setup() {
+        // android.util.Base64 is a stub on JVM unit tests: delegate to java.util.Base64.
+        io.mockk.mockkStatic(android.util.Base64::class)
+        every { android.util.Base64.encodeToString(any<ByteArray>(), any()) } answers {
+            java.util.Base64.getEncoder().encodeToString(firstArg())
+        }
+    }
+
     @Test
     fun testWebDavIsAvailableAndCrud() = runBlocking {
-        val mockRepo = mockk<PreferenceRepository>(relaxed = true)
-        every { mockRepo.getEncryptedString(any()) } returns flowOf("")
-        every { mockRepo.get<WebDavTrustMode>() } returns flowOf(WebDavTrustMode.SYSTEM)
-        every { mockRepo.get<org.qosp.notes.preferences.SyncTimeout>() } returns flowOf(org.qosp.notes.preferences.SyncTimeout.NORMAL)
+        // Mock the provider instead and hand the backend a real OkHttpClient.
+        val provider = mockk<WebDavClientProvider>()
+        coEvery { provider.getClientFor(any(), any()) } returns okhttp3.OkHttpClient()
+        coEvery { provider.getClient() } returns okhttp3.OkHttpClient()
         val config = WebDavConfig(
             homeUrl = "http://127.0.0.1:8181/",
             awayUrl = "",
@@ -27,7 +37,6 @@ class WebDavBackendTest {
             trustMode = WebDavTrustMode.SYSTEM,
             pinnedCertHash = null
         )
-        val provider = WebDavClientProvider(mockRepo)
         val backend = WebDavBackend(config, provider)
         val status = backend.isAvailable()
         println("webdav isAvailable: $status")

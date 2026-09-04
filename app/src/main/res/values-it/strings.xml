@@ -353,6 +353,7 @@
     <string name="preferences_sync_paused">Metti in pausa la sincronizzazione</string>
     <string name="preferences_sync_paused_status">Sincronizzazione in pausa</string>
     <string name="preferences_sync_status_errors">%d note non sincronizzate</string>
+    <string name="preferences_sync_status_conflicts">%d conflitti sync — apri una nota per risolverli</string>
     <string name="preferences_sync_status_pending">Sincronizzazione di %d note…</string>
     <string name="preferences_sync_status_pending_simple">Sync in attesa</string>
     <string name="preferences_sync_status_last_failed">Ultima sincronizzazione fallita</string>

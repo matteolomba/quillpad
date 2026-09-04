@@ -277,6 +277,7 @@ class MainActivity : BaseActivity() {
                 syncStatusTracker.overview.collect { overview ->
                     textViewSyncStatus.text = when {
                         overview.paused -> getString(R.string.preferences_sync_paused_status)
+                        overview.conflictCount > 0 -> getString(R.string.preferences_sync_status_conflicts, overview.conflictCount)
                         overview.errorCount > 0 -> getString(R.string.preferences_sync_status_errors, overview.errorCount)
                         overview.pendingCount > 0 -> getString(R.string.preferences_sync_status_pending, overview.pendingCount)
                         overview.lastError != null -> getString(R.string.preferences_sync_status_last_failed)
