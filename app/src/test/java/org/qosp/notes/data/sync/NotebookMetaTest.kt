@@ -56,6 +56,14 @@ class NotebookMetaTest {
     }
 
     @Test
+    fun `normalize trims rejects blank and caps length`() {
+        assertEquals("Work", normalizeNotebookName("  Work  "))
+        assertEquals(null, normalizeNotebookName("   "))
+        assertEquals(null, normalizeNotebookName(null))
+        assertEquals(128, normalizeNotebookName("x".repeat(500))!!.length)
+    }
+
+    @Test
     fun `parse tolerates garbage and unknown fields`() {
         assertTrue(parseNotebookMeta(null).isEmpty())
         assertTrue(parseNotebookMeta("").isEmpty())

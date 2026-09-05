@@ -35,6 +35,7 @@ import org.qosp.notes.data.sync.core.SyncNotesResult
 import org.qosp.notes.data.sync.core.SynchronizeNotes
 import org.qosp.notes.data.sync.getMapping
 import org.qosp.notes.data.sync.mergeNotebookMeta
+import org.qosp.notes.data.sync.normalizeNotebookName
 import org.qosp.notes.data.sync.syncContentHash
 import org.qosp.notes.data.sync.toLocalNote
 import org.qosp.notes.data.sync.updateLocalNote
@@ -316,17 +317,23 @@ class NoteRepositoryImpl(
             val mappings = idMappingDao.getAllByCloudService(syncProvider.type)
             val localById = localNotes.associateBy { it.id }
             val idToName = notebookDao.getAll().first().associateBy({ it.id }, { it.name }).toMutableMap()
-            val nameToId = idToName.entries.associate { (id, name) -> name to id }.toMutableMap()
+            // Match across devices on the canonical spelling; existing rows keep theirs.
+            val normToId = mutableMapOf<String, Long>()
+            for ((id, name) in idToName) {
+                normalizeNotebookName(name)?.let { normToId.putIfAbsent(it, id) }
+            }
 
             // Pull: assign remote notebooks locally (create missing notebooks by name).
+            // Absent entry or blank name → leave the local assignment untouched, never clear it.
             for (mapping in mappings) {
                 val key = mapping.storageUri?.let { syncProvider.metaKeyForId(it) } ?: continue
-                val nbName = remoteMeta[key] ?: continue
+                val want = normalizeNotebookName(remoteMeta[key]) ?: continue
                 val local = localById[mapping.localNoteId] ?: continue
-                if (local.notebookId?.let { idToName[it] } == nbName) continue
-                val nbId = nameToId[nbName] ?: notebookDao.insert(Notebook(nbName)).also {
-                    idToName[it] = nbName
-                    nameToId[nbName] = it
+                val current = local.notebookId?.let { idToName[it] }?.let(::normalizeNotebookName)
+                if (current == want) continue
+                val nbId = normToId[want] ?: notebookDao.insert(Notebook(want)).also {
+                    idToName[it] = want
+                    normToId[want] = it
                 }
                 noteDao.update(local.copy(notebookId = nbId).toEntity())
             }
@@ -337,7 +344,7 @@ class NoteRepositoryImpl(
                 m.storageUri?.let { syncProvider.metaKeyForId(it) to m }
             }.toMap()
             val localByKey = keyToMapping.mapValues { (_, m) ->
-                localById[m.localNoteId]?.notebookId?.let { idToName[it] }
+                localById[m.localNoteId]?.notebookId?.let { idToName[it] }?.let(::normalizeNotebookName)
             }
             val outgoing = mergeNotebookMeta(remoteMeta, remoteKeys, localByKey)
             if (outgoing != remoteMeta) {

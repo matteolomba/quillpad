@@ -6,6 +6,18 @@ import kotlinx.serialization.json.Json
 /** Dotfile holding per-file metadata (notebooks). Ignored by every note listing. */
 const val NOTEBOOK_META_FILENAME = ".quillpad-meta.json"
 
+/** Max notebook-name length accepted from sync (UI/file sanity, not a silent cut elsewhere). */
+const val MAX_NOTEBOOK_NAME_LENGTH = 128
+
+/**
+ * Canonical form for cross-device matching: trimmed, length-capped.
+ * Blank → null (never create nameless notebooks from sync data).
+ */
+fun normalizeNotebookName(raw: String?): String? {
+    val trimmed = raw?.trim().orEmpty()
+    if (trimmed.isEmpty()) return null
+    return trimmed.take(MAX_NOTEBOOK_NAME_LENGTH)
+}
 private val metaJson = Json { ignoreUnknownKeys = true }
 
 @Serializable

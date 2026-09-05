@@ -22,10 +22,21 @@
   (push immediato). Lo snapshot non fa mai fallire la sync.
 - Cancellazione a cascata su delete definitiva e svuotamento cestino.
 
+## Taccuini via metadata + garanzie local-first (implementato)
+
+- Assegnazioni in `.quillpad-meta.json` (nome-file → nome taccuino), match per
+  nome normalizzato (trim, max 128, mai vuoti); taccuini mancanti creati al pull.
+- Il sync non cancella MAI organizzazione locale: voce assente o nome vuoto
+  nel meta → assegnazione locale intatta; meta cancellato sul server →
+  ricostruito dal locale (self-healing); FK `SET_NULL`, niente dangling.
+- Asimmetria nota e voluta: togliere una nota dal taccuino qui rimuove la voce
+  remota, ma gli altri dispositivi tengono la loro assegnazione finché non
+  la cambiano (sicuro contro perdite, mai contro divergenze temporanee).
+- Note nuove: i taccuini viaggiano dal sync successivo al push (mapping prima).
+
 ## Ancora aperto
 
 1. Retention oltre il cap (es. max 30 giorni) ed export versioni.
-2. Conflitti nel drawer header (oggi solo chip editor + dialog).
 
 ## Audit sicurezza sync (2026-09-04, verificato sul codice)
 
