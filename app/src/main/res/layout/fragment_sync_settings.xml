@@ -29,6 +29,15 @@
                     app:iconSrc="@drawable/ic_sync_settings">
                 </org.qosp.notes.ui.utils.views.PreferenceView>
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/button_sync_pause"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="8dp"
+                    app:icon="@drawable/ic_pause"/>
+
                 <LinearLayout
                     android:id="@+id/layout_network_settings"
                     android:layout_width="match_parent"
@@ -60,12 +69,6 @@
                         app:text="@string/preferences_sync_ssids"
                         app:subText="@string/preferences_sync_ssids_any"
                         app:iconSrc="@drawable/ic_wifi"/>
-                    <org.qosp.notes.ui.utils.views.PreferenceView
-                        android:id="@+id/setting_sync_paused"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:text="@string/preferences_sync_paused"
-                        app:iconSrc="@drawable/ic_pause"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_sync_timeout"
                         android:layout_width="match_parent"

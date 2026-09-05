@@ -28,6 +28,7 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 - Rilevamento conflitti veri: `lastSyncedHash`/`lastSyncedAt` per mapping (migration 6→7); remoto+locale modificati → stato CONFLICT senza overwrite, risoluzione Tieni mia / Usa remota / Tieni entrambe dal dialog
 - Restore versioni: lista nel dialog nota con anteprima, snapshot del corrente prima del restore, push immediato, cascata su delete definitiva
 - Dialog stato sync per-nota dall'editor con retry manuale; indicatore chip nell'editor e riga nel drawer (ok/pending/errore/conflitto)
+
 ### Fixed
 - SMB: `withShare` non autenticava mai la sessione (`session` restava null) — ora `connection.authenticate(ac)` con password azzerata dopo l'uso
 - WebDAV: parser PROPFIND indurito contro XXE (niente DOCTYPE/entità esterne); href assoluti accettati solo same-origin (niente leak Basic-auth); nomi file con `/ \ ..` neutralizzati; stesso guard `..` su SMB

@@ -422,6 +422,7 @@
     <string name="message_sync_imported">Settings imported (%1$d values). Re-enter passwords.</string>
     <string name="message_sync_import_failed">Import failed: %1$s</string>
     <string name="preferences_sync_paused">Pause syncing</string>
+    <string name="preferences_sync_resume">Resume syncing</string>
     <string name="preferences_sync_paused_status">Sync paused</string>
     <string name="preferences_sync_status_errors">%d notes failed to sync</string>
     <string name="preferences_sync_status_conflicts">%d sync conflicts — tap a note to resolve</string>

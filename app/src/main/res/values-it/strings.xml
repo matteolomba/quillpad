@@ -351,6 +351,7 @@
     <string name="message_sync_imported">Impostazioni importate (%1$d valori). Reinserisci le password.</string>
     <string name="message_sync_import_failed">Importazione fallita: %1$s</string>
     <string name="preferences_sync_paused">Metti in pausa la sincronizzazione</string>
+    <string name="preferences_sync_resume">Riprendi la sincronizzazione</string>
     <string name="preferences_sync_paused_status">Sincronizzazione in pausa</string>
     <string name="preferences_sync_status_errors">%d note non sincronizzate</string>
     <string name="preferences_sync_status_conflicts">%d conflitti sync — apri una nota per risolverli</string>

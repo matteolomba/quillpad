@@ -252,7 +252,9 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
             binding.settingSyncProvider.subText = getString(prefs.cloudService.nameResource)
             binding.settingSyncMode.subText = getString(prefs.syncMode.nameResource)
             binding.settingSyncTimeout.subText = getString(prefs.syncTimeout.nameResource)
-            binding.settingSyncPaused.subText = getString(prefs.syncPaused.nameResource)
+            val paused = prefs.syncPaused == SyncPaused.YES
+            binding.buttonSyncPause.text = getString(if (paused) R.string.preferences_sync_resume else R.string.preferences_sync_paused)
+            binding.buttonSyncPause.setIconResource(if (paused) R.drawable.ic_play else R.drawable.ic_pause)
             binding.settingBackgroundSync.subText = getString(prefs.backgroundSync.nameResource)
             binding.settingNotesSyncableByDefault.subText = getString(prefs.newNotesSyncable.nameResource)
             binding.settingTrustSelfSignedCertificate.subText = getString(prefs.trustSelfSignedCertificate.nameResource)
@@ -505,10 +507,9 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
         }
     }
 
-    private fun setupSyncPausedListener() = binding.settingSyncPaused.setOnClickListener {
-        showPreferenceDialog(R.string.preferences_sync_paused, appPreferences.syncPaused) { selected ->
-            model.setPreference(selected)
-        }
+    private fun setupSyncPausedListener() = binding.buttonSyncPause.setOnClickListener {
+        val next = if (appPreferences.syncPaused == SyncPaused.YES) SyncPaused.NO else SyncPaused.YES
+        model.setPreference(next)
     }
 
     private fun setupSyncExportListener() = binding.settingSyncExport.setOnClickListener {
