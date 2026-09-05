@@ -255,6 +255,7 @@
                     <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_webdav_url_away"
                         android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
                         app:text="@string/preferences_webdav_url_away"
                         app:subText="@string/preferences_webdav_set_url_away"
                         app:iconSrc="@drawable/ic_web"/>
