@@ -10,9 +10,11 @@ import me.msoul.datastore.defaultOf
 import org.qosp.notes.data.model.IdMapping
 import org.qosp.notes.data.dao.IdMappingDao
 import org.qosp.notes.data.dao.NoteDao
+import org.qosp.notes.data.dao.NotebookDao
 import org.qosp.notes.data.dao.NoteVersionDao
 import org.qosp.notes.data.dao.ReminderDao
 import org.qosp.notes.data.model.Note
+import org.qosp.notes.data.model.Notebook
 import org.qosp.notes.data.model.NoteEntity
 import org.qosp.notes.data.model.NoteVersion
 import org.qosp.notes.data.sync.core.SyncNote
@@ -32,9 +34,10 @@ import org.qosp.notes.data.sync.core.SyncMethod
 import org.qosp.notes.data.sync.core.SyncNotesResult
 import org.qosp.notes.data.sync.core.SynchronizeNotes
 import org.qosp.notes.data.sync.getMapping
+import org.qosp.notes.data.sync.mergeNotebookMeta
+import org.qosp.notes.data.sync.syncContentHash
 import org.qosp.notes.data.sync.toLocalNote
 import org.qosp.notes.data.sync.updateLocalNote
-import org.qosp.notes.data.sync.syncContentHash
 import org.qosp.notes.di.SyncScope
 import org.qosp.notes.preferences.CloudService
 import org.qosp.notes.preferences.SortMethod
@@ -42,6 +45,7 @@ import org.qosp.notes.ui.utils.Toaster
 import java.time.Instant
 class NoteRepositoryImpl(
     private val noteDao: NoteDao,
+    private val notebookDao: NotebookDao,
     private val idMappingDao: IdMappingDao,
     private val noteVersionDao: NoteVersionDao,
     private val reminderDao: ReminderDao,
@@ -110,6 +114,8 @@ class NoteRepositoryImpl(
                 if (syncMethod == SyncMethod.TITLE) applyMappingChanges(syncResult, syncProvider) // Initial import
                 applyLocalUpdates(syncResult.localUpdates, syncProvider)
                 applyRemoteUpdates(syncResult.remoteUpdates)
+                // Notebooks travel in a metadata sidecar (best-effort, never fails the sync).
+                syncNotebooks(syncProvider, localNotes, allRemoteNotes)
                 Log.i(tag, "syncNotes: Synchronization completed successfully")
                 statusTracker.setLastResult(null)
                 Success
@@ -288,6 +294,62 @@ class NoteRepositoryImpl(
         syncResult.remoteUpdates.filterIsInstance<NoteAction.Update>().map {
             it.remoteNote.getMapping(it.note.id, syncProvider.type)
         }.forEach { idMappingDao.insert(it) }
+    }
+
+    /**
+     * Sync notebook assignments through the backend metadata sidecar.
+     * Notebooks match by NAME (local ids differ per device). Best-effort:
+     * any failure only skips notebooks, never the note sync.
+     */
+    private suspend fun syncNotebooks(
+        syncProvider: ISyncBackend,
+        localNotes: List<Note>,
+        remoteNotes: List<SyncNote>,
+    ) {
+        try {
+            val remoteMeta = try {
+                syncProvider.readNotebookMeta()
+            } catch (e: Exception) {
+                Log.w(tag, "syncNotebooks: remote metadata unreadable", e)
+                return
+            }
+            val mappings = idMappingDao.getAllByCloudService(syncProvider.type)
+            val localById = localNotes.associateBy { it.id }
+            val idToName = notebookDao.getAll().first().associateBy({ it.id }, { it.name }).toMutableMap()
+            val nameToId = idToName.entries.associate { (id, name) -> name to id }.toMutableMap()
+
+            // Pull: assign remote notebooks locally (create missing notebooks by name).
+            for (mapping in mappings) {
+                val key = mapping.storageUri?.let { syncProvider.metaKeyForId(it) } ?: continue
+                val nbName = remoteMeta[key] ?: continue
+                val local = localById[mapping.localNoteId] ?: continue
+                if (local.notebookId?.let { idToName[it] } == nbName) continue
+                val nbId = nameToId[nbName] ?: notebookDao.insert(Notebook(nbName)).also {
+                    idToName[it] = nbName
+                    nameToId[nbName] = it
+                }
+                noteDao.update(local.copy(notebookId = nbId).toEntity())
+            }
+
+            // Push: rebuild the metadata from current local assignments.
+            val remoteKeys = remoteNotes.map { syncProvider.metaKeyForId(it.idStr) }.toSet()
+            val keyToMapping = mappings.mapNotNull { m ->
+                m.storageUri?.let { syncProvider.metaKeyForId(it) to m }
+            }.toMap()
+            val localByKey = keyToMapping.mapValues { (_, m) ->
+                localById[m.localNoteId]?.notebookId?.let { idToName[it] }
+            }
+            val outgoing = mergeNotebookMeta(remoteMeta, remoteKeys, localByKey)
+            if (outgoing != remoteMeta) {
+                try {
+                    syncProvider.writeNotebookMeta(outgoing)
+                } catch (e: Exception) {
+                    Log.w(tag, "syncNotebooks: metadata write failed", e)
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(tag, "syncNotebooks: skipped", e)
+        }
     }
 
     override suspend fun insertNote(note: Note, sync: Boolean): Long {

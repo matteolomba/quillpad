@@ -19,4 +19,14 @@ interface ISyncBackend {
     suspend fun deleteNote(mapping: IdMapping): Boolean
     suspend fun getNote(mapping: IdMapping): SyncNote?
     suspend fun getAll(): List<SyncNote>?
+
+    /**
+     * Notebook metadata (remote filename → notebook name). Default: unsupported.
+     * File-based backends persist it in a dotfile their listing ignores.
+     */
+    suspend fun readNotebookMeta(): Map<String, String> = emptyMap()
+    suspend fun writeNotebookMeta(meta: Map<String, String>) {}
+
+    /** Stable per-file key for the metadata map (filenames survive host changes, URLs don't). */
+    fun metaKeyForId(idStr: String): String = idStr
 }

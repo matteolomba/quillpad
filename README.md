@@ -66,6 +66,7 @@ Questo fork aggiunge un backend WebDAV nativo che salva ogni nota come file `.md
 - Alcuni server rispondono `200` invece di `207 Multi-Status` a `PROPFIND` — gestito (accetta entrambi).
 - `If-Match` con ETag su `PUT`; se `412 Precondition Failed` → retry senza `If-Match` (overwrite).
 - Performance: `getAll()` fa `PROPFIND Depth:1` + `GET` per file — ok fino a centinaia di note; oltre valuta paginazione.
+- Taccuini: assegnazioni salvate in `.quillpad-meta.json` nella stessa cartella (mappa nome-file → nome taccuino, match per nome tra dispositivi); file nascosto, ignorato dal sync, non cancellarlo.
 
 **Troubleshooting:**
 
@@ -76,7 +77,6 @@ Questo fork aggiunge un backend WebDAV nativo che salva ogni nota come file `.md
 - Log: `adb logcat -s WebDavBackend SyncSettingsFragment`
 
 ### SMB Sync (fork feature — branch `webdav-support` / `smb-support`)
-
 Backend SMB nativo via `smbj 0.13.0` (SMB2/3, pure Java, BouncyCastle) — nessuna dipendenza nativa.
 
 **Configurazione (Impostazioni → Sincronizzazione → SMB):**
@@ -99,6 +99,7 @@ Backend SMB nativo via `smbj 0.13.0` (SMB2/3, pure Java, BouncyCastle) — nessu
 - Tutte le sezioni (Nextcloud, File, WebDAV, SMB) hanno la stessa struttura: campi → **Verifica connessione** → cancella credenziali. La verifica usa sempre un backend fresco e mostra l\'errore esatto.
 - SMB esistenti con host/share/percorso singoli continuano a funzionare: vengono migrati logicamente a URL casa finché non compili i nuovi campi.
 - ETag = `lastModifiedSeconds:size`, risoluzione conflitti timestamp 1 s come WebDAV/Nextcloud
+- Taccuini: stesso file `.quillpad-meta.json` di WebDAV nella share (match per nome); la verifica connessione controlla anche scrittura/lettura/cancellazione
 - Testato con container `dperson/samba` e `smbprotocol` Python; unit test `SmbBackendTest` fa CRUD reale su `127.0.0.1:445` (skip se server non disponibile)
 - Log: `adb logcat -s SmbBackend`
 
@@ -121,7 +122,6 @@ If you like the work and would like to support me,
 </a>
 
 ### Matrix
-
 Join the conversation at [Matrix](https://matrix.to/#/#quillpad_community:gitter.im)
 or [Gitter](https://gitter.im/quillpad/community?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge)
 

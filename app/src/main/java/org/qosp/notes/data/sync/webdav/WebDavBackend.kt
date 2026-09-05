@@ -11,6 +11,9 @@ import org.qosp.notes.data.model.Note
 import org.qosp.notes.data.sync.core.AvailabilityStatus
 import org.qosp.notes.data.sync.core.ISyncBackend
 import org.qosp.notes.data.sync.core.SyncNote
+import org.qosp.notes.data.sync.NOTEBOOK_META_FILENAME
+import org.qosp.notes.data.sync.encodeNotebookMeta
+import org.qosp.notes.data.sync.parseNotebookMeta
 import org.qosp.notes.preferences.CloudService
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
@@ -322,6 +325,43 @@ class WebDavBackend(
             return "WebDAV probe failed: ${e.message?.take(160) ?: "Unknown"}"
         } finally {
             deleteQuietly()
+        }
+    }
+
+    override fun metaKeyForId(idStr: String): String =
+        try {
+            URLDecoder.decode(idStr.substringAfterLast('/').substringBefore('?'), "UTF-8")
+        } catch (_: Exception) {
+            idStr.substringAfterLast('/')
+        }
+
+    override suspend fun readNotebookMeta(): Map<String, String> {
+        return try {
+            val client = clientProvider.getClientFor(config.trustMode, config.pinnedCertHash)
+            val url = "${collectionUrl().trimEnd('/')}/$NOTEBOOK_META_FILENAME"
+            client.newCall(
+                Request.Builder().url(url).get().header("Authorization", config.credentials).build()
+            ).execute().use {
+                if (it.code != 200) return emptyMap()
+                parseNotebookMeta(it.body?.string())
+            }
+        } catch (e: Exception) {
+            Log.w(tag, "readNotebookMeta failed", e)
+            emptyMap()
+        }
+    }
+
+    override suspend fun writeNotebookMeta(meta: Map<String, String>) {
+        val client = clientProvider.getClientFor(config.trustMode, config.pinnedCertHash)
+        val url = "${collectionUrl().trimEnd('/')}/$NOTEBOOK_META_FILENAME"
+        client.newCall(
+            Request.Builder().url(url)
+                .put(encodeNotebookMeta(meta).toRequestBody("application/json; charset=utf-8".toMediaType()))
+                .header("Authorization", config.credentials).build()
+        ).execute().use {
+            if (it.code !in 200..299 && it.code != 201 && it.code != 204) {
+                throw java.io.IOException("WebDAV meta PUT failed: HTTP ${it.code}")
+            }
         }
     }
 

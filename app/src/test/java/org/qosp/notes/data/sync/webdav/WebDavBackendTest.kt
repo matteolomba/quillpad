@@ -6,6 +6,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.qosp.notes.data.sync.core.AvailabilityStatus
 import org.qosp.notes.preferences.PreferenceRepository
@@ -89,6 +90,29 @@ class WebDavBackendTest {
         println("validate ro: $denied")
         assertTrue(denied is AvailabilityStatus.Unavailable)
         assertTrue((denied as AvailabilityStatus.Unavailable).reason.contains("denied", ignoreCase = true))
+    }
+
+    @Test
+    fun testNotebookMetaRoundTripIsInvisibleToSync() = runBlocking {
+        val provider = mockk<WebDavClientProvider>()
+        coEvery { provider.getClientFor(any(), any()) } returns okhttp3.OkHttpClient()
+        val config = WebDavConfig(
+            homeUrl = "http://127.0.0.1:8181/", awayUrl = "", detectionHost = "",
+            username = "user", password = "pass", remotePath = "/",
+            trustMode = WebDavTrustMode.SYSTEM, pinnedCertHash = null
+        )
+        val backend = WebDavBackend(config, provider)
+        val status = backend.isAvailable()
+        org.junit.Assume.assumeTrue("WebDAV server not available, skipping: $status", status is AvailabilityStatus.Available)
+
+        assertEquals("My Note.md", backend.metaKeyForId("http://127.0.0.1:8181/notes/My%20Note.md"))
+        val meta = mapOf("TestWebDAV.md" to "Work")
+        backend.writeNotebookMeta(meta)
+        assertEquals(meta, backend.readNotebookMeta())
+        val all = backend.getAll()
+        assertTrue(all?.none { it.title.contains("quillpad-meta") } == true)
+        backend.writeNotebookMeta(emptyMap())
+        assertTrue(backend.readNotebookMeta().isEmpty())
     }
 }
 

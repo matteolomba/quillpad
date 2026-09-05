@@ -17,6 +17,9 @@ import org.qosp.notes.data.model.Note
 import org.qosp.notes.data.sync.core.AvailabilityStatus
 import org.qosp.notes.data.sync.core.ISyncBackend
 import org.qosp.notes.data.sync.core.SyncNote
+import org.qosp.notes.data.sync.NOTEBOOK_META_FILENAME
+import org.qosp.notes.data.sync.encodeNotebookMeta
+import org.qosp.notes.data.sync.parseNotebookMeta
 import org.qosp.notes.preferences.CloudService
 import java.util.EnumSet
 import kotlin.time.Duration.Companion.seconds
@@ -301,6 +304,27 @@ class SmbBackend(
                 withShare { share, _ -> try { share.rm(path) } catch (_: Exception) {} }
             } catch (_: Exception) {}
             e.message ?: "SMB permission probe failed"
+        }
+    }
+
+    override fun metaKeyForId(idStr: String): String =
+        idStr.substringAfterLast('/').substringAfterLast('\\')
+
+    override suspend fun readNotebookMeta(): Map<String, String> = withContext(Dispatchers.IO) {
+        try {
+            withShare { share, ep ->
+                val content = readFile(share, filePath(ep, NOTEBOOK_META_FILENAME))
+                parseNotebookMeta(content)
+            }
+        } catch (e: Exception) {
+            Log.w(tag, "readNotebookMeta failed", e)
+            emptyMap()
+        }
+    }
+
+    override suspend fun writeNotebookMeta(meta: Map<String, String>) = withContext(Dispatchers.IO) {
+        withShare { share, ep ->
+            writeFile(share, filePath(ep, NOTEBOOK_META_FILENAME), encodeNotebookMeta(meta))
         }
     }
 

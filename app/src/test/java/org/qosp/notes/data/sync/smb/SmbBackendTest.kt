@@ -2,6 +2,7 @@ package org.qosp.notes.data.sync.smb
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.qosp.notes.data.sync.core.AvailabilityStatus
 
@@ -73,6 +74,23 @@ class SmbBackendTest {
         println("validate ro: $denied")
         assertTrue(denied is AvailabilityStatus.Unavailable)
         assertTrue((denied as AvailabilityStatus.Unavailable).reason.contains("denied", ignoreCase = true))
+    }
+
+    @Test
+    fun testNotebookMetaRoundTripIsInvisibleToSync() = runBlocking {
+        val config = SmbConfig(homeUrl = "smb://127.0.0.1/notes", awayUrl = "", detectionHost = "", username = "quill", password = "quill123", domain = "")
+        val backend = SmbBackend(config)
+        val status = backend.isAvailable()
+        org.junit.Assume.assumeTrue("SMB server not available, skipping: $status", status is AvailabilityStatus.Available)
+
+        assertEquals("a.md", backend.metaKeyForId("smb://127.0.0.1/notes/dir/a.md"))
+        val meta = mapOf("TestSMB.md" to "Work")
+        backend.writeNotebookMeta(meta)
+        assertEquals(meta, backend.readNotebookMeta())
+        val all = backend.getAll()
+        assertTrue(all?.none { it.title.contains("quillpad-meta") } == true)
+        backend.writeNotebookMeta(emptyMap())
+        assertTrue(backend.readNotebookMeta().isEmpty())
     }
 }
 
