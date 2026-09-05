@@ -30,6 +30,7 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 - Dialog stato sync per-nota dall'editor con retry manuale; indicatore chip nell'editor e riga nel drawer (ok/pending/errore/conflitto)
 - Taccuini su WebDAV/SMB: assegnazioni in `.quillpad-meta.json` (match per nome, creato se manca), merge e potatura a ogni sync, mai fatale
 - Taccuini local-first: nomi normalizzati (trim, max 128, mai vuoti); il sync non rimuove mai assegnazioni locali, meta cancellato ricostruito dal locale
+- Versioni senza cascata: delete definitiva lascia gli snapshot, purge dopo 30 giorni a ogni sync/delete; delete vince sempre, niente resurrezioni
 
 ### Fixed
 - SMB: `withShare` non autenticava mai la sessione (`session` restava null) — ora `connection.authenticate(ac)` con password azzerata dopo l'uso

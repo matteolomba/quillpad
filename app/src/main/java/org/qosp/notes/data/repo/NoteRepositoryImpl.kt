@@ -115,8 +115,8 @@ class NoteRepositoryImpl(
                 if (syncMethod == SyncMethod.TITLE) applyMappingChanges(syncResult, syncProvider) // Initial import
                 applyLocalUpdates(syncResult.localUpdates, syncProvider)
                 applyRemoteUpdates(syncResult.remoteUpdates)
-                // Notebooks travel in a metadata sidecar (best-effort, never fails the sync).
                 syncNotebooks(syncProvider, localNotes, allRemoteNotes)
+                purgeOldVersions()
                 Log.i(tag, "syncNotes: Synchronization completed successfully")
                 statusTracker.setLastResult(null)
                 Success
@@ -201,6 +201,15 @@ class NoteRepositoryImpl(
             noteVersionDao.prune(note.id, NoteVersion.MAX_PER_NOTE)
         } catch (e: Exception) {
             Log.w(tag, "snapshotVersion: skipped for note ${note.id}: ${e.message}")
+        }
+    }
+
+    /** Drop snapshots past retention (deleted notes included). Best-effort, never throws. */
+    private suspend fun purgeOldVersions() {
+        try {
+            noteVersionDao.purgeOlderThan(NoteVersion.retentionCutoffSec(Instant.now().epochSecond))
+        } catch (e: Exception) {
+            Log.w(tag, "purgeOldVersions: skipped", e)
         }
     }
 
@@ -423,7 +432,8 @@ class NoteRepositoryImpl(
         Log.d(tag, "deleteNotes: Permanently deleting ${notes.size} notes")
         val array = notes.map { it.toEntity() }.toTypedArray()
         noteDao.delete(*array)
-        noteVersionDao.deleteByNoteId(*notes.map { it.id }.toLongArray())
+        // Versions survive the note: 30-day safety net, purged by retention.
+        purgeOldVersions()
         if (sync) notes.filterNot { it.isLocalOnly }.forEach {
             processRemoteActions(it.id, Delete(it))
         }
@@ -440,8 +450,9 @@ class NoteRepositoryImpl(
         val noteIds = noteDao.getDeleted(defaultOf()).first().map { it.id }.toLongArray()
         Log.d(tag, "permanentlyDeleteNotesInBin: Permanently deleting ${noteIds.size} notes from bin")
         idMappingDao.deleteByLocalId(*noteIds)
-        noteVersionDao.deleteByNoteId(*noteIds)
         noteDao.permanentlyDeleteNotesInBin()
+        // Versions survive the notes: 30-day safety net, purged by retention.
+        purgeOldVersions()
     }
 
     override fun getById(noteId: Long): Flow<Note?> {

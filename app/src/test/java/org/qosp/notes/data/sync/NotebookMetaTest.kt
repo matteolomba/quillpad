@@ -75,6 +75,12 @@ class NotebookMetaTest {
     }
 
     @Test
+    fun `retention cutoff is 30 days back`() {
+        val now = 1_000_000L
+        assertEquals(now - 30L * 24 * 60 * 60, org.qosp.notes.data.model.NoteVersion.retentionCutoffSec(now))
+        assertEquals(30L, org.qosp.notes.data.model.NoteVersion.RETENTION_DAYS)
+    }
+    @Test
     fun `encode round-trips through parse`() {
         val meta = mapOf("a.md" to "Work", "b.txt" to "Lavoro mio")
         assertEquals(meta, parseNotebookMeta(encodeNotebookMeta(meta)))

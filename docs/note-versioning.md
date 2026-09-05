@@ -20,7 +20,10 @@
   `LOCAL_DELETE`), cap 5 per nota, prune a ogni insert.
 - Lista nel dialog stato sync con data e origine; tap → anteprima → ripristino
   (push immediato). Lo snapshot non fa mai fallire la sync.
-- Cancellazione a cascata su delete definitiva e svuotamento cestino.
+- Niente più cascata: delete definitiva e svuotamento cestino lasciano le versioni,
+  che restano 30 giorni (`RETENTION_DAYS`) con purge best-effort a ogni sync e
+  delete. Delete vince sempre (decisione 2026-09-06): niente resurrezioni.
+  Ripristino da versione di nota sparita: possibile ma senza UI (prossimo passo).
 
 ## Taccuini via metadata + garanzie local-first (implementato)
 
@@ -35,11 +38,9 @@
 - Note nuove: i taccuini viaggiano dal sync successivo al push (mapping prima).
 
 ## Ancora aperto
-
-1. Retention oltre il cap (es. max 30 giorni) ed export versioni.
+1. Export versioni; retention 30 giorni attiva (purge a ogni sync/delete).
 
 ## Audit sicurezza sync (2026-09-04, verificato sul codice)
-
 | Area | Esito |
 |---|---|
 | Parsing PROPFIND XXE | Fix: `DocumentBuilderFactory` con `disallow-doctype-decl`, entità esterne off, XInclude off. Test: `WebDavSecurityTest` (DOCTYPE rifiutato, XML valido parsato). |

@@ -8,7 +8,8 @@ import kotlinx.serialization.Serializable
 /**
  * Local snapshot of a note taken BEFORE a sync overwrite or delete.
  * First line of defense against last-writer-wins data loss; the server
- * side (plain files) intentionally stays untouched — see docs/SYNC_VERSIONING.md.
+ * side (plain files) intentionally stays untouched — see docs/note-versioning.md.
+ * Versions of permanently deleted notes are kept [RETENTION_DAYS] days, then purged.
  */
 @Serializable
 @Entity(
@@ -32,5 +33,9 @@ data class NoteVersion(
         const val ORIGIN_LOCAL_UPDATE = "LOCAL_UPDATE"
         const val ORIGIN_LOCAL_DELETE = "LOCAL_DELETE"
         const val MAX_PER_NOTE = 5
+        /** Deleted-note versions older than this are purged (best-effort, on sync/delete). */
+        const val RETENTION_DAYS = 30L
+        fun retentionCutoffSec(nowEpochSec: Long): Long =
+            nowEpochSec - RETENTION_DAYS * 24 * 60 * 60
     }
 }

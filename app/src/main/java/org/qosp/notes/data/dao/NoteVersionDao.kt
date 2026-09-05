@@ -29,4 +29,8 @@ interface NoteVersionDao {
 
     @Query("DELETE FROM note_versions WHERE noteId IN (:ids)")
     suspend fun deleteByNoteId(vararg ids: Long)
+
+    /** Drop snapshots older than the retention cutoff (any note, deleted or not). */
+    @Query("DELETE FROM note_versions WHERE createdAt < :cutoffEpochSec")
+    suspend fun purgeOlderThan(cutoffEpochSec: Long)
 }
