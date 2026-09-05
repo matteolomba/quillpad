@@ -242,6 +242,7 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
             binding.layoutNextcloudSettings.show(isNextcloud)
             binding.layoutStorageSettings.show(isFileStorage)
             binding.layoutWebdavSettings.show(isWebDav)
+            binding.layoutSmbSettings.show(isSmb)
             binding.settingSyncMode.show(isNextcloud || isWebDav || isSmb)
             binding.settingSyncSsids.show(prefs.syncMode == SyncMode.WIFI)
             binding.settingBackgroundSync.show(isNextcloud || isWebDav || isSmb)
