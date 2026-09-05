@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import me.msoul.datastore.defaultOf
 import org.qosp.notes.data.model.IdMapping
 import org.qosp.notes.data.model.Note
+import org.qosp.notes.data.model.NoteVersion
 import org.qosp.notes.data.sync.core.BaseResult
 import org.qosp.notes.preferences.CloudService
 import org.qosp.notes.preferences.SortMethod
@@ -22,6 +23,9 @@ interface NoteRepository {
     suspend fun resolveConflict(noteId: Long, resolution: ConflictResolution): Boolean
     /** Replace local content with a stored version (snapshots current first) and push. */
     suspend fun restoreNoteVersion(noteId: Long, versionId: Long): Boolean
+    /** Live pool of snapshots whose note no longer exists (permanently deleted). */
+    fun observeOrphanVersions(): Flow<List<NoteVersion>>
+    suspend fun restoreOrphanVersion(versionId: Long): Long?
     fun getById(noteId: Long): Flow<Note?>
     fun getDeleted(sortMethod: SortMethod = defaultOf()): Flow<List<Note>>
     fun getArchived(sortMethod: SortMethod = defaultOf()): Flow<List<Note>>

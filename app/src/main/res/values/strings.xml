@@ -212,15 +212,17 @@
 
     <!-- Deleted -->
     <string name="action_empty_bin">Empty bin</string>
-    <string name="empty_bin_warning_title">Are you sure?</string>
-    <string name="empty_bin_warning_text">All deleted notes will be lost.</string>
+    <string name="action_recover_versions">Recover deleted versions</string>
+    <string name="nav_deleted_versions">Recoverable versions</string>
+    <string name="indicator_deleted_versions_empty">Snapshots of permanently deleted notes stay here 30 days. Tap one to preview and restore it as a new note.</string>
     <string name="indicator_deleted_note_cannot_be_edited">Notes inside the bin cannot be edited.</string>
     <string name="indicator_deleted_empty">Your deleted notes will appear here for %1$d days.</string>
+    <string name="empty_bin_warning_title">Are you sure?</string>
+    <string name="empty_bin_warning_text">All deleted notes will be lost.</string>
     <string name="indicator_bin_disabled">Notes are set to be deleted instantly.\nYou can change this at Settings.</string>
     <string name="indicator_bin_forever">Notes are set to never be deleted.\nYou can change this at Settings.</string>
     <string name="indicator_deleted_notes_permanently">Deleted notes permanently.</string>
     <string name="indicator_deleted_note_permanently">Deleted note permanently.</string>
-
 
     <!-- Reminders -->
     <string name="reminders">Reminders</string>
@@ -232,14 +234,12 @@
     <string name="notification_reminder_fired">You have a reminder.</string>
     <string name="indicator_cannot_set_past_reminder">Cannot set a reminder for a past date</string>
 
-
     <!-- Tags -->
     <string name="action_new_tag">New tag</string>
     <string name="tags_hint_name">Tag name</string>
     <string name="indicator_tags_empty">You have no tags.</string>
     <string name="action_rename_tag">Rename tag</string>
     <string name="indicator_tag_already_exists">Tag with name %1$s already exists.</string>
-
 
     <!-- Search -->
     <string name="search_hint">Search…</string>

@@ -28,6 +28,7 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 - Rilevamento conflitti veri: `lastSyncedHash`/`lastSyncedAt` per mapping (migration 6→7); remoto+locale modificati → stato CONFLICT senza overwrite, risoluzione Tieni mia / Usa remota / Tieni entrambe dal dialog
 - Restore versioni: lista nel dialog nota con anteprima, snapshot del corrente prima del restore, push immediato, cascata su delete definitiva
 - Dialog stato sync per-nota dall'editor con retry manuale; indicatore chip nell'editor e riga nel drawer (ok/pending/errore/conflitto)
+- Recupero versioni da GUI: voce nel menu cestino → elenco istantanee orfane con anteprima e ripristino come nuova nota (con storia riattaccata); migration 7→8 (`isList`)
 - Taccuini su WebDAV/SMB: assegnazioni in `.quillpad-meta.json` (match per nome, creato se manca), merge e potatura a ogni sync, mai fatale
 - Taccuini local-first: nomi normalizzati (trim, max 128, mai vuoti); il sync non rimuove mai assegnazioni locali, meta cancellato ricostruito dal locale
 - Versioni senza cascata: delete definitiva lascia gli snapshot, purge dopo 30 giorni a ogni sync/delete; delete vince sempre, niente resurrezioni

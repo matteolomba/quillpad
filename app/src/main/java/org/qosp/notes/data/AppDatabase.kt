@@ -30,7 +30,7 @@ import org.qosp.notes.data.model.Tag
         IdMapping::class,
         NoteVersion::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true
 )
 @TypeConverters(DatabaseConverters::class)
@@ -102,6 +102,14 @@ abstract class AppDatabase : RoomDatabase() {
                 db.apply {
                     execSQL("ALTER TABLE cloud_ids ADD COLUMN lastSyncedHash TEXT")
                     execSQL("ALTER TABLE cloud_ids ADD COLUMN lastSyncedAt INTEGER NOT NULL DEFAULT (0)")
+                }
+            }
+        }
+
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.apply {
+                    execSQL("ALTER TABLE note_versions ADD COLUMN isList INTEGER NOT NULL DEFAULT (0)")
                 }
             }
         }

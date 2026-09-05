@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import org.qosp.notes.data.model.NoteVersion
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface NoteVersionDao {
@@ -33,4 +34,15 @@ interface NoteVersionDao {
     /** Drop snapshots older than the retention cutoff (any note, deleted or not). */
     @Query("DELETE FROM note_versions WHERE createdAt < :cutoffEpochSec")
     suspend fun purgeOlderThan(cutoffEpochSec: Long)
+
+    @Query("SELECT * FROM note_versions WHERE versionId = :versionId LIMIT 1")
+    suspend fun getById(versionId: Long): NoteVersion?
+
+    /** Snapshots whose note no longer exists (permanently deleted): the recovery pool. */
+    @Query("SELECT * FROM note_versions WHERE noteId NOT IN (SELECT id FROM notes) ORDER BY createdAt DESC")
+    fun observeOrphans(): Flow<List<NoteVersion>>
+
+    /** Attach an orphan history to its restored replacement note. */
+    @Query("UPDATE note_versions SET noteId = :newNoteId WHERE noteId = :oldNoteId")
+    suspend fun reassign(oldNoteId: Long, newNoteId: Long)
 }

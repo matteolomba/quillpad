@@ -142,10 +142,13 @@
     <string name="indicator_archive_empty">Le note archivite verranno mostrate qui.</string>
     <!-- Deleted -->
     <string name="action_empty_bin">Svuota il cestino</string>
-    <string name="empty_bin_warning_title">Procedere?</string>
-    <string name="empty_bin_warning_text">Tutte le note cancellate andranno perdute.</string>
+    <string name="action_recover_versions">Recupera versioni eliminate</string>
+    <string name="nav_deleted_versions">Versioni recuperabili</string>
+    <string name="indicator_deleted_versions_empty">Le istantanee delle note eliminate restano qui 30 giorni. Tocca per anteprima e ripristino come nuova nota.</string>
     <string name="indicator_deleted_note_cannot_be_edited">Le note nel cestino non possono essere modificate.</string>
     <string name="indicator_deleted_empty">Le note cancellate verranno mostrate qui per %1$d giorni.</string>
+    <string name="empty_bin_warning_title">Procedere?</string>
+    <string name="empty_bin_warning_text">Tutte le note cancellate andranno perdute.</string>
     <string name="indicator_bin_disabled">Le note sono impostate per essere cancellate immediatamente.\nÈ possibile modificare questa funzionalità nelle impostazioni.</string>
     <string name="indicator_bin_forever">Le note sono impostate per non essere mai eliminate.\nÈ possibile modificare questa funzionalità nelle impostazioni.</string>
     <string name="indicator_deleted_notes_permanently">Note eliminate in modo permanente.</string>
@@ -161,8 +164,8 @@
     <string name="indicator_cannot_set_past_reminder">Impossibile impostare un promemoria per una data passata</string>
     <!-- Tags -->
     <string name="action_new_tag">Nuova etichetta</string>
-    <string name="tags_hint_name">Nome etichetta</string>
     <string name="indicator_tags_empty">Non ci sono etichette.</string>
+    <string name="tags_hint_name">Nome etichetta</string>
     <string name="action_rename_tag">Rinomina etichetta</string>
     <string name="indicator_tag_already_exists">L\'etichetta %1$s esiste già.</string>
     <!-- Search -->

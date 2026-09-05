@@ -8,6 +8,7 @@ import org.qosp.notes.ui.ActivityViewModel
 import org.qosp.notes.ui.archive.ArchiveViewModel
 import org.qosp.notes.ui.attachments.dialog.AttachmentDialogViewModel
 import org.qosp.notes.ui.deleted.DeletedViewModel
+import org.qosp.notes.ui.deleted.DeletedVersionsViewModel
 import org.qosp.notes.ui.editor.EditorViewModel
 import org.qosp.notes.ui.launcher.LauncherViewModel
 import org.qosp.notes.ui.main.MainViewModel
@@ -21,7 +22,6 @@ import org.qosp.notes.ui.sync.smb.SmbViewModel
 import org.qosp.notes.ui.sync.webdav.WebDavViewModel
 import org.qosp.notes.ui.tags.TagsViewModel
 import org.qosp.notes.ui.tags.dialog.TagDialogViewModel
-
 object UIModule {
     val uiModule = module {
         viewModelOf(::EditorViewModel)
@@ -40,6 +40,7 @@ object UIModule {
         viewModelOf(::MainViewModel)
         viewModel { LauncherViewModel(androidApplication(), get()) }
         viewModelOf(::DeletedViewModel)
+        viewModelOf(::DeletedVersionsViewModel)
         viewModelOf(::AttachmentDialogViewModel)
     }
 }

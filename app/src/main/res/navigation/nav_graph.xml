@@ -41,7 +41,15 @@
         <action
                 android:id="@+id/action_deleted_to_search"
                 app:destination="@id/fragment_search"/>
+        <action
+                android:id="@+id/action_deleted_to_deleted_versions"
+                app:destination="@id/fragment_deleted_versions"/>
     </fragment>
+
+    <fragment
+            android:id="@+id/fragment_deleted_versions"
+            android:name="org.qosp.notes.ui.deleted.DeletedVersionsFragment"
+            android:layout="@layout/fragment_deleted_versions"/>
 
     <fragment
             android:id="@+id/fragment_notebook"

@@ -195,6 +195,7 @@ class NoteRepositoryImpl(
                     title = note.title,
                     content = note.toStorableContent(),
                     createdAt = Instant.now().epochSecond,
+                    isList = note.isList,
                     origin = origin,
                 )
             )
@@ -253,6 +254,33 @@ class NoteRepositoryImpl(
             Log.e(tag, "restoreNoteVersion: failed for note $noteId", e)
             statusTracker.markError(noteId, e.message ?: "Restore failed")
             false
+        }
+    }
+
+    override fun observeOrphanVersions(): Flow<List<NoteVersion>> =
+        noteVersionDao.observeOrphans()
+
+    override suspend fun restoreOrphanVersion(versionId: Long): Long? {
+        val version = try {
+            noteVersionDao.getById(versionId)
+        } catch (_: Exception) {
+            null
+        } ?: return null
+        return try {
+            val note = if (version.isList) {
+                val tasks = Note().mdToTaskList(version.content)
+                Note(title = version.title, content = "", taskList = tasks, isList = true)
+            } else {
+                Note(title = version.title, content = version.content)
+            }
+            val newId = insertNote(note, sync = true)
+            // The restored note inherits the deleted note's history.
+            noteVersionDao.reassign(version.noteId, newId)
+            statusTracker.markSynced(newId)
+            newId
+        } catch (e: Exception) {
+            Log.e(tag, "restoreOrphanVersion: failed for version $versionId", e)
+            null
         }
     }
 

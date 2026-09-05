@@ -26,6 +26,7 @@ data class NoteVersion(
     val title: String,
     val content: String,
     val createdAt: Long,
+    val isList: Boolean = false,
     /** LOCAL_UPDATE, LOCAL_DELETE — which sync path archived this snapshot. */
     val origin: String,
 ) {
