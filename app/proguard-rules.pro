@@ -39,3 +39,7 @@
 -keepclasseswithmembers class org.qosp.notes.** { # <-- change package name to your app's
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+# Third-party references absent on Android (pre-existing release issue, unrelated to theme).
+-dontwarn javax.el.**
+-dontwarn org.ietf.jgss.**
