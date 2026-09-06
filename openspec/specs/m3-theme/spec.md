@@ -1,4 +1,8 @@
-## ADDED Requirements
+## Purpose
+
+Tema Material 3 con token Miele chiaro/scuro, shape unificati e regole no-glow.
+
+## Requirements
 
 ### Requirement: M3 Theme Parent
 

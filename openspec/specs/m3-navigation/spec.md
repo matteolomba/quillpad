@@ -1,4 +1,8 @@
-## ADDED Requirements
+## Purpose
+
+Dock di navigazione compatto con vetro leggero e azione Nuova integrata.
+
+## Requirements
 
 ### Requirement: Compact Glass Dock
 

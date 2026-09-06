@@ -1,4 +1,8 @@
-## ADDED Requirements
+## Purpose
+
+Scala caratteri Jakarta con ruoli e pesi fissi.
+
+## Requirements
 
 ### Requirement: Jakarta Bundle
 
