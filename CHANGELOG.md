@@ -8,6 +8,7 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 ## [Unreleased]
 
 ### Added
+- Font Jakarta in bundle per titoli e corpo (display in Jakarta Bold), fallback Roboto (+12KB APK debug)
 - Token Miele (miele/espresso/cream) chiaro/scuro, shape M3 unificati e nuovo schema colore Miele di default
 - Tema base passato a Material 3 (parent `Theme.Material3.DayNight.NoActionBar`), stessi colori e overlay esistenti — base per token Miele
 - Backend WebDAV nativo (`WebDavBackend`) su `ISyncBackend`: `PROPFIND` list, `GET`/`PUT`/`DELETE` file `.md`, ETag + `Last-Modified`, tolleranza conflitti 1 s, `MKCOL` auto

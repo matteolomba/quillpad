@@ -5,12 +5,12 @@
 - [ ] 1.3 Inserire i token Miele chiaro/scuro, la scala shape e le regole no-glow secondo `m3-theme`
 - [ ] 1.4 Dynamic color RINVIATO a follow-up: richiede opzione scheme "Sistema", gli overlay coprono tutto (vedi design)
 
-## 2. PR2 Font Jakarta e Roboto Flex
+## 2. PR2 Font Jakarta
 
-- [ ] 2.1 Verificare licenza OFL e aggiungere i ttf in `res/font` con famiglie XML come `inter_font_family.xml`
-- [ ] 2.2 Applicare la scala `m3-typography` in `Type.kt` (Compose) e negli stili View, con fallback Roboto
-- [ ] 2.3 Misurare peso APK e confermare o scartare il bundle secondo soglia concordata
-- [ ] 2.4 Verificare nessun testo funzionale sotto 12px su home, editor, ricerca, impostazioni e sync
+- [x] 2.1 Verificare licenza OFL e aggiungere i ttf in `res/font` con famiglie XML come `inter_font_family.xml`
+- [x] 2.2 Applicare la scala `m3-typography` in `Type.kt` (Compose) e negli stili View, con fallback Roboto
+- [x] 2.3 Misurare peso APK e confermare o scartare il bundle secondo soglia concordata
+- [x] 2.4 Verificare nessun testo funzionale sotto 12px su home, editor, ricerca, impostazioni e sync
 
 ## 3. PR3 Dock di navigazione
 

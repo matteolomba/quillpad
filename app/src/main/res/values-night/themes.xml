@@ -3,6 +3,8 @@
     <!-- Base application theme. -->
     <style name="BaseAppTheme" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- General -->
+        <item name="android:fontFamily">@font/jakarta_font_family</item>
+        <item name="fontFamily">@font/jakarta_font_family</item>
         <item name="colorBackground">#1D2021</item>
         <item name="colorShadow">#24000000</item>
         <item name="colorOutline">#1EFFFFFF</item>
