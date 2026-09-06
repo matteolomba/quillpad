@@ -56,6 +56,7 @@
 
     <LinearLayout
             android:id="@+id/dock_nav"
+            android:baselineAligned="false"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
@@ -71,6 +72,7 @@
 
         <LinearLayout
                 android:id="@+id/dock_item_notes"
+                android:contentDescription="@string/dock_notes"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -93,6 +95,7 @@
 
         <LinearLayout
                 android:id="@+id/dock_item_notebooks"
+                android:contentDescription="@string/dock_notebooks"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -115,6 +118,7 @@
 
         <LinearLayout
                 android:id="@+id/dock_item_tags"
+                android:contentDescription="@string/dock_tags"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -137,6 +141,7 @@
 
         <LinearLayout
                 android:id="@+id/dock_item_new"
+                android:contentDescription="@string/dock_new"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"

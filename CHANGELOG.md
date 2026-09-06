@@ -8,6 +8,7 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 ## [Unreleased]
 
 ### Added
+- Set icone outlined 1.8 coerente (31 drawable) e label accessibili nel dock
 - Card nota 20dp, righe impostazioni 60px con tile, dialoghi M3 28dp e grab negli sheet
 - Dock di navigazione compatto con vetro leggero (Note, Taccuini, Tag, Nuova integrata); le 5 azioni di creazione in sheet
 - Font Jakarta in bundle per titoli e corpo (display in Jakarta Bold), fallback Roboto (+12KB APK debug)

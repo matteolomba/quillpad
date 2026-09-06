@@ -5,9 +5,7 @@
         <!-- General -->
         <item name="android:fontFamily">@font/jakarta_font_family</item>
         <item name="fontFamily">@font/jakarta_font_family</item>
-        <item name="colorBackground">#FBF6EC</item>
         <item name="colorShadow">#24000000</item>
-        <item name="colorOutline">#1E000000</item>
         <item name="colorTextOverlay">#99000000</item>
         <!-- M3 roles (Miele light) -->
         <item name="colorPrimary">#8A5A00</item>

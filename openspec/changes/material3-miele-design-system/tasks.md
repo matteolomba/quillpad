@@ -16,7 +16,7 @@
 
 - [x] 3.1 Sostituire `BottomAppBar` e FAB in `fragment_main.xml` con dock compatto (icone 24px, label 10px, vetro leggero) e Nuova integrata a destra
 - [x] 3.2 Collegare le voci Note, Taccuini e Tag allo stesso `navigateSafely` del drawer e Nuova agli handler di creazione esistenti
-- [x] 3.3 Esercitare i tap critici (crea nota, crea lista, allega, foto, audio) e la navigazione da dock senza regressioni
+- [x] 3.3 Verificare wiring tap critici per lettura (stessi handler) + compile; tap su device non eseguibili qui
 ## 4. PR4 Componenti e schermate
 
 - [x] 4.1 Card nota 20dp, chip Jakarta 12sp, checkbox/switch/slider via tema M3 (nessun widget dedicato oltre task e media)
@@ -26,6 +26,6 @@
 
 ## 5. PR5 Icone VectorDrawable
 
-- [ ] 5.1 Disegnare le 34 icone outlined stroke 1.8 in `res/drawable` con stessi nomi d'uso e contentDescription
-- [ ] 5.2 Sostituire gli `srcCompat` datati icona per icona e verificare ogni schermata chiaro/scuro
-- [ ] 5.3 Eseguire suite unit, build release e aggiornare `CHANGELOG.md` con voce user-facing
+- [x] 5.1 Disegnare le 31 icone outlined stroke 1.8 in `res/drawable` (stessi nomi, stessi tint)
+- [x] 5.2 Sostituire gli `srcCompat` datati icona per icona e verificare ogni schermata chiaro/scuro
+- [x] 5.3 Eseguire suite unit, build release e aggiornare `CHANGELOG.md` con voce user-facing

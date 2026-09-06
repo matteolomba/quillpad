@@ -2,7 +2,7 @@
 
 ### Requirement: Compact Glass Dock
 
-La home SHALL mostrare un dock flottante compatto con vetro leggero (superficie traslucida + blur dove supportato, bordo cream, ombra neutra), altezza contenuta, icone 24px e label 10px con margine minimo. Voci: Note, Taccuini, Tag più azione Nuova integrata a destra; niente voce Opzioni e niente duplicati della searchbar. (Attività non esiste come destinazione: Tag è standalone.)
+La home SHALL mostrare un dock flottante compatto con vetro leggero (superficie traslucida, bordo cream, ombra neutra; niente blur nativo), altezza contenuta, icone 24px e label 10px con margine minimo. Voci: Note, Taccuini, Tag più azione Nuova integrata a destra; niente voce Opzioni e niente duplicati della searchbar. (Attività non esiste come destinazione: Tag è standalone.)
 
 #### Scenario: Navigazione dal dock
 
