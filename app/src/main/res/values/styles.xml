@@ -93,18 +93,18 @@
         <item name="android:paddingEnd">10dp</item>
     </style>
 
-    <style name="DialogTheme" parent="@style/ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+    <style name="DialogTheme" parent="@style/ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="materialAlertDialogTitleTextStyle">@style/DialogTitle</item>
         <item name="alertDialogStyle">@style/MaterialAlertDialogRounded</item>
     </style>
 
-    <style name="MaterialAlertDialogRounded" parent="MaterialAlertDialog.MaterialComponents">
+    <style name="MaterialAlertDialogRounded" parent="MaterialAlertDialog.Material3">
         <item name="shapeAppearanceOverlay">@style/DialogRoundedShape</item>
     </style>
 
     <style name="DialogRoundedShape" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">16dp</item>
+        <item name="cornerSize">28dp</item>
     </style>
 
     <style name="DialogTitle">

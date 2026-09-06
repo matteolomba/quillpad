@@ -4,6 +4,7 @@ import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.os.Parcelable
 import android.view.ContextThemeWrapper
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -38,6 +39,25 @@ class BottomSheet : BottomSheetDialogFragment() {
                     context.resolveAttribute(R.attr.colorDrawerBackground)?.let { background = ColorDrawable(it) }
                     orientation = LinearLayout.VERTICAL
                     setPadding(0, 0, 0, 16)
+
+                    val density = context.resources.displayMetrics.density
+                    addView(
+                        View(context).apply {
+                            layoutParams = LinearLayout.LayoutParams(
+                                (38 * density).toInt(),
+                                (4 * density).toInt()
+                            ).apply {
+                                gravity = Gravity.CENTER_HORIZONTAL
+                                topMargin = (10 * density).toInt()
+                                bottomMargin = (12 * density).toInt()
+                            }
+                            background = android.graphics.drawable.GradientDrawable().apply {
+                                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                                cornerRadius = 2 * density
+                                context.resolveAttribute(R.attr.colorOutlineVariant)?.let { setColor(it) }
+                            }
+                        }
+                    )
 
                     addView(
                         LinearLayout(context).apply {

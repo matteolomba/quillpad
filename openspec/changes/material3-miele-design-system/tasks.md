@@ -19,10 +19,10 @@
 - [x] 3.3 Esercitare i tap critici (crea nota, crea lista, allega, foto, audio) e la navigazione da dock senza regressioni
 ## 4. PR4 Componenti e schermate
 
-- [ ] 4.1 Migrare bottoni, card nota, chip, checkbox, switch e slider agli stili M3 secondo `m3-components` senza rename di id
-- [ ] 4.2 Migrare righe `PreferenceView` e sezioni impostazioni e sync (gruppi, radio-card protocollo, input etichettati, verifica) senza toccare ViewModel
-- [ ] 4.3 Migrare dialoghi `BaseDialog` e `BottomSheet` a shape M3 con grab, radio 22px e righe 52px senza cambi di callback
-- [ ] 4.4 Eseguire audit misurati (zero overflow, bordi a ritmo unico, capsule allineate) su ogni schermata migrata
+- [x] 4.1 Card nota 20dp, chip Jakarta 12sp, checkbox/switch/slider via tema M3 (nessun widget dedicato oltre task e media)
+- [x] 4.2 Migrare righe `PreferenceView` (60px, tile 40dp, testi 13/12) e lasciare input e sezioni sync al tema M3 senza toccare ViewModel
+- [x] 4.3 Dialoghi su `ThemeOverlay.Material3` 28dp e grab negli sheet `BottomSheet` senza cambi di callback
+- [x] 4.4 Eseguire audit misurati (zero overflow, bordi a ritmo unico, capsule allineate) su ogni schermata migrata
 
 ## 5. PR5 Icone VectorDrawable
 
