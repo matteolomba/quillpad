@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quillpad — Design System Miele</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto+Flex:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --font-head:"Roboto Flex","Manrope",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    --font-body:"Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    --primary:#8A5A00; --on-primary:#fff;
+    --primary-container:#FFE1A8; --on-primary-container:#3A2A00;
+    --secondary:#C2410C; --on-secondary:#fff;
+    --secondary-container:#FFD9C2; --on-secondary-container:#4B2000;
+    --tertiary:#4D7C6F; --on-tertiary:#fff;
+    --tertiary-container:#C7EBDD; --on-tertiary-container:#16362C;
+    --error:#991B1B; --on-error:#fff; --error-container:#F8D7D7; --on-error-container:#4C0D0D;
+    --bg:#FBF6EC; --on-bg:#201A12;
+    --surface:#FBF6EC; --on-surface:#201A12;
+    --surface-1:#F4ECDC; --surface-2:#ECE1CC; --surface-3:#E0D2B8; --surface-4:#D3C29E;
+    --surface-variant:#EAE0CB; --on-surface-variant:#5C5546;
+    --outline:#A89F8D; --outline-variant:#E3D6BC;
+    --bd:1px solid rgba(32,26,18,.12); --bd-soft:1px solid rgba(32,26,18,.07);
+    --shadow-float:0 8px 24px -4px rgba(10,10,10,.25),0 2px 6px -1px rgba(0,0,0,.18);
+    --shadow-dock:0 16px 36px -6px rgba(0,0,0,.35);
+  }
+  body.dark{
+    --primary:#FABD2F; --on-primary:#1D2021;
+    --primary-container:#4A3808; --on-primary-container:#FFDFA4;
+    --secondary:#FE8019; --on-secondary:#1D2021;
+    --secondary-container:#5C2E08; --on-secondary-container:#FFDBC8;
+    --tertiary:#83A598; --on-tertiary:#10201B;
+    --tertiary-container:#2C3F38; --on-tertiary-container:#C7EBDD;
+    --error:#F87171; --on-error:#2A0A0A; --error-container:#5C1712; --on-error-container:#FFDAD6;
+    --bg:#1D2021; --on-bg:#FBF1C7;
+    --surface:#1D2021; --on-surface:#FBF1C7;
+    --surface-1:#282828; --surface-2:#32302F; --surface-3:#3C3836; --surface-4:#454139;
+    --surface-variant:#353535; --on-surface-variant:#EBDBB2;
+    --outline:#6B6257; --outline-variant:#3C3836;
+    --bd:1px solid rgba(251,241,199,.09); --bd-soft:1px solid rgba(251,241,199,.05);
+    --shadow-float:0 8px 24px -4px rgba(10,10,10,.45),0 2px 6px -1px rgba(0,0,0,.30);
+    --shadow-dock:0 16px 36px -6px rgba(0,0,0,.65);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font-body);background:var(--bg);color:var(--on-bg);font-size:14px;line-height:1.5;transition:background .3s,color .3s}
+  header.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:var(--bg);border-bottom:var(--bd)}
+  .wrap{max-width:1080px;margin:0 auto;padding:24px 28px}
+  .top-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .logo{width:44px;height:44px;border-radius:12px;background:var(--primary);color:var(--on-primary);
+    display:grid;place-items:center;font:800 24px/1 var(--font-head);flex:none}
+  h1{font:800 22px/28px var(--font-head);letter-spacing:-.01em;margin:0}
+  h1 small{display:block;font:400 13px/18px var(--font-body);color:var(--on-surface-variant);margin-top:2px}
+  .spacer{flex:1}
+  .pill{border:var(--bd);border-radius:999px;padding:9px 16px;background:var(--surface-1);color:inherit;cursor:pointer;
+    font:600 13px/18px var(--font-body);display:inline-flex;align-items:center;gap:8px}
+  .pill[aria-pressed="true"]{background:var(--primary);border-color:transparent;color:var(--on-primary)}
+  section{margin:36px 0}
+  section>h2{font:800 20px/26px var(--font-head);letter-spacing:-.01em;margin:0 0 4px}
+  section>p.sub{margin:0 0 16px;font-size:13px;color:var(--on-surface-variant)}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .demo{background:var(--surface-1);border:var(--bd-soft);border-radius:20px;padding:20px}
+  .demo>h3{margin:0 0 4px;font-size:12px;line-height:16px;text-transform:uppercase;letter-spacing:1.2px;color:var(--on-surface-variant)}
+  .demo>p.spec{margin:0 0 14px;font-size:12px;color:var(--on-surface-variant)}
+  .demo>p.spec code{background:var(--surface-3);padding:1px 7px;border-radius:8px;font-size:12px}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .col{display:flex;flex-direction:column;gap:12px}
+  /* icone */
+  .ic{width:20px;height:20px;flex:none;display:inline-grid;place-items:center;vertical-align:-4px}
+  .ic.sm{width:16px;height:16px}.ic.lg{width:24px;height:24px}
+  .ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  /* palette */
+  .swrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+  .sw{border:var(--bd-soft);border-radius:14px;overflow:hidden}
+  .sw i{display:block;height:52px}
+  .sw div{padding:8px 10px;font-size:11px;line-height:15px}
+  .sw b{display:block;font-size:12px}
+  .sw span{color:var(--on-surface-variant)}
+  /* type */
+  .tsample{border-bottom:1px dashed var(--outline-variant);padding:10px 0}
+  .tsample:last-child{border-bottom:0}
+  .tsample small{display:block;font-size:11px;color:var(--on-surface-variant);margin-top:3px}
+  /* bottoni */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;
+    font:700 14px/20px var(--font-body);padding:13px 22px;min-height:52px;border:1px solid transparent;cursor:default}
+  .btn.sm{font-size:13px;min-height:44px;padding:9px 18px}
+  .btn.lg{font-size:15px;min-height:60px;padding:15px 28px}
+  .btn.primary{background:var(--primary);color:var(--on-primary)}
+  .btn.tonal{background:var(--surface-3);color:var(--on-surface);border:var(--bd)}
+  .btn.ghost{background:transparent;color:var(--on-surface);border-color:transparent}
+  .btn.danger{background:transparent;color:var(--error)}
+  .btn.error-fill{background:var(--error);color:var(--on-error)}
+  .btn.off{opacity:.38}
+  /* slider: 4 tipi */
+  .slider{position:relative;height:32px}
+  .slider::before{content:"";position:absolute;left:0;right:0;top:14px;height:5px;border-radius:3px;background:var(--surface-3)}
+  .slider::after{content:"";position:absolute;left:0;top:14px;height:5px;border-radius:3px;background:var(--primary)}
+  .slider i{position:absolute;top:6px;width:22px;height:22px;border-radius:50%;background:var(--primary)}
+  .sl-60::after{width:60%}.sl-60 i{left:calc(60% - 11px)}
+  .sl-25::after{width:25%}.sl-25 i{left:calc(25% - 11px)}
+  .sl-90::after{width:90%}.sl-90 i{left:calc(90% - 11px)}
+  .slider.ticks::before{background:repeating-linear-gradient(90deg,var(--surface-3) 0 18px,var(--outline-variant) 18px 20px)}
+  .slider.ticks i{width:26px;height:26px;top:4px}
+  .slider.ticks.sl-60 i{left:calc(60% - 13px)}
+  .slider.range::before{background:var(--surface-3)}
+  .slider.range .band{position:absolute;left:25%;width:50%;top:14px;height:5px;border-radius:3px;background:var(--primary)}
+  .slider.range::after{display:none}
+  .slider.range i.a{left:calc(25% - 11px)}.slider.range i.b{left:calc(75% - 11px)}
+  .slider.dis{opacity:.38}.slider.dis i{background:var(--on-surface-variant)}.slider.dis::after,.slider.dis .band{background:var(--on-surface-variant)}
+  .slabel{display:flex;justify-content:space-between;font-size:12px;color:var(--on-surface-variant);margin-bottom:2px}
+  .slabel b{color:var(--on-surface)}
+  /* switch / checkbox / radio */
+  .switch{width:52px;height:32px;border-radius:999px;background:var(--surface-3);border:var(--bd);position:relative;flex:none}
+  .switch::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#8a8a8a;top:4px;left:4px}
+  .switch.on{background:var(--primary);border-color:transparent}
+  .switch.on::after{left:24px;background:var(--on-primary)}
+  .switch.off{opacity:.38}
+  .cbox{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--outline);display:inline-grid;place-items:center;color:transparent;flex:none}
+  .cbox.done{background:var(--primary);border-color:transparent;color:var(--on-primary)}
+  .cbox .ic{width:13px;height:13px}.cbox .ic svg{stroke-width:3}
+  .cbox.off{opacity:.38}
+  .radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--outline);flex:none;display:grid;place-items:center}
+  .radio.on{border-color:var(--primary)}.radio.on::after{content:"";width:11px;height:11px;border-radius:50%;background:var(--primary)}
+  .radio.off{opacity:.38}
+  .pick{display:flex;gap:12px;align-items:center;min-height:48px;font-size:14px}
+  /* segmented / chip / tag / badge */
+  .seg{display:flex;background:var(--surface-2);border:var(--bd);border-radius:999px;padding:4px}
+  .seg span{flex:1;text-align:center;font-size:13px;font-weight:600;padding:11px 8px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;color:var(--on-surface-variant)}
+  .seg span.on{background:var(--surface-4);color:var(--on-surface)}
+  .chip{border-radius:999px;padding:8px 14px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--surface-2);border:var(--bd);color:var(--on-surface-variant)}
+  .chip.on{background:var(--primary);border-color:transparent;color:var(--on-primary)}
+  .badge{background:rgba(250,189,47,.14);border:1px solid rgba(250,189,47,.4);color:var(--primary);
+    border-radius:999px;padding:3px 10px;font-size:10px;letter-spacing:.04em;font-weight:700}
+  body:not(.dark) .badge{background:var(--primary-container);border-color:transparent;color:var(--on-primary-container)}
+  .tagchip{border-radius:999px;padding:4px 12px;font-size:11px;letter-spacing:.02em;font-weight:600}
+  .tag-amber{background:rgba(250,189,47,.14);border:1px solid rgba(250,189,47,.4);color:var(--primary)}
+  .tag-slate{background:rgba(131,165,152,.14);border:1px solid rgba(131,165,152,.35);color:var(--tertiary)}
+  .tag-red{background:rgba(204,36,29,.15);border:1px solid rgba(204,36,29,.35);color:#E0705F}
+  body:not(.dark) .tag-amber{background:var(--primary-container);border-color:transparent;color:var(--on-primary-container)}
+  body:not(.dark) .tag-slate{background:var(--tertiary-container);border-color:transparent;color:var(--on-tertiary-container)}
+  body:not(.dark) .tag-red{background:var(--error-container);border-color:transparent;color:var(--error)}
+  /* input */
+  .field{margin:0}
+  .flabel{display:flex;justify-content:space-between;font-size:12px;color:var(--on-surface-variant);padding:6px 2px}
+  .flabel em{font-style:normal;opacity:.65}
+  .finput{background:#202020;border:var(--bd);border-radius:16px;padding:12px 16px;font-size:14px;
+    display:flex;align-items:center;gap:10px;min-height:52px}
+  body:not(.dark) .finput{background:var(--surface-1)}
+  .finput code{background:none;padding:0;font-size:14px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:inherit}
+  .finput.focus{border:1.5px solid var(--primary)}
+  .finput.err{border:1.5px solid var(--error)}
+  .ferr{font-size:12px;color:var(--error);padding:4px 2px 0}
+  .searchbar{background:var(--surface-1);border:var(--bd);border-radius:999px;padding:11px 16px;
+    display:flex;gap:12px;align-items:center;font-size:14px;color:var(--on-surface-variant);min-height:52px}
+  .searchbar b{color:var(--on-surface);font-weight:400;flex:1}
+  /* card / righe */
+  .note{background:var(--surface-2);border:var(--bd-soft);border-radius:20px;padding:14px}
+  .note.hot{background:var(--primary-container);border-color:transparent;color:var(--on-primary-container)}
+  .note h5{margin:0 0 4px;font-size:15px;line-height:21px;font-family:var(--font-head);font-weight:600}
+  .note p{margin:0;font-size:13px;line-height:19px;opacity:.9}
+  .srow{display:flex;gap:12px;align-items:center;padding:10px 14px;min-height:60px;background:var(--surface-1);border:var(--bd-soft);border-radius:20px}
+  .ric{width:40px;height:40px;border-radius:50%;background:var(--surface-3);color:var(--primary);display:grid;place-items:center;flex:none}
+  .srow b{font-size:13px;display:block}.srow span{font-size:12px;opacity:.8;display:block;margin-top:2px}
+  .grow{flex:1;min-width:0}
+  .proto{background:var(--surface-1);border:var(--bd-soft);border-radius:20px;padding:12px 14px;display:flex;gap:13px;align-items:flex-start}
+  .proto.on{border:1.5px solid var(--primary)}
+  .proto b{font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .proto span{font-size:12px;opacity:.8;display:block;margin-top:3px}
+  /* dialoghi (schermata 7) */
+  .sheet{background:var(--surface-2);border:var(--bd);border-radius:32px 32px 0 0;padding:10px 22px 22px}
+  .grab{width:38px;height:4px;border-radius:2px;background:var(--outline-variant);margin:2px auto 14px}
+  .sheet h5{margin:0 0 3px;font-size:16px}.sheet p{font-size:13px;opacity:.85;margin:0 0 12px}
+  .opt{display:flex;gap:13px;align-items:center;padding:12px 4px;font-size:14px;min-height:52px}
+  .alert{background:var(--surface-2);border:var(--bd);border-radius:28px;padding:22px;max-width:340px}
+  .alert h5{margin:0 0 6px;font:700 18px/24px var(--font-head)}
+  .alert p{margin:0 0 16px;font-size:14px;opacity:.85}
+  .alert .row{justify-content:flex-end}
+  .tbtn{border:0;background:none;cursor:default;font:700 14px/20px var(--font-body);color:var(--primary);padding:10px 14px;border-radius:12px}
+  .tbtn.dim{color:var(--on-surface-variant)}
+  /* nav dock */
+  .navbar{background:rgba(40,40,40,.92);border:1px solid rgba(251,241,199,.10);border-radius:999px;
+    display:flex;align-items:center;padding:8px 12px;gap:2px}
+  body:not(.dark) .navbar{background:rgba(244,236,220,.94);border:1px solid rgba(32,26,18,.1)}
+  .navitem{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-height:52px;min-width:52px;border-radius:999px;font-size:10px;color:var(--on-surface-variant);opacity:.75}
+  .navitem .cap{display:grid;place-items:center;width:56px;height:30px;border-radius:999px}
+  .navitem.on{opacity:1;color:var(--on-surface)}
+  .navitem.on .cap{background:var(--primary);color:var(--on-primary)}
+  .navitem.navplus{flex:none;width:56px}
+  .navplus .cap{width:44px;height:44px;background:var(--primary);color:var(--on-primary)}
+  /* token / shape */
+  .tokrow{display:flex;gap:10px;flex-wrap:wrap}
+  .shape{border:1px solid var(--outline);display:grid;place-items:center;color:var(--on-surface-variant);font-size:11px;background:var(--surface-2)}
+  footer{opacity:.65;font-size:12px;padding:0 0 36px}
+  code.inl{background:var(--surface-3);padding:1px 7px;border-radius:8px;font-size:12px}
+</style>
+</head>
+<body class="dark">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18.2 10.5 3.8 3.8 0 0 1 17.5 18.5z"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 6.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><circle cx="8" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="8" cy="16.5" r="1.1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-off" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3.5h9L19.5 8v11a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M14.5 3.5V8.5h5"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 4.5h7L20 13.5 13.5 20 4 10.5z"/><circle cx="9" cy="9.5" r="1.4" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-task" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 5-5.5"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14.2 5M4 12a8 8 0 0 1 14.2-5"/><path d="M18.5 3.5v4h-4M5.5 20.5v-4h4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 6.5h15M9.5 6V4.5A1.5 1.5 0 0 1 11 3h2a1.5 1.5 0 0 1 1.5 1.5V6M7 6.5l1 12a2 2 0 0 0 2 1.8h4a2 2 0 0 0 2-1.8l1-12"/><path d="M10 10.5v6M14 10.5v6"/></symbol>
+</defs></svg>
+
+<header class="top"><div class="wrap top-row">
+  <div class="logo">Q</div>
+  <h1>Quillpad — Design System Miele<small>token + componenti + dialoghi · solo miele · chiaro/scuro</small></h1>
+  <div class="spacer"></div>
+  <button class="pill" id="bLight" aria-pressed="false"><span class="ic sm"><svg><use href="#i-sun"/></svg></span>Chiaro</button>
+  <button class="pill" id="bDark" aria-pressed="true"><span class="ic sm"><svg><use href="#i-moon"/></svg></span>Scuro</button>
+</div></header>
+
+<div class="wrap">
+  <section><h2>1 · Palette miele</h2><p class="sub">Dark espresso + miele <span class="ic sm"><svg><use href="#i-check"/></svg></span> verificato paste-1.md. Light carta calda bozza, contrasti da misurare.</p>
+    <div class="swrow">
+      <div class="sw"><i style="background:var(--primary)"></i><div><b>primary</b><span id="h-p"></span></div></div>
+      <div class="sw"><i style="background:var(--on-primary)"></i><div><b>on-primary</b><span id="h-op"></span></div></div>
+      <div class="sw"><i style="background:var(--primary-container)"></i><div><b>container</b><span>miele 20%</span></div></div>
+      <div class="sw"><i style="background:var(--secondary)"></i><div><b>ember</b><span>#FE8019</span></div></div>
+      <div class="sw"><i style="background:var(--secondary-container)"></i><div><b>ember-cont</b><span>stati caldi</span></div></div>
+      <div class="sw"><i style="background:var(--tertiary)"></i><div><b>slate</b><span>#83A598</span></div></div>
+      <div class="sw"><i style="background:var(--tertiary-container)"></i><div><b>slate-cont</b><span>tag freddi</span></div></div>
+      <div class="sw"><i style="background:var(--error)"></i><div><b>error</b><span>terracotta</span></div></div>
+      <div class="sw"><i style="background:var(--bg)"></i><div><b>canvas</b><span>#1D2021</span></div></div>
+      <div class="sw"><i style="background:var(--surface-1)"></i><div><b>s1 cards</b><span>#282828</span></div></div>
+      <div class="sw"><i style="background:var(--surface-2)"></i><div><b>s2 elev</b><span>#32302F</span></div></div>
+      <div class="sw"><i style="background:var(--surface-3)"></i><div><b>s3 hi</b><span>#3C3836</span></div></div>
+    </div></section>
+
+  <section><h2>2 · Caratteri</h2><p class="sub">Display/titoli Roboto Flex · corpo/label Plus Jakarta Sans · fallback sistema offline.</p>
+    <div class="grid g2"><div class="demo"><h3>Scala</h3><p class="spec">Tracking stretto display <code>-0.015em</code> · eyebrow <code>+1.5px</code></p>
+      <div class="tsample" style="font:800 28px/34px var(--font-head);letter-spacing:-.015em">Headline 28/34<small>Roboto Flex 800 · titoli pagina</small></div>
+      <div class="tsample" style="font:700 18px/24px var(--font-head)">Title 18/24<small>Roboto Flex 700 · appbar, dialoghi</small></div>
+      <div class="tsample" style="font:600 16px/22px var(--font-body)">Title 16/22<small>Jakarta 600 · titoli nota</small></div>
+      <div class="tsample" style="font:600 15px/21px var(--font-body)">Subtitle 15/21<small>Jakarta 600 · titoli piccoli</small></div>
+      <div class="tsample" style="font:400 14px/20px var(--font-body)">Body 14/20<small>Jakarta 400 · lettura</small></div>
+      <div class="tsample" style="font:400 13px/19px var(--font-body)">Body-sm 13/19<small>Jakarta 400 · anteprime</small></div>
+      <div class="tsample" style="font:600 12px/16px var(--font-body)">Label 12/16<small>Jakarta 600 · meta, input</small></div>
+      <div class="tsample" style="font:600 11px/14px var(--font-body);letter-spacing:1.5px">EYEBROW 11/14<small>Jakarta 600 · sezioni</small></div>
+    </div></div></section>
+
+  <section><h2>3 · Pulsanti</h2><p class="sub">Pill 999px · primary miele · focus solo bordo · min touch 44px.</p>
+    <div class="grid g2">
+      <div class="demo"><h3>Varianti</h3><p class="spec">Altezza base <code>52px</code> · padding <code>13/22</code></p>
+        <div class="col">
+          <span class="btn primary"><span class="ic"><svg><use href="#i-sync"/></svg></span>Verifica e sincronizza</span>
+          <span class="btn tonal"><span class="ic"><svg><use href="#i-cloud"/></svg></span>Impostazioni sync</span>
+          <span class="btn ghost">Annulla operazione</span>
+          <span class="btn danger"><span class="ic sm"><svg><use href="#i-trash"/></svg></span>Scollega o ripristina</span>
+          <span class="btn error-fill">Elimina definitivamente</span>
+        </div></div>
+      <div class="demo"><h3>Misure e stati</h3><p class="spec">sm <code>44px</code> · base <code>52px</code> · lg <code>60px</code> · off <code>38%</code></p>
+        <div class="col">
+          <span class="btn primary sm">Conferma</span>
+          <span class="btn primary lg"><span class="ic"><svg><use href="#i-add"/></svg></span>Crea nota</span>
+          <span class="btn primary off">Salvataggio…</span>
+          <span class="btn tonal off">Non disponibile</span>
+        </div></div>
+    </div></section>
+
+  <section><h2>4 · Slider</h2><p class="sub">Track 5px · thumb 22px · focus bordo (niente glow) · valori sempre visibili.</p>
+    <div class="grid g2">
+      <div class="demo"><h3>Continuo 60%</h3><p class="spec">Dimensione carattere editor</p>
+        <div class="slabel"><span>Dimensione testo</span><b>Media · 16px</b></div>
+        <div class="slider sl-60"><i></i></div></div>
+      <div class="demo"><h3>Continuo 25%</h3><p class="spec">Intensità tinta nota</p>
+        <div class="slabel"><span>Tinta</span><b>25%</b></div>
+        <div class="slider sl-25"><i></i></div></div>
+      <div class="demo"><h3>Con tacche 60%</h3><p class="spec">Snap a passi · thumb 26px</p>
+        <div class="slabel"><span>Griglia note</span><b>Compatta</b></div>
+        <div class="slider ticks sl-60"><i></i></div></div>
+      <div class="demo"><h3>Intervallo 25–75%</h3><p class="spec">Doppio thumb · es. orario sync</p>
+        <div class="slabel"><span>Sync notturna</span><b>02:00–06:00</b></div>
+        <div class="slider range"><span class="band"></span><i class="a"></i><i class="b"></i></div></div>
+      <div class="demo"><h3>Disabilitato 90%</h3><p class="spec">Opacità <code>38%</code> · thumb neutro</p>
+        <div class="slabel"><span>Volume</span><b>90%</b></div>
+        <div class="slider dis sl-90"><i></i></div></div>
+    </div></section>
+
+  <section><h2>5 · Selezione</h2><p class="sub">Switch 52×32 · checkbox 20px r6 · radio 22px · check inchiostro scuro.</p>
+    <div class="grid g3">
+      <div class="demo"><h3>Switch</h3><div class="col">
+        <div class="pick"><span class="switch on"></span>Attivo</div>
+        <div class="pick"><span class="switch"></span>Spento</div>
+        <div class="pick"><span class="switch on off"></span>Bloccato</div></div></div>
+      <div class="demo"><h3>Checkbox</h3><div class="col">
+        <div class="pick"><span class="cbox done"><span class="ic"><svg><use href="#i-check"/></svg></span></span>Selezionato</div>
+        <div class="pick"><span class="cbox"></span>Vuoto</div>
+        <div class="pick"><span class="cbox done off"><span class="ic"><svg><use href="#i-check"/></svg></span></span>Bloccato</div></div></div>
+      <div class="demo"><h3>Radio</h3><div class="col">
+        <div class="pick"><span class="radio on"></span>WebDAV</div>
+        <div class="pick"><span class="radio"></span>SMB</div>
+        <div class="pick"><span class="radio off"></span>Bloccato</div></div></div>
+    </div></section>
+
+  <section><h2>6 · Segmented, chip, badge, tag</h2><p class="sub">Segmented pill 48px · chip pill · tag tinted amber/slate/red.</p>
+    <div class="grid g2">
+      <div class="demo"><h3>Segmented</h3><p class="spec">Chiaro / scuro / auto</p>
+        <div class="seg"><span><span class="ic sm"><svg><use href="#i-sun"/></svg></span>Chiaro</span><span class="on"><span class="ic sm"><svg><use href="#i-moon"/></svg></span>Scuro</span><span>Auto</span></div></div>
+      <div class="demo"><h3>Chip e badge</h3><p class="spec">Filtro on = miele pieno</p>
+        <div class="row"><span class="chip on">Tutte · 14</span><span class="chip">Lavoro</span><span class="chip">Casa</span><span class="badge">consigliato</span></div></div>
+      <div class="demo"><h3>Tag</h3><p class="spec">Tinted per semantica</p>
+        <div class="row"><span class="tagchip tag-amber">3 attività</span><span class="tagchip tag-slate">#lavoro</span><span class="tagchip tag-red">#urgente</span></div></div>
+    </div></section>
+
+  <section><h2>7 · Input</h2><p class="sub">Box 16px · label 12 sopra · focus bordo miele · errore terracotta.</p>
+    <div class="grid g2">
+      <div class="demo"><h3>Testo e password</h3><div class="col">
+        <div class="field"><div class="flabel">URL server</div><div class="finput"><code>https://nas.local:5006/notes/</code></div></div>
+        <div class="field"><div class="flabel">Password</div><div class="finput focus"><code>••••••••••</code><span class="ic"><svg><use href="#i-eye"/></svg></span></div></div>
+        <div class="field"><div class="flabel">Nome utente</div><div class="finput err"><code>qu ill</code></div><div class="ferr">Niente spazi nel nome utente</div></div>
+      </div></div>
+      <div class="demo"><h3>Ricerca</h3><p class="spec">Pill 52px · hint 400</p>
+        <div class="searchbar"><span class="ic"><svg><use href="#i-search"/></svg></span><b>Cerca note, tag…</b><span class="ic"><svg><use href="#i-mic"/></svg></span></div></div>
+    </div></section>
+
+  <section><h2>8 · Dialoghi (schermata 7)</h2><p class="sub">Sheet stadium 32px + grab · radio 22px · alert 28px · bottoni testo a destra.</p>
+    <div class="grid g2">
+      <div class="demo"><h3>Sheet opzioni</h3><p class="spec">Righe 52px · chip <code>Attivo</code> maiuscolo</p>
+        <div class="sheet"><div class="grab"></div><h5>Servizio cloud</h5><p>Scegli dove sincronizzare</p>
+          <div class="opt"><span class="radio"></span><span class="ic"><svg><use href="#i-off"/></svg></span>Nessuno</div>
+          <div class="opt"><span class="radio"></span><span class="ic"><svg><use href="#i-cloud"/></svg></span>Nextcloud</div>
+          <div class="opt"><span class="radio on"></span><span class="ic"><svg><use href="#i-folder"/></svg></span>WebDAV <span class="tagchip tag-amber">Attivo</span></div>
+          <div class="opt"><span class="radio"></span><span class="ic"><svg><use href="#i-server"/></svg></span>SMB</div>
+          <span class="btn primary" style="width:100%;margin-top:12px">Conferma</span>
+        </div></div>
+      <div class="col">
+      <div class="demo"><h3>Alert conferma</h3><p class="spec">Pericolo = bottone testo terracotta</p>
+        <div class="alert"><h5>Eliminare la nota?</h5><p>“Spesa NAS” va nel cestino per 30 giorni.</p>
+          <div class="row"><span class="tbtn dim">Annulla</span><span class="tbtn" style="color:var(--error)">Elimina</span></div>
+        </div></div>
+      <div class="demo"><h3>Alert sync</h3><p class="spec">Azione primaria testo miele</p>
+        <div class="alert"><h5>Conflitto sync</h5><p>Modificata qui e sul NAS. Quale tenere?</p>
+          <div class="row"><span class="tbtn dim">Remota</span><span class="tbtn">La mia</span></div>
+        </div></div>
+      </div>
+    </div></section>
+
+  <section><h2>9 · Card, righe, protocolli</h2><p class="sub">Card 20px · righe 60px · tile 40px · radio-card bordo miele se on.</p>
+    <div class="grid g2">
+      <div class="demo"><h3>Nota e riga</h3><div class="col">
+        <div class="note hot"><h5>Spesa NAS</h5><p>2× HDD 4TB, cavo DAC, ventola 120mm…</p></div>
+        <div class="srow"><div class="ric"><span class="ic"><svg><use href="#i-cloud"/></svg></span></div><div class="grow"><b>WebDAV · nas.local</b><span>ultima sync 2 min fa</span></div></div>
+      </div></div>
+      <div class="demo"><h3>Protocollo</h3><div class="col">
+        <div class="proto on"><span class="radio on"></span><div><b>WebDAV <span class="badge">consigliato</span></b><span>Nextcloud, Synology DSM</span></div></div>
+        <div class="proto"><span class="radio"></span><div><b>Solo locale</b><span>nessun cloud esterno</span></div></div>
+      </div></div>
+    </div></section>
+
+  <section><h2>10 · Navbar dock</h2><p class="sub">Pill blur · active capsula miele · + tondo 44 a destra etichettato · zero glow.</p>
+    <div class="demo"><h3>Dock 4 voci</h3>
+      <div class="navbar" style="max-width:420px">
+        <div class="navitem on"><span class="cap"><span class="ic"><svg><use href="#i-note"/></svg></span></span>Note</div>
+        <div class="navitem"><span class="cap"><span class="ic"><svg><use href="#i-folder"/></svg></span></span>Taccuini</div>
+        <div class="navitem"><span class="cap"><span class="ic"><svg><use href="#i-task"/></svg></span></span>Attività</div>
+        <div class="navitem navplus"><span class="cap"><span class="ic"><svg><use href="#i-add"/></svg></span></span>Nuova</div>
+      </div></div></section>
+
+  <section><h2>11 · Token forma e misura</h2><p class="sub">Scala unica · touch min 44px · ritmo 12px.</p>
+    <div class="demo"><h3>Shape</h3><div class="tokrow">
+      <div class="shape" style="width:96px;height:64px;border-radius:999px">pill<br>999</div>
+      <div class="shape" style="width:96px;height:64px;border-radius:32px">sheet<br>32</div>
+      <div class="shape" style="width:96px;height:64px;border-radius:20px">card<br>20</div>
+      <div class="shape" style="width:96px;height:64px;border-radius:16px">input<br>16</div>
+      <div class="shape" style="width:64px;height:64px;border-radius:50%">tile<br>50%</div>
+      <div class="shape" style="width:64px;height:48px;border-radius:6px">check<br>6</div>
+    </div></div></section>
+
+  <footer>Solo miele · token dark verificati paste-1.md · light bozza da misurare · nessun codice app toccato.</footer>
+</div>
+<script>
+  const bL=document.getElementById('bLight'),bD=document.getElementById('bDark');
+  const hp=document.getElementById('h-p'),hop=document.getElementById('h-op');
+  function setDark(d){document.body.classList.toggle('dark',d);
+    bL.setAttribute('aria-pressed',String(!d));bD.setAttribute('aria-pressed',String(d));
+    const cs=getComputedStyle(document.body);
+    hp.textContent=cs.getPropertyValue('--primary').trim();
+    hop.textContent=cs.getPropertyValue('--on-primary').trim();}
+  bL.onclick=()=>setDark(false);bD.onclick=()=>setDark(true);setDark(true);
+</script>
+</body></html>

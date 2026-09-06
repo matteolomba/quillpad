@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Roboto+Flex:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "inverse-on-surface": "#303030",
+        "surface-container-low": "#1b1c1c",
+        "on-primary": "#281a00",
+        "primary": "#fabd2f",
+        "surface-variant": "#353535",
+        "surface-dim": "#131313",
+        "on-tertiary-container": "#ffd9b3",
+        "on-tertiary-fixed": "#002018",
+        "tertiary-fixed": "#c7eadc",
+        "on-tertiary-fixed-variant": "#2d4d42",
+        "secondary-fixed": "#ffdbc8",
+        "background": "#141516",
+        "surface-bright": "#393939",
+        "on-error-container": "#ffdad6",
+        "on-surface-variant": "#a89984",
+        "on-secondary-container": "#ffdcc5",
+        "surface-tint": "#fabd2f",
+        "outline": "#665c54",
+        "outline-variant": "#3c3836",
+        "on-primary-fixed": "#261900",
+        "on-secondary": "#481a00",
+        "on-primary-fixed-variant": "#5d4200",
+        "secondary-container": "#4a2818",
+        "tertiary": "#8ec07c",
+        "tertiary-container": "#322e2b",
+        "surface-container-lowest": "#0f1011",
+        "surface-container-high": "#2e2b29",
+        "primary-container": "#3a2c0d",
+        "secondary": "#fe8019",
+        "on-secondary-fixed-variant": "#743500",
+        "on-secondary-fixed": "#321300",
+        "primary-fixed": "#ffdea3",
+        "on-tertiary": "#16362c",
+        "on-background": "#ebdbb2",
+        "tertiary-fixed-dim": "#abcec0",
+        "secondary-fixed-dim": "#ffb68a",
+        "inverse-surface": "#ebdbb2",
+        "primary-fixed-dim": "#fabd2f",
+        "surface-container": "#242221",
+        "on-error": "#690005",
+        "on-primary-container": "#ffdfa4",
+        "inverse-primary": "#7a5900",
+        "surface": "#18191a",
+        "error-container": "#93000a",
+        "on-surface": "#fbf1c7",
+        "error": "#fb4934",
+        "surface-container-highest": "#383533"
+      },
+      borderRadius: {
+        "DEFAULT": "1rem",
+        "lg": "2rem",
+        "xl": "3rem",
+        "full": "9999px"
+      },
+      spacing: {
+        "space-3xl": "4rem",
+        "space-lg": "1.5rem",
+        "margin-desktop": "3rem",
+        "space-xxs": "0.25rem",
+        "space-2xl": "3rem",
+        "space-md": "1rem",
+        "space-sm": "0.75rem",
+        "gutter-mobile": "1rem",
+        "space-xs": "0.5rem",
+        "space-xl": "2rem",
+        "gutter-desktop": "1.5rem",
+        "margin-mobile": "1rem",
+        "margin-tablet": "2rem",
+        "margin-screen": "1rem",
+        "gutter-masonry": "0.75rem",
+        "space-2xs": "0.25rem"
+      },
+      fontFamily: {
+        "headline-lg": ["Roboto Flex", "sans-serif"],
+        "label-sm": ["Plus Jakarta Sans", "sans-serif"],
+        "body-sm": ["Plus Jakarta Sans", "sans-serif"],
+        "title-md": ["Plus Jakarta Sans", "sans-serif"],
+        "label-md": ["Plus Jakarta Sans", "sans-serif"],
+        "body-lg": ["Plus Jakarta Sans", "sans-serif"],
+        "headline-md": ["Roboto Flex", "sans-serif"],
+        "label-lg": ["Plus Jakarta Sans", "sans-serif"],
+        "body-md": ["Plus Jakarta Sans", "sans-serif"],
+        "title-lg": ["Plus Jakarta Sans", "sans-serif"],
+        "headline-sm": ["Roboto Flex", "sans-serif"]
+      }
+    }
+  }
+};</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;background-color:#141516;color:#ebdbb2;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head><body class="bg-background text-on-background font-body-md text-[14px] leading-5 flex flex-col min-h-screen antialiased selection:bg-primary/25 selection:text-primary"><header class="fixed top-0 w-full z-40 pt-safe bg-[#141516]/90 backdrop-blur-xl border-b border-outline-variant/60 shadow-[0_4px_24px_rgba(0,0,0,0.4)]"><div class="h-16 px-margin-screen flex items-center justify-between gap-space-sm"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary/20 via-primary/10 to-transparent border border-primary/30 flex items-center justify-center text-primary shadow-[0_0_12px_rgba(250,189,47,0.15)]"><span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">edit_note</span></div><span class="font-headline-sm text-[20px] text-on-surface tracking-tight font-bold">Quillpad</span></div><div class="flex items-center gap-1.5"><button aria-label="Switch view layout" class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container active:scale-95 transition-all"><span class="material-symbols-outlined text-[21px]">dashboard</span></button><div class="w-8 h-8 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center text-primary font-semibold text-xs shadow-[0_0_8px_rgba(250,189,47,0.2)]"><span class="material-symbols-outlined text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-36 bg-background"><div class="flex flex-col w-full">
+<!-- Search & Filter Capsule Section -->
+<div class="px-margin-screen pt-3 pb-space-sm flex flex-col gap-3">
+<!-- Tactile Gruvbox Dark Search Pill -->
+<div class="w-full bg-surface-container/90 border border-outline-variant/80 rounded-2xl px-space-md py-2.5 flex items-center justify-between shadow-[0_2px_10px_rgba(0,0,0,0.3)] focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/40 focus-within:bg-surface-container-high transition-all">
+<div class="flex items-center gap-space-xs flex-1">
+<span class="material-symbols-outlined text-primary text-[20px]">search</span>
+<input class="bg-transparent border-none outline-none font-body-md text-on-surface placeholder:text-on-surface-variant/70 w-full text-[14px]" placeholder="Search notes, tags &amp; tasks..." type="text"/>
+</div>
+<div class="flex items-center gap-1">
+<button aria-label="Voice search" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-highest transition-colors active:scale-95">
+<span class="material-symbols-outlined text-[18px]">mic</span>
+</button>
+<button aria-label="View switch" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-highest transition-colors active:scale-95">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</button>
+</div>
+</div>
+<!-- Category Filter Horizontal Chips -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1" id="category-chips">
+<button class="filter-chip px-4 py-1.5 rounded-full font-label-md text-[13px] bg-primary text-on-primary font-semibold shadow-[0_2px_10px_rgba(250,189,47,0.25)] whitespace-nowrap active:scale-95 transition-all">
+        All Notes
+      </button>
+<button class="filter-chip px-4 py-1.5 rounded-full font-label-md text-[13px] bg-surface-container border border-outline-variant/70 text-on-surface-variant hover:text-on-surface hover:border-outline whitespace-nowrap active:scale-95 transition-all">
+        School
+      </button>
+<button class="filter-chip px-4 py-1.5 rounded-full font-label-md text-[13px] bg-surface-container border border-outline-variant/70 text-on-surface-variant hover:text-on-surface hover:border-outline whitespace-nowrap active:scale-95 transition-all">
+        Family
+      </button>
+<button class="filter-chip px-4 py-1.5 rounded-full font-label-md text-[13px] bg-surface-container border border-outline-variant/70 text-on-surface-variant hover:text-on-surface hover:border-outline whitespace-nowrap active:scale-95 transition-all">
+        Ideas
+      </button>
+<button class="filter-chip px-4 py-1.5 rounded-full font-label-md text-[13px] bg-surface-container border border-outline-variant/70 text-on-surface-variant hover:text-on-surface hover:border-outline whitespace-nowrap active:scale-95 transition-all">
+        Personal
+      </button>
+</div>
+</div>
+<!-- Masonry Note Stream (2-column layout) -->
+<div class="px-margin-screen grid grid-cols-2 gap-gutter-masonry items-start pb-space-lg">
+<!-- LEFT COLUMN -->
+<div class="flex flex-col gap-gutter-masonry">
+<!-- 1. GROCERY LIST (Warm Gruvbox Amber/Rust Accent Card) -->
+<article class="bg-gradient-to-b from-[#33251c] to-[#251b15] border border-[#503222] text-[#fedcc2] rounded-[24px] p-space-md flex flex-col shadow-[0_6px_20px_rgba(0,0,0,0.35)] active:scale-[0.99] transition-transform relative overflow-hidden">
+<div class="absolute -right-6 -top-6 w-24 h-24 bg-secondary/15 rounded-full blur-xl pointer-events-none"></div>
+<div class="flex items-start justify-between mb-space-xs relative z-10">
+<h2 class="font-headline-sm text-[18px] font-bold tracking-tight text-[#ffeedd]">Grocery list</h2>
+<button aria-label="Pinned note" class="text-secondary opacity-90 hover:opacity-100 p-0.5">
+<span class="material-symbols-outlined text-[19px]" style="font-variation-settings: 'FILL' 1;">push_pin</span>
+</button>
+</div>
+<ul class="flex flex-col gap-2 my-1 relative z-10">
+<li class="flex items-center gap-2 group cursor-pointer" onclick="toggleTask(this)">
+<div class="w-4 h-4 rounded-md border border-[#8a4e2a] bg-[#3a2014]/60 flex items-center justify-center transition-all">
+<span class="material-symbols-outlined text-[13px] text-secondary font-bold hidden">check</span>
+</div>
+<span class="font-body-md text-[13px] text-[#fedcc2] select-none">Bread</span>
+</li>
+<li class="flex items-center gap-2 group cursor-pointer" onclick="toggleTask(this)">
+<div class="w-4 h-4 rounded-md border border-[#8a4e2a] bg-[#3a2014]/60 flex items-center justify-center transition-all">
+<span class="material-symbols-outlined text-[13px] text-secondary font-bold hidden">check</span>
+</div>
+<span class="font-body-md text-[13px] text-[#fedcc2] select-none">Cheese</span>
+</li>
+<li class="flex items-center gap-2 group cursor-pointer" onclick="toggleTask(this)">
+<div class="w-4 h-4 rounded-md border border-[#8a4e2a] bg-[#3a2014]/60 flex items-center justify-center transition-all">
+<span class="material-symbols-outlined text-[13px] text-secondary font-bold hidden">check</span>
+</div>
+<span class="font-body-md text-[13px] text-[#fedcc2] select-none">Lettuce</span>
+</li>
+<li class="flex items-center gap-2 group cursor-pointer" onclick="toggleTask(this)">
+<div class="w-4 h-4 rounded-md border border-[#8a4e2a] bg-[#3a2014]/60 flex items-center justify-center transition-all">
+<span class="material-symbols-outlined text-[13px] text-secondary font-bold hidden">check</span>
+</div>
+<span class="font-body-md text-[13px] text-[#fedcc2] select-none">Tomatoes</span>
+</li>
+<li class="flex items-center gap-2 group cursor-pointer" onclick="toggleTask(this)">
+<div class="w-4 h-4 rounded-md border border-[#8a4e2a] bg-[#3a2014]/60 flex items-center justify-center transition-all">
+<span class="material-symbols-outlined text-[13px] text-secondary font-bold hidden">check</span>
+</div>
+<span class="font-body-md text-[13px] text-[#fedcc2] select-none">Onions</span>
+</li>
+<li class="flex items-center gap-2 group cursor-pointer" onclick="toggleTask(this)">
+<div class="w-4 h-4 rounded-md border border-secondary bg-secondary flex items-center justify-center transition-all">
+<span class="material-symbols-outlined text-[13px] text-on-secondary font-bold">check</span>
+</div>
+<span class="font-body-md text-[13px] line-through opacity-50 select-none text-[#fedcc2]">Chocolate</span>
+</li>
+</ul>
+<div class="mt-2 pt-2 border-t border-[#4e2e1d] flex items-center justify-between relative z-10 text-[11px] font-medium text-[#c59e86]">
+<span>6 items</span>
+<span>Today, 2:15 PM</span>
+</div>
+</article>
+<!-- 2. PHOTOS FROM PELION (Collage Card with Tags) -->
+<article class="bg-surface-container border border-outline-variant/80 text-on-surface rounded-[24px] overflow-hidden shadow-[0_6px_20px_rgba(0,0,0,0.3)] active:scale-[0.99] transition-transform">
+<!-- Photo collage grid -->
+<div class="grid grid-cols-2 gap-0.5 bg-surface-container-low p-1 rounded-t-[24px]">
+<div class="h-28 overflow-hidden rounded-tl-[20px]">
+<img class="w-full h-full object-cover brightness-[0.92] contrast-[1.05]" data-alt="Sunlit rocky coastline in Pelion Greece with brilliant turquoise Mediterranean sea and fine white pebbles under warm clear sky" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjhrqnOhltz4Bu7JTX2BcKlCiXmeQjrab1VBL7iKQeyXNT5WLa6jb64HCDosAFtlw2deqJ8y36q_MZr5ygdCGpbY_BjJP8bXBhvrR5lJCf3MBIhb6xRCvpHJpEC666w_Xr2gwJLIlXAW3TRXMpafCX7jcRUZ6mVi-GQcXVYGi5mcuAUOChK95SkgaCIDGO0J2tQQXYhEPcCR1hiCX03IVfKaV_HT8dJYKKUNSPvbuiTzPCTOacnKtN3g"/>
+</div>
+<div class="h-28 overflow-hidden rounded-tr-[20px]">
+<img class="w-full h-full object-cover brightness-[0.92] contrast-[1.05]" data-alt="Lush green olive and chestnut trees framing an elevated coastal overlook above the Aegean sea in Mount Pelion Greece" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQpEfV9Zitt2OCf0fMAkbj31xG6RqIET6QYAQZ4X6sd0SF2b26fjaNACd5rzTAGCw82I-Vh99vcHdAY4_LFI6J1-xZkk7_3JcTXA_uCKezJXhR45ZWZ_-pLmxmAjVP8p8ELMrOTMKbDmGsOpt01ZY5j8AO7-QfRkrJHfp3WSHmwQ6gVexRooucgezOGKNzqaavIJTmeFxpux0RcbX90Zh_41HJ72xtYhSfxBvG9GNr4vCZHtBomc5Qkw"/>
+</div>
+<div class="col-span-2 h-28 overflow-hidden rounded-b-[12px]">
+<img class="w-full h-full object-cover brightness-[0.92] contrast-[1.05]" data-alt="Panoramic sunset over dramatic rock formations and golden rippling calm sea waters at dusk in Pelion coastline" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4SAUJZlSb_rtlluo25LNU__0X3yvst7SHzfCtSe-dlmUb4o3DR1pxRaxDyy8Ic0zF_gDYPwQwli9RxfsYZU9AcLM0AFOLdKL8y1Dks9raaplN1XeswgwCtp7Wfvxuq1hv0HfdDRPxA776WEx4NGT_3rSbfpVN1om3qJKNFd16cQuhadz-yftY_D9aS-cRCojwtNkqtDwsenY5HnUPSgoqmzmX2ouf1tUciBrvsGgCYzSpmiNd57jbYg"/>
+</div>
+</div>
+<div class="p-space-md flex flex-col gap-1.5">
+<h2 class="font-headline-sm text-[17px] font-bold tracking-tight text-on-surface">Photos from Pelion</h2>
+<p class="font-body-sm text-[12px] text-on-surface-variant leading-relaxed line-clamp-2">
+            Hidden cove near Damouchari village. Crystal waters and quiet coastal trails.
+          </p>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-high border border-outline-variant/60 font-label-sm text-[11px] text-primary font-medium">
+              # Trip
+            </span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high border border-outline-variant/60 font-label-sm text-[11px] text-on-surface-variant font-medium">
+              +1
+            </span>
+</div>
+</div>
+</article>
+</div>
+<!-- RIGHT COLUMN -->
+<div class="flex flex-col gap-gutter-masonry">
+<!-- 3. BIOLOGY CLASS NOTES (Warm Charcoal Card with Amber Accents) -->
+<article class="bg-surface-container border border-outline-variant/80 text-on-surface rounded-[24px] p-space-md shadow-[0_6px_20px_rgba(0,0,0,0.3)] flex flex-col gap-2 active:scale-[0.99] transition-transform">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-[11px] text-primary font-semibold tracking-wide uppercase">Biology notes</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">more_vert</span>
+</div>
+<div>
+<h2 class="font-headline-md text-[21px] font-bold tracking-tight text-on-surface pb-0.5">Genes</h2>
+<div class="h-0.5 w-10 bg-primary/60 rounded-full mb-1"></div>
+</div>
+<p class="font-body-md text-[13px] text-on-surface-variant leading-relaxed">
+          A <strong class="text-on-surface font-semibold">gene</strong> is the basic physical and functional unit of heredity. Genes are <strong class="text-primary font-semibold">made up of DNA</strong>.
+        </p>
+<p class="font-body-sm text-[12px] text-on-surface-variant/80 leading-relaxed">
+          Some genes act as instructions to make molecules called <strong class="text-on-surface font-medium">proteins</strong>. In humans, genes vary in size from a few hundred DNA bases to over 2 million.
+        </p>
+<div class="mt-1 pt-2 border-t border-outline-variant/60 flex items-center justify-between text-on-surface-variant text-[11px] font-medium">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">edit_calendar</span> Oct 18
+          </span>
+<span class="material-symbols-outlined text-[15px]">menu_book</span>
+</div>
+</article>
+<!-- 4. REMINDER FOR ANNA'S BIRTHDAY (Warm Ochre / Honey Tonal Card) -->
+<article class="bg-gradient-to-br from-[#2f2715] to-[#241e10] border border-[#524119] text-[#fbeecb] rounded-[24px] p-space-md shadow-[0_6px_20px_rgba(0,0,0,0.35)] flex flex-col gap-2 active:scale-[0.99] transition-transform relative overflow-hidden">
+<div class="flex items-start justify-between">
+<h2 class="font-headline-sm text-[17px] font-bold tracking-tight leading-snug text-[#fff4d6]">
+            Reminder for Anna's birthday
+          </h2>
+<div class="w-7 h-7 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[17px] text-primary">notifications_active</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs mt-1">
+<div class="px-2.5 py-1 rounded-full bg-primary/15 border border-primary/30 flex items-center gap-1.5 font-label-sm text-[11px] font-semibold text-primary">
+<span class="material-symbols-outlined text-[13px]">event</span>
+<span>June 21 • 10:00 AM</span>
+</div>
+</div>
+</article>
+<!-- 5. DESIGN SYSTEM SPEC (Warm Slate Charcoal Card) -->
+<article class="bg-surface-container border border-outline-variant/80 text-on-surface rounded-[24px] p-space-md shadow-[0_6px_20px_rgba(0,0,0,0.3)] flex flex-col gap-2 active:scale-[0.99] transition-transform">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-[11px] text-primary font-semibold">Design System Spec</span>
+<span class="material-symbols-outlined text-primary text-[17px]">terminal</span>
+</div>
+<h3 class="font-headline-sm text-[16px] font-bold text-on-surface">Token Palette</h3>
+<!-- Gruvbox Terminal Code Snippet Container -->
+<div class="bg-surface-container-lowest/90 border border-outline-variant/60 rounded-xl p-2.5 font-mono text-[11px] leading-relaxed text-[#ebdbb2] flex flex-col gap-0.5">
+<div class="text-[#a89984] italic">// Gruvbox Warm Geometry</div>
+<div>radius: <span class="text-secondary font-semibold">24px</span>;</div>
+<div>accent: <span class="text-primary font-semibold">#fabd2f</span>;</div>
+<div>surface: <span class="text-tertiary font-semibold">#242221</span>;</div>
+</div>
+<div class="flex items-center justify-between mt-1 text-[11px]">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high border border-outline-variant/70 font-label-sm text-primary font-medium">
+            # DevNotes
+          </span>
+<span class="material-symbols-outlined text-on-surface-variant text-[15px]">devices</span>
+</div>
+</article>
+</div>
+</div>
+</div>
+<script>
+  // Interactive checklist toggle
+  function toggleTask(element) {
+    const box = element.querySelector('div');
+    const icon = box.querySelector('span');
+    const label = element.querySelector('span:last-child');
+    
+    const isChecked = !icon.classList.contains('hidden');
+
+    if (isChecked) {
+      icon.classList.add('hidden');
+      box.className = "w-4 h-4 rounded-md border border-[#8a4e2a] bg-[#3a2014]/60 flex items-center justify-center transition-all";
+      label.classList.remove('line-through', 'opacity-50');
+    } else {
+      icon.classList.remove('hidden');
+      box.className = "w-4 h-4 rounded-md border border-secondary bg-secondary flex items-center justify-center transition-all";
+      label.classList.add('line-through', 'opacity-50');
+    }
+  }
+
+  // Filter chips active pill toggle
+  document.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.filter-chip').forEach(c => {
+        c.className = 'filter-chip px-4 py-1.5 rounded-full font-label-md text-[13px] bg-surface-container border border-outline-variant/70 text-on-surface-variant hover:text-on-surface hover:border-outline whitespace-nowrap active:scale-95 transition-all';
+      });
+      chip.className = 'filter-chip px-4 py-1.5 rounded-full font-label-md text-[13px] bg-primary text-on-primary font-semibold shadow-[0_2px_10px_rgba(250,189,47,0.25)] whitespace-nowrap active:scale-95 transition-all';
+    });
+  });
+</script></main>
+<!-- Sleek Floating Pill Dock Navigation (Modern Fluid Mobile App) -->
+<nav class="fixed bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md z-50 pb-safe">
+<div class="bg-[#1f2022]/90 backdrop-blur-2xl border border-[#3c3836] rounded-full p-2 shadow-[0_12px_32px_rgba(0,0,0,0.65),0_0_0_1px_rgba(250,189,47,0.08)] flex items-center justify-between">
+<!-- Left Navigation Tabs -->
+<div class="flex items-center gap-1 pl-1">
+<a aria-current="page" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-primary text-on-primary font-semibold text-[13px] shadow-[0_2px_12px_rgba(250,189,47,0.35)] transition-all active:scale-95" href="#">
+<span class="material-symbols-outlined text-[19px]" style="font-variation-settings: 'FILL' 1;">sticky_note_2</span>
+<span>Notes</span>
+</a>
+<a aria-label="Tasks" class="flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all active:scale-90" href="#">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+</a>
+<a aria-label="Notebooks" class="flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all active:scale-90" href="#">
+<span class="material-symbols-outlined text-[20px]">folder</span>
+</a>
+<a aria-label="Archive" class="flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all active:scale-90" href="#">
+<span class="material-symbols-outlined text-[20px]">archive</span>
+</a>
+</div>
+<!-- Right Quick Actions & Radiant Amber Primary FAB -->
+<div class="flex items-center gap-1 pr-0.5">
+<button aria-label="Quick voice capture" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-all active:scale-90">
+<span class="material-symbols-outlined text-[19px]">mic</span>
+</button>
+<button aria-label="Create note" class="w-11 h-11 rounded-full bg-gradient-to-tr from-secondary to-primary text-on-primary flex items-center justify-center shadow-[0_4px_16px_rgba(250,189,47,0.4)] active:scale-90 transition-transform font-bold">
+<span class="material-symbols-outlined text-[24px]">add</span>
+</button>
+</div>
+</div>
+</nav>
+</body></html>

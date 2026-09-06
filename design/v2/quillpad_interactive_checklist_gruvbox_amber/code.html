@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Roboto+Flex:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "inverse-on-surface": "#303030",
+        "surface-container-low": "#1b1c1c",
+        "on-primary": "#402d00",
+        "primary": "#fabd2f",
+        "primary-hover": "#ffca4b",
+        "surface-variant": "#353535",
+        "surface-dim": "#131313",
+        "on-tertiary-container": "#4b2000",
+        "secondary-fixed": "#ffdbc8",
+        "background": "#131313",
+        "surface-bright": "#393939",
+        "on-error-container": "#ffdad6",
+        "on-surface-variant": "#a89984",
+        "on-secondary-container": "#4b2000",
+        "surface-tint": "#fabd2f",
+        "outline": "#7c6f64",
+        "on-primary-fixed": "#261900",
+        "on-secondary": "#522300",
+        "on-primary-fixed-variant": "#5d4200",
+        "secondary-container": "#4a2818",
+        "tertiary": "#fe8019",
+        "tertiary-container": "#d65d0e",
+        "surface-container-lowest": "#0e0e0e",
+        "surface-container-high": "#282828",
+        "primary-container": "#fabd2f",
+        "secondary": "#ffb68a",
+        "on-secondary-fixed-variant": "#743500",
+        "outline-variant": "#504534",
+        "on-secondary-fixed": "#321300",
+        "primary-fixed": "#ffdea3",
+        "on-tertiary": "#1a0800",
+        "on-background": "#ebdbb2",
+        "inverse-surface": "#ebdbb2",
+        "primary-fixed-dim": "#fabd2f",
+        "surface-container": "#1d2021",
+        "on-error": "#690005",
+        "on-primary-container": "#321e00",
+        "inverse-primary": "#7a5900",
+        "surface": "#131313",
+        "error-container": "#93000a",
+        "on-surface": "#ebdbb2",
+        "error": "#fb4934",
+        "surface-container-highest": "#3c3836"
+      },
+      borderRadius: {
+        "DEFAULT": "1rem",
+        "lg": "1.75rem",
+        "xl": "2.5rem",
+        "full": "9999px"
+      },
+      spacing: {
+        "space-lg": "1.25rem",
+        "gutter-masonry": "0.75rem",
+        "space-md": "1rem",
+        "space-xl": "1.5rem",
+        "margin-screen": "1rem",
+        "space-3xl": "3rem",
+        "space-xs": "0.5rem",
+        "space-sm": "0.75rem",
+        "space-2xl": "2rem",
+        "space-2xs": "0.25rem"
+      },
+      fontFamily: {
+        "label-sm": ["Plus Jakarta Sans"],
+        "display-lg": ["Roboto Flex"],
+        "headline-lg": ["Roboto Flex"],
+        "body-md": ["Plus Jakarta Sans"],
+        "headline-sm": ["Roboto Flex"],
+        "body-lg": ["Plus Jakarta Sans"],
+        "display-md": ["Roboto Flex"],
+        "headline-md": ["Roboto Flex"],
+        "body-sm": ["Plus Jakarta Sans"],
+        "label-md": ["Plus Jakarta Sans"],
+        "label-lg": ["Plus Jakarta Sans"]
+      },
+      fontSize: {
+        "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.4px", "fontWeight": "600" }],
+        "display-lg": ["40px", { "lineHeight": "48px", "fontWeight": "700" }],
+        "headline-lg": ["26px", { "lineHeight": "34px", "fontWeight": "700" }],
+        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+        "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+        "display-md": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+        "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }],
+        "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.3px", "fontWeight": "600" }],
+        "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.1px", "fontWeight": "600" }]
+      }
+    }
+  }
+};</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+      background-color: #131313;
+    }
+  </style>
+</head><body class="bg-background text-on-surface font-body-md text-body-md flex flex-col min-h-screen selection:bg-primary/30 selection:text-primary"><header class="fixed top-0 w-full z-50 pt-safe bg-[#131313]/80 backdrop-blur-xl border-b border-[#282828]/60"><div class="h-16 px-margin-screen flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-tertiary flex items-center justify-center shadow-[0_2px_10px_rgba(250,189,47,0.3)]"><span class="material-symbols-outlined text-[#1a0800] text-[20px] font-bold">edit_note</span></div><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-semibold">Quillpad</span></div><div class="flex items-center gap-space-xs"><span class="font-label-md text-label-md text-on-surface-variant font-medium hidden sm:inline-block">Checklists Tasks</span><button aria-label="Switch view layout" class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-[#282828] transition-colors"><span class="material-symbols-outlined text-[22px]">dashboard</span></button><div class="w-8 h-8 rounded-full bg-[#282828] border border-primary/30 flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-32 bg-background"><div class="flex flex-col w-full px-margin-screen pb-12">
+<!-- Main Note Sheet Container in Deep Espresso / Warm Obsidian with Subtle Warm Border -->
+<div class="w-full bg-[#1c1c1c] border border-[#2d2824] text-on-surface rounded-lg p-space-lg shadow-[0_4px_24px_rgba(0,0,0,0.4)] transition-all duration-300">
+<!-- Top Action Row -->
+<div class="flex items-center justify-between gap-space-xs mb-space-lg">
+<div class="flex items-center gap-space-xs min-w-0">
+<button aria-label="Go back" class="w-10 h-10 -ml-2 rounded-full flex items-center justify-center text-on-surface hover:bg-[#282828] active:scale-90 transition-all">
+<span class="material-symbols-outlined text-[24px]">arrow_back</span>
+</button>
+<!-- Notebook Pill Badge in Warm Muted Terracotta/Amber -->
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#3c281e] border border-[#d65d0e]/40 hover:bg-[#4a3022] text-[#ffb68a] transition-all active:scale-95 min-w-0">
+<span class="material-symbols-outlined text-[18px] text-primary">book</span>
+<span class="font-label-md text-label-md font-semibold truncate max-w-[110px]">Family</span>
+<span class="material-symbols-outlined text-[16px] text-primary/70">swap_horiz</span>
+</button>
+</div>
+<!-- Action Icons -->
+<div class="flex items-center gap-0.5">
+<button aria-label="Pin note" class="w-9 h-9 rounded-full flex items-center justify-center text-primary hover:bg-[#282828] active:scale-90 transition-all" id="pin-btn">
+<span class="material-symbols-outlined text-[20px]" id="pin-icon" style="font-variation-settings: 'FILL' 1;">push_pin</span>
+</button>
+<button aria-label="Set reminder" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-[#282828] active:scale-90 transition-all" id="reminder-btn">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<button aria-label="More options" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-[#282828] active:scale-90 transition-all">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Title & Progress Bar Indicator -->
+<div class="mb-space-lg">
+<div class="flex items-baseline justify-between gap-space-xs mb-space-2xs">
+<h1 class="font-headline-lg text-headline-lg font-bold tracking-tight text-[#fbf1c7]">
+          Grocery list
+        </h1>
+<span class="font-label-sm text-label-sm px-2.5 py-1 rounded-full bg-[#3c281e] border border-[#fabd2f]/30 text-primary font-semibold whitespace-nowrap" id="status-counter">
+          5 of 6 left
+        </span>
+</div>
+<!-- Micro Progress Meter in Radiant Amber -->
+<div class="w-full h-1.5 rounded-full bg-[#282828] overflow-hidden mt-2 border border-[#353535]">
+<div class="h-full bg-gradient-to-r from-tertiary to-primary rounded-full transition-all duration-500 ease-out shadow-[0_0_8px_rgba(250,189,47,0.4)]" id="progress-meter" style="width: 17%;"></div>
+</div>
+</div>
+<!-- Active Checklist Items List in Gruvbox Dark Cards -->
+<div class="flex flex-col gap-2.5" id="active-list">
+<!-- Item: Bread -->
+<div class="checklist-item group flex items-center justify-between p-3.5 rounded-DEFAULT bg-[#282828] border border-[#3c3836]/60 hover:border-primary/40 text-on-surface shadow-[0_2px_8px_rgba(0,0,0,0.25)] transition-all">
+<label class="flex items-center gap-3.5 cursor-pointer min-w-0 flex-1 select-none">
+<input class="sr-only peer task-checkbox" type="checkbox"/>
+<div class="w-5 h-5 rounded-[6px] border-2 border-[#504534] bg-[#1d2021] peer-checked:bg-primary peer-checked:border-primary flex items-center justify-center transition-all duration-200">
+<span class="material-symbols-outlined text-[#1c1300] text-[16px] font-bold scale-0 peer-checked:scale-100 transition-transform">check</span>
+</div>
+<span class="font-body-lg text-body-lg text-[#ebdbb2] peer-checked:line-through peer-checked:text-[#7c6f64] transition-colors truncate">Bread</span>
+</label>
+<span class="material-symbols-outlined text-[#7c6f64] group-hover:text-primary text-[20px] opacity-40 group-hover:opacity-100 cursor-grab active:cursor-grabbing ml-2 select-none transition-colors">drag_handle</span>
+</div>
+<!-- Item: Cheese -->
+<div class="checklist-item group flex items-center justify-between p-3.5 rounded-DEFAULT bg-[#282828] border border-[#3c3836]/60 hover:border-primary/40 text-on-surface shadow-[0_2px_8px_rgba(0,0,0,0.25)] transition-all">
+<label class="flex items-center gap-3.5 cursor-pointer min-w-0 flex-1 select-none">
+<input class="sr-only peer task-checkbox" type="checkbox"/>
+<div class="w-5 h-5 rounded-[6px] border-2 border-[#504534] bg-[#1d2021] peer-checked:bg-primary peer-checked:border-primary flex items-center justify-center transition-all duration-200">
+<span class="material-symbols-outlined text-[#1c1300] text-[16px] font-bold scale-0 peer-checked:scale-100 transition-transform">check</span>
+</div>
+<span class="font-body-lg text-body-lg text-[#ebdbb2] peer-checked:line-through peer-checked:text-[#7c6f64] transition-colors truncate">Cheese</span>
+</label>
+<span class="material-symbols-outlined text-[#7c6f64] group-hover:text-primary text-[20px] opacity-40 group-hover:opacity-100 cursor-grab active:cursor-grabbing ml-2 select-none transition-colors">drag_handle</span>
+</div>
+<!-- Item: Lettuce -->
+<div class="checklist-item group flex items-center justify-between p-3.5 rounded-DEFAULT bg-[#282828] border border-[#3c3836]/60 hover:border-primary/40 text-on-surface shadow-[0_2px_8px_rgba(0,0,0,0.25)] transition-all">
+<label class="flex items-center gap-3.5 cursor-pointer min-w-0 flex-1 select-none">
+<input class="sr-only peer task-checkbox" type="checkbox"/>
+<div class="w-5 h-5 rounded-[6px] border-2 border-[#504534] bg-[#1d2021] peer-checked:bg-primary peer-checked:border-primary flex items-center justify-center transition-all duration-200">
+<span class="material-symbols-outlined text-[#1c1300] text-[16px] font-bold scale-0 peer-checked:scale-100 transition-transform">check</span>
+</div>
+<span class="font-body-lg text-body-lg text-[#ebdbb2] peer-checked:line-through peer-checked:text-[#7c6f64] transition-colors truncate">Lettuce</span>
+</label>
+<span class="material-symbols-outlined text-[#7c6f64] group-hover:text-primary text-[20px] opacity-40 group-hover:opacity-100 cursor-grab active:cursor-grabbing ml-2 select-none transition-colors">drag_handle</span>
+</div>
+<!-- Item: Tomatoes -->
+<div class="checklist-item group flex items-center justify-between p-3.5 rounded-DEFAULT bg-[#282828] border border-[#3c3836]/60 hover:border-primary/40 text-on-surface shadow-[0_2px_8px_rgba(0,0,0,0.25)] transition-all">
+<label class="flex items-center gap-3.5 cursor-pointer min-w-0 flex-1 select-none">
+<input class="sr-only peer task-checkbox" type="checkbox"/>
+<div class="w-5 h-5 rounded-[6px] border-2 border-[#504534] bg-[#1d2021] peer-checked:bg-primary peer-checked:border-primary flex items-center justify-center transition-all duration-200">
+<span class="material-symbols-outlined text-[#1c1300] text-[16px] font-bold scale-0 peer-checked:scale-100 transition-transform">check</span>
+</div>
+<span class="font-body-lg text-body-lg text-[#ebdbb2] peer-checked:line-through peer-checked:text-[#7c6f64] transition-colors truncate">Tomatoes</span>
+</label>
+<span class="material-symbols-outlined text-[#7c6f64] group-hover:text-primary text-[20px] opacity-40 group-hover:opacity-100 cursor-grab active:cursor-grabbing ml-2 select-none transition-colors">drag_handle</span>
+</div>
+<!-- Item: Onions -->
+<div class="checklist-item group flex items-center justify-between p-3.5 rounded-DEFAULT bg-[#282828] border border-[#3c3836]/60 hover:border-primary/40 text-on-surface shadow-[0_2px_8px_rgba(0,0,0,0.25)] transition-all">
+<label class="flex items-center gap-3.5 cursor-pointer min-w-0 flex-1 select-none">
+<input class="sr-only peer task-checkbox" type="checkbox"/>
+<div class="w-5 h-5 rounded-[6px] border-2 border-[#504534] bg-[#1d2021] peer-checked:bg-primary peer-checked:border-primary flex items-center justify-center transition-all duration-200">
+<span class="material-symbols-outlined text-[#1c1300] text-[16px] font-bold scale-0 peer-checked:scale-100 transition-transform">check</span>
+</div>
+<span class="font-body-lg text-body-lg text-[#ebdbb2] peer-checked:line-through peer-checked:text-[#7c6f64] transition-colors truncate">Onions</span>
+</label>
+<span class="material-symbols-outlined text-[#7c6f64] group-hover:text-primary text-[20px] opacity-40 group-hover:opacity-100 cursor-grab active:cursor-grabbing ml-2 select-none transition-colors">drag_handle</span>
+</div>
+</div>
+<!-- Inline Quick Add Task Row -->
+<div class="mt-space-sm">
+<form class="flex items-center gap-3.5 p-3.5 rounded-DEFAULT bg-[#23201e] border border-dashed border-[#504534] hover:border-primary/50 focus-within:border-primary focus-within:bg-[#282828] transition-all" id="add-task-form">
+<button aria-label="Add item" class="w-5 h-5 flex items-center justify-center text-primary hover:text-primary-hover" type="submit">
+<span class="material-symbols-outlined text-[20px] font-semibold">add</span>
+</button>
+<input class="bg-transparent text-[#ebdbb2] font-body-lg text-body-lg placeholder:text-[#a89984]/60 focus:outline-none w-full min-w-0" id="new-task-input" placeholder="Add item..." type="text"/>
+</form>
+</div>
+<!-- Completed Tasks Section Collapsible Accordion -->
+<div class="mt-space-lg pt-space-xs border-t border-[#282828]">
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-primary font-label-lg text-label-lg font-semibold py-1.5 transition-colors select-none" id="toggle-completed">
+<span class="material-symbols-outlined text-[20px] transition-transform duration-200" id="completed-caret">expand_more</span>
+<span>Completed (<span id="completed-count">1</span>)</span>
+</button>
+<div class="flex flex-col gap-2.5 mt-space-xs" id="completed-list">
+<!-- Item: Chocolate (Checked) -->
+<div class="checklist-item group flex items-center justify-between p-3.5 rounded-DEFAULT bg-[#202020] border border-[#2d2824] text-on-surface-variant transition-all">
+<label class="flex items-center gap-3.5 cursor-pointer min-w-0 flex-1 select-none">
+<input checked="" class="sr-only peer task-checkbox" type="checkbox"/>
+<div class="w-5 h-5 rounded-[6px] bg-primary border-2 border-primary flex items-center justify-center transition-all duration-200 shadow-[0_0_6px_rgba(250,189,47,0.3)]">
+<span class="material-symbols-outlined text-[#1c1300] text-[16px] font-bold scale-100">check</span>
+</div>
+<span class="font-body-lg text-body-lg line-through text-[#7c6f64] truncate">Chocolate</span>
+</label>
+<span class="material-symbols-outlined text-[#504534] opacity-30 group-hover:opacity-70 cursor-grab ml-2 select-none">drag_handle</span>
+</div>
+</div>
+</div>
+<!-- Metadata Timestamp Footer -->
+<div class="mt-space-2xl pt-space-sm flex flex-col gap-0.5 text-[#a89984]/60 font-body-sm text-body-sm italic select-none">
+<p>Created at June 17, 2021, 21:41</p>
+<p>Last modified just now</p>
+</div>
+</div>
+<!-- Floating Mode Switcher Button (View / Edit toggle) -->
+<div class="flex justify-end mt-4 px-1">
+<button aria-label="Toggle view mode" class="w-11 h-11 rounded-full bg-[#282828] border border-[#3c3836] text-primary hover:border-primary shadow-[0_4px_16px_rgba(0,0,0,0.5)] flex items-center justify-center active:scale-90 transition-all" id="mode-toggle-btn">
+<span class="material-symbols-outlined text-[20px]" id="mode-icon">visibility</span>
+</button>
+</div>
+</div>
+<script>
+  (function() {
+    function updateCounters() {
+      const allCheckboxes = document.querySelectorAll('.task-checkbox');
+      const total = allCheckboxes.length;
+      let checked = 0;
+      allCheckboxes.forEach(cb => { if(cb.checked) checked++; });
+      const remaining = total - checked;
+      
+      const counterEl = document.getElementById('status-counter');
+      const meterEl = document.getElementById('progress-meter');
+      const compCountEl = document.getElementById('completed-count');
+      
+      if (counterEl) counterEl.textContent = `${remaining} of ${total} left`;
+      if (compCountEl) compCountEl.textContent = checked;
+      if (meterEl && total > 0) {
+        const pct = Math.round((checked / total) * 100);
+        meterEl.style.width = pct + '%';
+      }
+    }
+
+    document.addEventListener('change', (e) => {
+      if (e.target.classList.contains('task-checkbox')) {
+        const item = e.target.closest('.checklist-item');
+        const spanText = item.querySelector('span.text-body-lg');
+        const box = item.querySelector('div');
+
+        if (e.target.checked) {
+          spanText.classList.add('line-through', 'text-[#7c6f64]');
+          spanText.classList.remove('text-[#ebdbb2]');
+          box.classList.remove('border-[#504534]', 'bg-[#1d2021]');
+          box.classList.add('bg-primary', 'border-primary', 'shadow-[0_0_6px_rgba(250,189,47,0.3)]');
+          item.classList.add('bg-[#202020]', 'border-[#2d2824]', 'text-on-surface-variant');
+          item.classList.remove('bg-[#282828]', 'border-[#3c3836]/60', 'text-on-surface');
+          
+          setTimeout(() => {
+            const completedList = document.getElementById('completed-list');
+            if (completedList && !completedList.contains(item)) {
+              completedList.prepend(item);
+            }
+            updateCounters();
+          }, 240);
+        } else {
+          spanText.classList.remove('line-through', 'text-[#7c6f64]');
+          spanText.classList.add('text-[#ebdbb2]');
+          box.classList.add('border-[#504534]', 'bg-[#1d2021]');
+          box.classList.remove('bg-primary', 'border-primary', 'shadow-[0_0_6px_rgba(250,189,47,0.3)]');
+          item.classList.remove('bg-[#202020]', 'border-[#2d2824]', 'text-on-surface-variant');
+          item.classList.add('bg-[#282828]', 'border-[#3c3836]/60', 'text-on-surface');
+          
+          setTimeout(() => {
+            const activeList = document.getElementById('active-list');
+            if (activeList && !activeList.contains(item)) {
+              activeList.appendChild(item);
+            }
+            updateCounters();
+          }, 240);
+        }
+        updateCounters();
+      }
+    });
+
+    const form = document.getElementById('add-task-form');
+    const input = document.getElementById('new-task-input');
+    if (form && input) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+
+        const activeList = document.getElementById('active-list');
+        const newItem = document.createElement('div');
+        newItem.className = 'checklist-item group flex items-center justify-between p-3.5 rounded-DEFAULT bg-[#282828] border border-[#3c3836]/60 hover:border-primary/40 text-on-surface shadow-[0_2px_8px_rgba(0,0,0,0.25)] transition-all';
+        newItem.innerHTML = `
+          <label class="flex items-center gap-3.5 cursor-pointer min-w-0 flex-1 select-none">
+            <input type="checkbox" class="sr-only peer task-checkbox" />
+            <div class="w-5 h-5 rounded-[6px] border-2 border-[#504534] bg-[#1d2021] peer-checked:bg-primary peer-checked:border-primary flex items-center justify-center transition-all duration-200">
+              <span class="material-symbols-outlined text-[#1c1300] text-[16px] font-bold scale-0 peer-checked:scale-100 transition-transform">check</span>
+            </div>
+            <span class="font-body-lg text-body-lg text-[#ebdbb2] peer-checked:line-through peer-checked:text-[#7c6f64] transition-colors truncate">${text}</span>
+          </label>
+          <span class="material-symbols-outlined text-[#7c6f64] group-hover:text-primary text-[20px] opacity-40 group-hover:opacity-100 cursor-grab active:cursor-grabbing ml-2 select-none transition-colors">drag_handle</span>
+        `;
+        activeList.appendChild(newItem);
+        input.value = '';
+        updateCounters();
+      });
+    }
+
+    const toggleCompleted = document.getElementById('toggle-completed');
+    const completedList = document.getElementById('completed-list');
+    const caret = document.getElementById('completed-caret');
+    if (toggleCompleted && completedList && caret) {
+      toggleCompleted.addEventListener('click', () => {
+        completedList.classList.toggle('hidden');
+        caret.classList.toggle('rotate-180');
+      });
+    }
+
+    const pinBtn = document.getElementById('pin-btn');
+    const pinIcon = document.getElementById('pin-icon');
+    if (pinBtn && pinIcon) {
+      let pinned = true;
+      pinBtn.addEventListener('click', () => {
+        pinned = !pinned;
+        pinIcon.style.fontVariationSettings = pinned ? "'FILL' 1" : "'FILL' 0";
+        pinBtn.classList.toggle('text-primary', pinned);
+        pinBtn.classList.toggle('text-on-surface-variant', !pinned);
+      });
+    }
+
+    const modeBtn = document.getElementById('mode-toggle-btn');
+    const modeIcon = document.getElementById('mode-icon');
+    if (modeBtn && modeIcon) {
+      let isPreview = false;
+      modeBtn.addEventListener('click', () => {
+        isPreview = !isPreview;
+        modeIcon.textContent = isPreview ? 'edit' : 'visibility';
+        const handles = document.querySelectorAll('.checklist-item span.cursor-grab');
+        handles.forEach(h => h.classList.toggle('hidden', isPreview));
+        if (form) form.classList.toggle('hidden', isPreview);
+      });
+    }
+
+    updateCounters();
+  })();
+</script></main><!-- Radiant Amber FAB in Warm Dark Theme --><aside class="fixed right-5 bottom-24 z-50 pb-safe"><button aria-label="Create new note" class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#fabd2f] to-[#ffca4b] text-[#321e00] flex items-center justify-center shadow-[0_8px_24px_rgba(250,189,47,0.38)] active:scale-95 transition-all hover:brightness-110"><span class="material-symbols-outlined text-[28px] font-bold">add</span></button></aside><!-- Bottom Floating Dock Navigation with Rounded-full Frosted Geometry --><nav class="fixed bottom-4 left-4 right-4 z-50 pb-safe mx-auto max-w-md"><div class="flex items-center justify-around h-16 px-4 bg-[#1d2021]/85 backdrop-blur-2xl rounded-full border border-[#3c3836]/80 shadow-[0_12px_32px_rgba(0,0,0,0.6)]"><a class="flex flex-col items-center justify-center min-w-[54px] min-h-[44px] gap-0.5 text-on-surface-variant hover:text-primary transition-colors" data-path="notes-feed" href="#"><span class="material-symbols-outlined text-[22px]">sticky_note_2</span><span class="font-label-sm text-label-sm">Notes</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[54px] min-h-[44px] gap-0.5 text-primary font-bold transition-colors" data-path="checklists-tasks" href="#"><span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">check_circle</span><span class="font-label-sm text-label-sm">Tasks</span></a><a class="flex flex-col items-center justify-center min-w-[54px] min-h-[44px] gap-0.5 text-on-surface-variant hover:text-primary transition-colors" data-path="notebooks-tags" href="#"><span class="material-symbols-outlined text-[22px]">folder</span><span class="font-label-sm text-label-sm">Notebooks</span></a><a class="flex flex-col items-center justify-center min-w-[54px] min-h-[44px] gap-0.5 text-on-surface-variant hover:text-primary transition-colors" data-path="archive-trash" href="#"><span class="material-symbols-outlined text-[22px]">archive</span><span class="font-label-sm text-label-sm">Archive</span></a></div></nav></body></html>

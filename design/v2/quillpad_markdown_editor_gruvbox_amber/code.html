@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Roboto+Flex:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "inverse-on-surface": "#131313",
+        "surface-container-low": "#1b1c1c",
+        "on-primary": "#261900",
+        "primary": "#fabd2f",
+        "surface-variant": "#32302f",
+        "surface-dim": "#131313",
+        "on-tertiary-container": "#ffd9be",
+        "secondary-fixed": "#ffdbc8",
+        "background": "#131313",
+        "surface-bright": "#353535",
+        "on-error-container": "#ffdad6",
+        "on-surface-variant": "#d5c4a1",
+        "on-secondary-container": "#4b2000",
+        "surface-tint": "#fabd2f",
+        "outline": "#7c6f64",
+        "on-primary-fixed": "#261900",
+        "on-secondary": "#522300",
+        "on-primary-fixed-variant": "#5d4200",
+        "secondary-container": "#ea7100",
+        "tertiary": "#fe8019",
+        "tertiary-container": "#663600",
+        "surface-container-lowest": "#0e0e0e",
+        "surface-container-high": "#282828",
+        "primary-container": "#fabd2f",
+        "secondary": "#ffb68a",
+        "on-secondary-fixed-variant": "#743500",
+        "outline-variant": "#504945",
+        "on-secondary-fixed": "#321300",
+        "primary-fixed": "#ffdea3",
+        "on-tertiary": "#2e1200",
+        "on-background": "#ebdbb2",
+        "secondary-fixed-dim": "#ffb68a",
+        "inverse-surface": "#ebdbb2",
+        "primary-fixed-dim": "#fabd2f",
+        "surface-container": "#1f2020",
+        "on-error": "#690005",
+        "on-primary-container": "#261900",
+        "inverse-primary": "#7a5900",
+        "surface": "#131313",
+        "error-container": "#93000a",
+        "on-surface": "#fbf1c7",
+        "error": "#ffb4ab",
+        "surface-container-highest": "#3c3836"
+      },
+      borderRadius: {
+        "DEFAULT": "1rem",
+        "lg": "2rem",
+        "xl": "3rem",
+        "full": "9999px"
+      },
+      spacing: {
+        "space-3xl": "4rem",
+        "space-lg": "1.5rem",
+        "margin-desktop": "3rem",
+        "space-xxs": "0.25rem",
+        "space-2xl": "3rem",
+        "space-md": "1rem",
+        "space-sm": "0.75rem",
+        "gutter-mobile": "1rem",
+        "space-xs": "0.5rem",
+        "space-xl": "2rem",
+        "gutter-desktop": "1.5rem",
+        "margin-mobile": "1rem",
+        "margin-tablet": "2rem",
+        "margin-screen": "1rem",
+        "space-2xs": "0.25rem"
+      },
+      fontFamily: {
+        "headline-lg": ["Roboto Flex", "sans-serif"],
+        "label-sm": ["Plus Jakarta Sans", "sans-serif"],
+        "body-sm": ["Plus Jakarta Sans", "sans-serif"],
+        "title-md": ["Plus Jakarta Sans", "sans-serif"],
+        "label-md": ["Plus Jakarta Sans", "sans-serif"],
+        "body-lg": ["Plus Jakarta Sans", "sans-serif"],
+        "headline-md": ["Roboto Flex", "sans-serif"],
+        "label-lg": ["Plus Jakarta Sans", "sans-serif"],
+        "body-md": ["Plus Jakarta Sans", "sans-serif"],
+        "display-md": ["Roboto Flex", "sans-serif"],
+        "title-lg": ["Plus Jakarta Sans", "sans-serif"],
+        "display-lg": ["Roboto Flex", "sans-serif"],
+        "headline-sm": ["Roboto Flex", "sans-serif"]
+      },
+      fontSize: {
+        "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+        "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+        "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+        "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+        "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "700" }],
+        "display-md": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+        "headline-sm": ["20px", { "lineHeight": "26px", "fontWeight": "600" }]
+      }
+    }
+  }
+};</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head><body class="bg-background text-on-surface font-body-md text-body-md flex flex-col min-h-screen selection:bg-primary selection:text-on-primary"><header class="fixed top-0 w-full z-50 pt-safe bg-[#131313]/90 backdrop-blur-xl border-b border-[#282828]"><div class="h-16 px-margin-screen flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs"><button aria-label="Go back" class="w-11 h-11 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><div class="w-8 h-8 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center"><span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">edit_note</span></div><h1 class="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight truncate max-w-[180px]">Modifica</h1></div><div class="flex items-center gap-space-xs"><button aria-label="More actions" class="w-11 h-11 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[22px]">more_vert</span></button><div class="w-8 h-8 rounded-full bg-primary text-on-primary font-bold flex items-center justify-center shadow-[0_0_12px_rgba(250,189,47,0.35)]"><span class="material-symbols-outlined text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-safe bg-background"><div class="flex flex-col w-full relative">
+<!-- Top Utility Context Bar -->
+<div class="flex items-center justify-between px-margin-screen py-space-sm bg-background border-b border-[#282828]/60">
+<!-- Notebook Selector Badge -->
+<button class="flex items-center gap-space-xs px-3.5 py-1.5 rounded-full bg-surface-container-high border border-outline-variant/60 hover:border-primary/50 text-on-surface transition-all active:scale-95 duration-150 shadow-sm">
+<span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings: 'FILL' 1;">folder</span>
+<span class="font-label-lg text-label-lg text-on-surface font-medium">School</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[16px]">expand_more</span>
+</button>
+<!-- Context Actions -->
+<div class="flex items-center gap-1">
+<button aria-label="Pin note" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all active:scale-90" id="pin-btn" onclick="togglePin()">
+<span class="material-symbols-outlined text-[20px]" id="pin-icon">push_pin</span>
+</button>
+<button aria-label="Add reminder" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all active:scale-90 relative" id="reminder-btn" onclick="toggleReminderModal()">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="w-2 h-2 rounded-full bg-secondary absolute top-2 right-2 hidden shadow-[0_0_8px_#ffb68a]" id="reminder-indicator"></span>
+</button>
+<button aria-label="Note history" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all active:scale-90">
+<span class="material-symbols-outlined text-[20px]">history</span>
+</button>
+</div>
+</div>
+<!-- Note Document Workspace Canvas -->
+<div class="flex flex-col px-margin-screen pb-36 pt-space-md max-w-2xl mx-auto w-full">
+<!-- Editable Note Title -->
+<div class="group relative mb-space-xs">
+<input class="w-full font-display-md text-display-md text-on-surface bg-transparent font-bold focus:outline-none placeholder:text-outline tracking-tight selection:bg-primary selection:text-on-primary" placeholder="Note Title" type="text" value="Biology class notes"/>
+</div>
+<!-- Metadata Badge & Word Counter -->
+<div class="flex items-center gap-space-xs mb-space-lg text-on-surface-variant flex-wrap">
+<span class="material-symbols-outlined text-[15px] text-primary">schedule</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Last edited today, 21:52</span>
+<span class="inline-block w-1 h-1 rounded-full bg-outline mx-0.5"></span>
+<span class="font-body-sm text-body-sm bg-[#282828] text-on-surface border border-outline-variant/40 px-2 py-0.5 rounded-full font-medium">342 words</span>
+<span class="inline-block w-1 h-1 rounded-full bg-outline mx-0.5"></span>
+<span class="font-body-sm text-body-sm text-primary font-semibold flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_8px_#fabd2f]"></span>
+        Saved
+      </span>
+</div>
+<!-- Content Workspace (Rich Card Layout styled after reference Gruvbox editor card) -->
+<div class="flex flex-col space-y-space-md bg-[#1b1c1c] border border-[#282828] p-4 sm:p-6 rounded-2xl shadow-xl">
+<!-- Heading 2 Markdown Node with dynamic syntax indicator -->
+<div class="group relative flex flex-col pt-space-xs">
+<div class="flex items-center gap-2 mb-1">
+<span class="font-mono font-bold text-primary text-[15px] select-none tracking-tight">##</span>
+<h2 class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight">Genes &amp; Molecular Heritage</h2>
+</div>
+<div class="w-12 h-1 rounded-full bg-primary mb-space-xs shadow-[0_0_8px_rgba(250,189,47,0.5)]"></div>
+</div>
+<!-- Rich Formatted Body Paragraph -->
+<div class="relative font-body-lg text-body-lg text-on-surface leading-relaxed tracking-normal">
+<p class="mb-space-sm text-[#ebdbb2]">
+          A <span class="bg-primary text-on-primary px-1.5 py-0.5 rounded-md font-bold text-sm tracking-wide shadow-sm">gene</span> is the basic physical and functional unit of heredity. Genes are <span class="bg-[#3a2c00] text-primary border border-primary/40 px-1.5 py-0.5 rounded-md font-semibold text-sm">made up of DNA</span>. Some genes act as instructions to make complex molecules called <span class="bg-[#4b2000] text-[#ffb68a] border border-[#ffb68a]/40 font-semibold px-1.5 py-0.5 rounded-md text-sm">proteins</span>.
+        </p>
+<p class="text-on-surface-variant font-body-md text-body-md leading-relaxed">
+          In humans, genes vary in size from a few hundred DNA bases to more than 2 million bases. The Human Genome Project estimated that humans have between 20,000 and 25,000 genes.
+        </p>
+</div>
+<!-- Scientific Illustration Attachment Card -->
+<div class="relative w-full rounded-xl bg-[#282828] p-space-xs flex flex-col border border-[#3c3836] shadow-md group">
+<div class="w-full h-44 rounded-lg overflow-hidden relative bg-[#131313]">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Modern high detail scientific 3D illustration of a glowing double helix DNA strand with luminous cyan, deep blue and soft magenta nucleotide base pairs, set against a calm warm minimalist neutral background in soft studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKf5KQLottKQjAvl2bYX0XviZJ0XzIEVTsKFXUmmuDGLrglWx4ZdP2Fe0Jp4q1jXwhAtWVHBSQNl2GphBXGW9NE-bQxScQYK6pPGGK8jAge4ab0axmLWu3c4Taai-QoM2v19sGAQwCTJE2bvb0Hw-rBuHnJtz0ELLxiA2UImwr6IG8w9qDwrGtYzGTUmv61JgI1tR5hKXYntwWdtxVjyE8CylR1DECFrL4oXXod9W0x1yXxiolaJPTZA"/>
+<div class="absolute top-space-xs right-space-xs bg-[#131313]/85 backdrop-blur-md px-2.5 py-1 rounded-full flex items-center gap-1.5 border border-[#3c3836] shadow-sm">
+<span class="material-symbols-outlined text-primary text-[14px]">science</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">DNA Model 01</span>
+</div>
+</div>
+<div class="flex items-center justify-between px-space-xs pt-space-xs pb-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">Figure 1.1 — Double Helix Complementary Base Pairs</span>
+<button class="text-primary hover:text-white p-1 rounded-full flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-[18px]">zoom_in</span>
+</button>
+</div>
+</div>
+<!-- Tactile Callout Card (Warm dark container with amber left accent) -->
+<div class="relative rounded-xl bg-[#282828] border-l-4 border-l-primary border-t border-r border-b border-[#3c3836] p-space-md flex gap-space-sm items-start shadow-md">
+<div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex-shrink-0 flex items-center justify-center font-bold shadow-[0_0_10px_rgba(250,189,47,0.3)]">
+<span class="material-symbols-outlined text-[18px]">format_quote</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-md text-label-md text-primary font-bold uppercase tracking-wider">Key Principle</span>
+<p class="font-body-md text-body-md text-on-surface font-medium italic leading-snug">
+            “DNA contains the biological instructions needed for every organism to develop, survive, and reproduce across generations.”
+          </p>
+</div>
+</div>
+<!-- Bulleted Concept List -->
+<div class="flex flex-col space-y-space-xs pt-space-2xs">
+<div class="flex items-start gap-space-sm p-space-xs rounded-xl hover:bg-[#282828]/60 transition-colors">
+<span class="w-2.5 h-2.5 rounded-full bg-primary mt-1.5 flex-shrink-0 shadow-[0_0_6px_#fabd2f]"></span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-semibold">Allelic Variations</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Forms of the same gene with small differences in their sequence of DNA bases.</span>
+</div>
+</div>
+<div class="flex items-start gap-space-sm p-space-xs rounded-xl hover:bg-[#282828]/60 transition-colors">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary mt-1.5 flex-shrink-0 shadow-[0_0_6px_#ffb68a]"></span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-semibold">Transcription &amp; Translation</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Central dogma path converting DNA code into messenger RNA and subsequent polypeptide chains.</span>
+</div>
+</div>
+</div>
+<!-- Interactive Checklist Snippet -->
+<div class="flex flex-col rounded-xl bg-[#282828] border border-[#3c3836] p-space-md shadow-md gap-space-xs">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Study Milestones</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold tracking-wide" id="task-counter">1 of 2 completed</span>
+</div>
+<!-- Task Item 1 -->
+<label class="flex items-center gap-space-sm py-1.5 cursor-pointer select-none group">
+<input checked="" class="hidden peer" onchange="toggleTask(this)" type="checkbox"/>
+<div class="w-5 h-5 rounded-md bg-primary text-on-primary flex items-center justify-center transition-all peer-checked:bg-primary peer-checked:text-on-primary shadow-sm font-bold">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface-variant line-through peer-checked:line-through peer-checked:text-outline transition-colors flex-1">
+            Read Campbell Chapter 14: Gene Expression
+          </span>
+<span class="material-symbols-outlined text-[18px] text-outline opacity-50">drag_indicator</span>
+</label>
+<!-- Task Item 2 -->
+<label class="flex items-center gap-space-sm py-1.5 cursor-pointer select-none group">
+<input class="hidden peer" onchange="toggleTask(this)" type="checkbox"/>
+<div class="w-5 h-5 rounded-md bg-[#32302f] border border-outline/50 text-transparent flex items-center justify-center transition-all group-hover:border-primary">
+<span class="material-symbols-outlined text-[16px] check-mark">check</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface task-label transition-colors flex-1">
+            Prepare flashcards for RNA Polymerase enzyme mechanisms
+          </span>
+<span class="material-symbols-outlined text-[18px] text-outline opacity-50">drag_indicator</span>
+</label>
+</div>
+<!-- Visual Code Block / Formula snippet -->
+<div class="rounded-xl bg-[#131313] border-l-4 border-l-primary border-y border-r border-[#282828] p-space-md text-[#ebdbb2] shadow-md">
+<div class="flex items-center justify-between pb-2 mb-2 border-b border-[#282828]">
+<span class="font-label-sm text-label-sm text-primary font-mono font-semibold uppercase tracking-wider">Central Dogma Expression</span>
+<button class="flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" onclick="copySnippet(this)">
+<span class="material-symbols-outlined text-[14px]">content_copy</span>
+<span>Copy</span>
+</button>
+</div>
+<pre class="font-mono text-body-sm text-[#fbf1c7] leading-relaxed overflow-x-auto selection:bg-primary selection:text-on-primary"><code>DNA --(Transcription)--&gt; mRNA --(Translation)--&gt; Functional Protein</code></pre>
+</div>
+</div>
+</div>
+<!-- Floating Mode Toggle Button (Preview vs Edit) -->
+<div class="fixed right-margin-screen bottom-24 z-40">
+<button aria-label="Toggle preview or edit mode" class="w-14 h-14 rounded-full bg-primary text-on-primary shadow-[0_4px_24px_rgba(250,189,47,0.4)] flex items-center justify-center hover:scale-105 active:scale-95 transition-all duration-200 border border-primary/60" id="mode-toggle" onclick="toggleViewMode()">
+<span class="material-symbols-outlined text-[26px] font-bold" id="mode-icon">visibility</span>
+</button>
+</div>
+<!-- Sticky Rich Markdown Formatting Dock Bar (Glassmorphism dark amber aesthetic) -->
+<div class="fixed bottom-0 left-0 right-0 z-30 px-margin-screen pb-safe pt-2 bg-[#131313]/90 backdrop-blur-2xl border-t border-[#282828] shadow-[0_-8px_32px_rgba(0,0,0,0.5)]">
+<div class="max-w-2xl mx-auto flex items-center justify-between gap-1 overflow-x-auto py-1 scrollbar-none">
+<!-- Formatting Buttons -->
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-[#282828] active:scale-90 transition-all" onclick="formatActive(this, '**')" title="Bold">
+<span class="material-symbols-outlined text-[20px]">format_bold</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-[#282828] active:scale-90 transition-all" onclick="formatActive(this, '*')" title="Italic">
+<span class="material-symbols-outlined text-[20px]">format_italic</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-[#282828] active:scale-90 transition-all" onclick="formatActive(this, '~~')" title="Strikethrough">
+<span class="material-symbols-outlined text-[20px]">format_strikethrough</span>
+</button>
+<div class="w-px h-6 bg-[#32302f] flex-shrink-0 mx-0.5"></div>
+<button class="px-2.5 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-[#282828] font-mono font-bold text-[15px] active:scale-90 transition-all" onclick="formatActive(this, '## ')" title="Heading 2">
+        H2
+      </button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-[#282828] active:scale-90 transition-all" onclick="formatActive(this, '&gt; ')" title="Quote">
+<span class="material-symbols-outlined text-[20px]">format_quote</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-[#282828] active:scale-90 transition-all" onclick="formatActive(this, '`')" title="Inline Code">
+<span class="material-symbols-outlined text-[20px]">code</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-[#282828] active:scale-90 transition-all" onclick="formatActive(this, '- ')" title="Bullet List">
+<span class="material-symbols-outlined text-[20px]">format_list_bulleted</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-[#282828] active:scale-90 transition-all" onclick="formatActive(this, '- [ ] ')" title="Checklist">
+<span class="material-symbols-outlined text-[20px]">checklist</span>
+</button>
+<div class="w-px h-6 bg-[#32302f] flex-shrink-0 mx-0.5"></div>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-[#282828] active:scale-90 transition-all" title="Insert Media">
+<span class="material-symbols-outlined text-[20px]">add_photo_alternate</span>
+</button>
+<button class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-[#ffdea3] active:scale-90 transition-all flex-shrink-0 shadow-[0_0_10px_rgba(250,189,47,0.4)]" id="voice-btn" onclick="toggleVoiceInput(this)" title="Voice Dictation">
+<span class="material-symbols-outlined text-[20px]">mic</span>
+</button>
+</div>
+</div>
+<!-- Interactive Reminder Quick Modal Bottom Sheet (Hidden by default) -->
+<div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-md hidden flex items-end justify-center transition-opacity duration-200" id="reminder-modal">
+<div class="bg-[#1b1c1c] border-t border-[#3c3836] rounded-t-2xl p-space-xl w-full max-w-lg shadow-[0_-12px_40px_rgba(0,0,0,0.8)] flex flex-col gap-space-md animate-in slide-in-from-bottom duration-200">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px]">alarm</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">Set Note Reminder</span>
+</div>
+<button class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-[#282828] hover:text-on-surface" onclick="toggleReminderModal()">
+<span class="material-symbols-outlined text-[22px]">close</span>
+</button>
+</div>
+<div class="grid grid-cols-2 gap-space-xs pt-1">
+<button class="flex flex-col p-space-md rounded-xl bg-[#282828] hover:bg-[#32302f] border border-[#3c3836] text-left transition-colors" onclick="setReminderOption('Tonight, 20:00')">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Later Today</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">20:00 tonight</span>
+</button>
+<button class="flex flex-col p-space-md rounded-xl bg-[#282828] hover:bg-[#32302f] border border-[#3c3836] text-left transition-colors" onclick="setReminderOption('Tomorrow, 09:00')">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Tomorrow</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">09:00 morning</span>
+</button>
+<button class="flex flex-col p-space-md rounded-xl bg-[#282828] hover:bg-[#32302f] border border-[#3c3836] text-left transition-colors" onclick="setReminderOption('Next Monday, 09:00')">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Next Week</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Mon, 09:00</span>
+</button>
+<button class="flex flex-col p-space-md rounded-xl bg-primary hover:bg-[#ffdea3] text-on-primary text-left transition-colors shadow-sm" onclick="setReminderOption('Custom')">
+<span class="font-label-lg text-label-lg font-bold">Custom Time</span>
+<span class="font-body-sm text-body-sm opacity-90">Pick date &amp; time</span>
+</button>
+</div>
+<button class="w-full py-space-sm bg-[#282828] hover:bg-[#32302f] border border-[#3c3836] font-label-lg text-label-lg text-on-surface rounded-full font-medium transition-colors" onclick="toggleReminderModal()">
+        Dismiss
+      </button>
+</div>
+</div>
+<!-- Temporary Feedback Toast -->
+<div class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-[#282828] border border-primary/40 text-on-surface px-4 py-2.5 rounded-full shadow-2xl font-label-md text-label-md flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-300" id="toast">
+<span class="material-symbols-outlined text-[18px] text-primary" id="toast-icon">check_circle</span>
+<span id="toast-msg">Action completed</span>
+</div>
+</div>
+<script>
+  let isPinned = false;
+  let isPreview = false;
+  let isRecording = false;
+
+  function showToast(message, icon = 'check_circle') {
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-msg');
+    const toastIcon = document.getElementById('toast-icon');
+    if (!toast || !toastMsg || !toastIcon) return;
+
+    toastMsg.textContent = message;
+    toastIcon.textContent = icon;
+    toast.classList.remove('opacity-0', 'pointer-events-none');
+    toast.classList.add('opacity-100');
+
+    setTimeout(() => {
+      toast.classList.remove('opacity-100');
+      toast.classList.add('opacity-0', 'pointer-events-none');
+    }, 2200);
+  }
+
+  function togglePin() {
+    isPinned = !isPinned;
+    const btn = document.getElementById('pin-btn');
+    const icon = document.getElementById('pin-icon');
+    if (isPinned) {
+      btn.classList.add('bg-[#3a2c00]', 'text-primary', 'border', 'border-primary/40');
+      btn.classList.remove('text-on-surface-variant');
+      icon.style.fontVariationSettings = "'FILL' 1";
+      showToast('Note pinned to top of School notebook', 'push_pin');
+    } else {
+      btn.classList.remove('bg-[#3a2c00]', 'text-primary', 'border', 'border-primary/40');
+      btn.classList.add('text-on-surface-variant');
+      icon.style.fontVariationSettings = "'FILL' 0";
+      showToast('Note unpinned', 'keep_off');
+    }
+  }
+
+  function toggleReminderModal() {
+    const modal = document.getElementById('reminder-modal');
+    modal.classList.toggle('hidden');
+  }
+
+  function setReminderOption(label) {
+    toggleReminderModal();
+    const indicator = document.getElementById('reminder-indicator');
+    indicator.classList.remove('hidden');
+    showToast(`Reminder set for ${label}`, 'notifications_active');
+  }
+
+  function toggleViewMode() {
+    isPreview = !isPreview;
+    const btn = document.getElementById('mode-toggle');
+    const icon = document.getElementById('mode-icon');
+    if (isPreview) {
+      icon.textContent = 'edit';
+      btn.classList.replace('bg-primary', 'bg-tertiary');
+      showToast('Switched to Reading Mode', 'auto_stories');
+    } else {
+      icon.textContent = 'visibility';
+      btn.classList.replace('bg-tertiary', 'bg-primary');
+      showToast('Switched to Markdown Editor', 'edit_note');
+    }
+  }
+
+  function toggleTask(checkbox) {
+    const parent = checkbox.closest('label');
+    const box = parent.querySelector('div');
+    const label = parent.querySelector('span.task-label') || parent.querySelector('span.flex-1');
+    const checkIcon = parent.querySelector('span.check-mark');
+
+    if (checkbox.checked) {
+      box.classList.remove('bg-[#32302f]', 'border', 'border-outline/50', 'text-transparent');
+      box.classList.add('bg-primary', 'text-on-primary');
+      if (checkIcon) checkIcon.classList.remove('text-transparent');
+      label.classList.add('line-through', 'text-outline');
+      label.classList.remove('text-on-surface');
+      showToast('Task completed!', 'task_alt');
+    } else {
+      box.classList.add('bg-[#32302f]', 'border', 'border-outline/50', 'text-transparent');
+      box.classList.remove('bg-primary', 'text-on-primary');
+      if (checkIcon) checkIcon.classList.add('text-transparent');
+      label.classList.remove('line-through', 'text-outline');
+      label.classList.add('text-on-surface');
+    }
+
+    const allChecked = document.querySelectorAll('input[type="checkbox"]:checked').length;
+    const total = document.querySelectorAll('input[type="checkbox"]').length;
+    const counter = document.getElementById('task-counter');
+    if (counter) {
+      counter.textContent = `${allChecked} of ${total} completed`;
+    }
+  }
+
+  function formatActive(button, syntax) {
+    button.classList.add('bg-[#3a2c00]', 'text-primary');
+    setTimeout(() => {
+      button.classList.remove('bg-[#3a2c00]', 'text-primary');
+    }, 400);
+    showToast(`Applied markdown ${syntax}`);
+  }
+
+  function toggleVoiceInput(button) {
+    isRecording = !isRecording;
+    if (isRecording) {
+      button.classList.add('bg-error', 'text-on-error', 'animate-pulse');
+      button.classList.remove('bg-primary', 'text-on-primary');
+      showToast('Listening... Speak now', 'mic');
+    } else {
+      button.classList.remove('bg-error', 'text-on-error', 'animate-pulse');
+      button.classList.add('bg-primary', 'text-on-primary');
+      showToast('Voice transcription saved', 'check');
+    }
+  }
+
+  function copySnippet(button) {
+    showToast('Formula copied to clipboard', 'content_copy');
+  }
+</script></main></body></html>
