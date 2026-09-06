@@ -10,6 +10,10 @@
     <string name="nav_all_notes">Tutte le note</string>
     <string name="nav_notebooks">Taccuini</string>
     <string name="nav_your_notebooks">I tuoi taccuini</string>
+    <string name="dock_notes">Note</string>
+    <string name="dock_notebooks">Taccuini</string>
+    <string name="dock_tags">Tag</string>
+    <string name="dock_new">Nuova</string>
     <!-- Preferences -->
     <string name="preferences_header_general">Generali</string>
     <string name="preferences_theme_mode">Tema</string>

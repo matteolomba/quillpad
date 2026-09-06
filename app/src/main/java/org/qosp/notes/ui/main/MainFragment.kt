@@ -1,18 +1,24 @@
 package org.qosp.notes.ui.main
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.util.Log
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
+import androidx.core.widget.ImageViewCompat
 import androidx.fragment.app.clearFragmentResult
 import androidx.fragment.app.setFragmentResultListener
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.NavController
 import androidx.navigation.NavDirections
 import androidx.navigation.fragment.FragmentNavigatorExtras
 import androidx.navigation.fragment.findNavController
@@ -35,6 +41,8 @@ import org.qosp.notes.ui.recorder.RecordAudioDialog
 import org.qosp.notes.ui.utils.ChooseFilesContract
 import org.qosp.notes.ui.utils.TakePictureContract
 import org.qosp.notes.ui.utils.navigateSafely
+import org.qosp.notes.ui.utils.resolveAttribute
+import org.qosp.notes.ui.utils.views.BottomSheet
 import org.qosp.notes.ui.utils.viewBinding
 
 open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
@@ -55,7 +63,7 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
 
         goToEditor(
             attachments = attachments,
-            sharedElement = binding.fabCreateNote
+            sharedElement = binding.dockNewFab
         )
     }
 
@@ -65,7 +73,7 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
         activityModel.tempPhotoUri?.toString()?.let { path ->
             goToEditor(
                 attachments = listOf(Attachment(Attachment.Type.IMAGE, path = path)),
-                sharedElement = binding.fabCreateNote
+                sharedElement = binding.dockNewFab
             )
         }
         activityModel.tempPhotoUri = null
@@ -76,9 +84,9 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
     override val swipeRefreshLayout: SwipeRefreshLayout
         get() = binding.layoutSwipeRefresh
     override val snackbarLayout: View
-        get() = binding.fabCreateNote
+        get() = binding.dockNav
     override val snackbarAnchor: View
-        get() = binding.fabCreateNote
+        get() = binding.dockNav
     override val emptyIndicator: View
         get() = binding.indicatorNotesEmpty
     override val appBarLayout: AppBarLayout
@@ -95,13 +103,12 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
         super.onViewCreated(view, savedInstanceState)
         model.initialize(notebookId)
 
-        setupFab()
-        setupBottomAppBar()
+        setupDock()
         setFragmentResultListener(RECORD_CODE) { s, bundle ->
             val attachment = bundle.getParcelable<Attachment>(RECORDED_ATTACHMENT) ?: return@setFragmentResultListener
             goToEditor(
                 attachments = listOf(attachment),
-                sharedElement = binding.fabCreateNote
+                sharedElement = binding.dockNewFab
             )
         }
     }
@@ -160,9 +167,7 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
     override fun onSelectionChanged(selectedIds: List<Long>) {
         super.onSelectionChanged(selectedIds)
 
-        val inSelectionMode = selectedIds.isNotEmpty()
-        binding.bottomAppBar.isVisible = !inSelectionMode
-        binding.fabCreateNote.isVisible = !inSelectionMode
+        binding.dockNav.isVisible = selectedIds.isEmpty()
     }
 
     override fun onLayoutModeChanged() {
@@ -204,9 +209,75 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
         }
     }
 
-    private fun setupFab() {
-        ViewCompat.setTransitionName(binding.fabCreateNote, "editor_create")
-        binding.fabCreateNote.setOnClickListener { goToEditor(sharedElement = binding.fabCreateNote) }
+    private val destinationListener =
+        NavController.OnDestinationChangedListener { _, destination, _ -> updateDockSelection(destination.id) }
+
+    private fun setupDock() {
+        ViewCompat.setTransitionName(binding.dockNewFab, "editor_create")
+        binding.dockItemNew.setOnClickListener { showCreateSheet() }
+        binding.dockItemNotes.setOnClickListener { goToDockDestination(R.id.fragment_main) }
+        binding.dockItemNotebooks.setOnClickListener { goToDockDestination(R.id.fragment_manage_notebooks) }
+        binding.dockItemTags.setOnClickListener { goToDockDestination(R.id.fragment_tags) }
+        findNavController().addOnDestinationChangedListener(destinationListener)
+        updateDockSelection(findNavController().currentDestination?.id)
+    }
+
+    override fun onDestroyView() {
+        runCatching { findNavController().removeOnDestinationChangedListener(destinationListener) }
+        super.onDestroyView()
+    }
+
+    private fun goToDockDestination(destinationId: Int) {
+        if (findNavController().currentDestination?.id != destinationId) {
+            findNavController().navigateSafely(destinationId)
+        }
+    }
+
+    private fun updateDockSelection(destinationId: Int?) {
+        setDockItemSelected(binding.dockItemNotes, binding.dockIconNotes, binding.dockLabelNotes,
+            destinationId == R.id.fragment_main || destinationId == R.id.fragment_notebook)
+        setDockItemSelected(binding.dockItemNotebooks, binding.dockIconNotebooks, binding.dockLabelNotebooks,
+            destinationId == R.id.fragment_manage_notebooks)
+        setDockItemSelected(binding.dockItemTags, binding.dockIconTags, binding.dockLabelTags,
+            destinationId == R.id.fragment_tags)
+    }
+
+    private fun setDockItemSelected(item: View, icon: ImageView, label: TextView, selected: Boolean) {
+        item.background = if (selected) {
+            ContextCompat.getDrawable(requireContext(), R.drawable.dock_item_active)
+        } else {
+            null
+        }
+        val color = requireContext().resolveAttribute(
+            if (selected) R.attr.colorOnPrimary else R.attr.colorOnSurfaceVariant
+        ) ?: 0
+        ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(color))
+        label.setTextColor(color)
+    }
+
+    private fun showCreateSheet() {
+        BottomSheet.show(getString(R.string.action_new_note), parentFragmentManager) {
+            action(R.string.action_new_note, R.drawable.ic_add) {
+                goToEditor(sharedElement = binding.dockNewFab)
+            }
+            action(R.string.action_create_list, R.drawable.ic_box_checked_outline) {
+                goToEditor(isList = true, sharedElement = binding.dockNewFab)
+            }
+            action(R.string.action_attach_files, R.drawable.ic_file) {
+                chooseFileLauncher.launch(null)
+            }
+            action(R.string.action_take_photo, R.drawable.ic_camera) {
+                lifecycleScope.launch {
+                    runCatching {
+                        takePhotoLauncher.launch(activityModel.createImageFile())
+                    }.getOrElse { Log.e(TAG, "Cannot launch camera app", it) }
+                }
+            }
+            action(R.string.action_record_audio, R.drawable.ic_microphone) {
+                clearFragmentResult(RECORD_CODE)
+                RecordAudioDialog().show(parentFragmentManager, null)
+            }
+        }
     }
 
     private fun setLayoutChangeActionIcon() {
@@ -227,37 +298,5 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
                 SortMethod.MODIFIED_DESC -> R.id.action_sort_modified_desc
             }
         )?.isChecked = true
-    }
-
-    private fun setupBottomAppBar() {
-        binding.bottomAppBar.setOnMenuItemClickListener { it ->
-            when (it.itemId) {
-                R.id.action_create_list -> {
-                    goToEditor(
-                        isList = true,
-                        sharedElement = binding.fabCreateNote
-                    )
-                    true
-                }
-                R.id.action_record_audio -> {
-                    clearFragmentResult(RECORD_CODE)
-                    RecordAudioDialog().show(parentFragmentManager, null)
-                    true
-                }
-                R.id.action_attach_file -> {
-                    chooseFileLauncher.launch(null)
-                    true
-                }
-                R.id.action_take_photo -> {
-                    lifecycleScope.launch {
-                        runCatching {
-                            takePhotoLauncher.launch(activityModel.createImageFile())
-                        }.getOrElse { Log.e(TAG, "Cannot launch camera app", it) }
-                    }
-                    true
-                }
-                else -> false
-            }
-        }
     }
 }

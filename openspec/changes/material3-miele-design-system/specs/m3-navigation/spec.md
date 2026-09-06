@@ -2,7 +2,7 @@
 
 ### Requirement: Compact Glass Dock
 
-La home SHALL mostrare un dock flottante compatto con vetro leggero (superficie traslucida + blur dove supportato, bordo cream, ombra neutra), altezza contenuta, icone 24px e label 10px con margine minimo. Voci: Note, Taccuini, Attività più azione Nuova integrata a destra; niente voce Opzioni e niente duplicati della searchbar.
+La home SHALL mostrare un dock flottante compatto con vetro leggero (superficie traslucida + blur dove supportato, bordo cream, ombra neutra), altezza contenuta, icone 24px e label 10px con margine minimo. Voci: Note, Taccuini, Tag più azione Nuova integrata a destra; niente voce Opzioni e niente duplicati della searchbar. (Attività non esiste come destinazione: Tag è standalone.)
 
 #### Scenario: Navigazione dal dock
 
@@ -16,7 +16,7 @@ L'azione Nuova SHALL essere un tondo miele 44px integrato nel dock a destra con 
 #### Scenario: Creazione nota dal dock
 
 - **WHEN** si tocca Nuova nel dock
-- **THEN** si aprono le stesse azioni di prima (testo/lista) e nessun FAB separato resta visibile nella home
+- **THEN** si apre uno sheet con le 5 azioni di prima (testo, lista, allega, foto, audio) e nessun FAB separato resta visibile nella home
 
 ### Requirement: BottomAppBar Removal
 

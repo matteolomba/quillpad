@@ -8,6 +8,7 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 ## [Unreleased]
 
 ### Added
+- Dock di navigazione compatto con vetro leggero (Note, Taccuini, Tag, Nuova integrata); le 5 azioni di creazione in sheet
 - Font Jakarta in bundle per titoli e corpo (display in Jakarta Bold), fallback Roboto (+12KB APK debug)
 - Token Miele (miele/espresso/cream) chiaro/scuro, shape M3 unificati e nuovo schema colore Miele di default
 - Tema base passato a Material 3 (parent `Theme.Material3.DayNight.NoActionBar`), stessi colori e overlay esistenti — base per token Miele

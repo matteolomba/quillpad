@@ -2,7 +2,7 @@
 
 - [x] 1.1 Verificare a registro la versione minima di `material` per i componenti View usati e alzare `version.ref` solo se serve, con fallback shape invariato
 - [x] 1.2 Cambiare parent in `Theme.Material3.DayNight.NoActionBar` in `values/themes.xml` e `values-night/themes.xml`, mappando gli attributi custom esistenti sui ruoli M3
-- [ ] 1.3 Inserire i token Miele chiaro/scuro, la scala shape e le regole no-glow secondo `m3-theme`
+- [x] 1.3 Inserire i token Miele chiaro/scuro, la scala shape e le regole no-glow secondo `m3-theme`
 - [ ] 1.4 Dynamic color RINVIATO a follow-up: richiede opzione scheme "Sistema", gli overlay coprono tutto (vedi design)
 
 ## 2. PR2 Font Jakarta
@@ -14,10 +14,9 @@
 
 ## 3. PR3 Dock di navigazione
 
-- [ ] 3.1 Sostituire `BottomAppBar` e FAB in `fragment_main.xml` con dock compatto (icone 24px, label 10px, vetro leggero) e Nuova integrata a destra
-- [ ] 3.2 Collegare le voci Note, Taccuini e Attività allo stesso `navigateSafely` del drawer e Nuova agli handler di creazione esistenti
-- [ ] 3.3 Esercitare i tap critici (crea nota, crea lista, allega, foto, audio) e la navigazione da dock senza regressioni
-
+- [x] 3.1 Sostituire `BottomAppBar` e FAB in `fragment_main.xml` con dock compatto (icone 24px, label 10px, vetro leggero) e Nuova integrata a destra
+- [x] 3.2 Collegare le voci Note, Taccuini e Tag allo stesso `navigateSafely` del drawer e Nuova agli handler di creazione esistenti
+- [x] 3.3 Esercitare i tap critici (crea nota, crea lista, allega, foto, audio) e la navigazione da dock senza regressioni
 ## 4. PR4 Componenti e schermate
 
 - [ ] 4.1 Migrare bottoni, card nota, chip, checkbox, switch e slider agli stili M3 secondo `m3-components` senza rename di id
