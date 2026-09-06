@@ -3,13 +3,40 @@
     <!-- Base application theme. -->
     <style name="BaseAppTheme" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- General -->
-        <item name="colorBackground">#121212</item>
+        <item name="colorBackground">#1D2021</item>
         <item name="colorShadow">#24000000</item>
         <item name="colorOutline">#1EFFFFFF</item>
         <item name="colorTextOverlay">#99000000</item>
+        <!-- M3 roles (Miele dark) -->
+        <item name="colorPrimary">#FABD2F</item>
+        <item name="colorOnPrimary">#1D2021</item>
+        <item name="colorPrimaryContainer">#4A3808</item>
+        <item name="colorOnPrimaryContainer">#FFDFA4</item>
+        <item name="colorSecondary">#FE8019</item>
+        <item name="colorOnSecondary">#1D2021</item>
+        <item name="colorSecondaryContainer">#5C2E08</item>
+        <item name="colorOnSecondaryContainer">#FFDBC8</item>
+        <item name="colorTertiary">#83A598</item>
+        <item name="colorOnTertiary">#10201B</item>
+        <item name="colorTertiaryContainer">#2C3F38</item>
+        <item name="colorOnTertiaryContainer">#C7EBDD</item>
+        <item name="colorError">#F87171</item>
+        <item name="colorOnError">#2A0A0A</item>
+        <item name="colorErrorContainer">#5C1712</item>
+        <item name="colorOnErrorContainer">#FFDAD6</item>
+        <item name="colorSurface">#1D2021</item>
+        <item name="colorOnSurface">#FBF1C7</item>
+        <item name="colorSurfaceVariant">#353535</item>
+        <item name="colorOnSurfaceVariant">#EBDBB2</item>
+        <item name="colorOutline">#6B6257</item>
+        <item name="colorOutlineVariant">#3C3836</item>
+        <!-- M3 shapes (pill / 20dp / 28dp, no glow) -->
+        <item name="shapeAppearanceSmallComponent">@style/Shape.Miele.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/Shape.Miele.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/Shape.Miele.Large</item>
 
         <!-- App bars -->
-        <item name="colorBottomAppBarBackground">#202020</item>
+        <item name="colorBottomAppBarBackground">#282828</item>
 
 
         <item name="android:navigationBarColor">
@@ -21,7 +48,7 @@
         </item>
 
         <!-- Navigation -->
-        <item name="colorDrawerBackground">#202020</item>
+        <item name="colorDrawerBackground">#282828</item>
         <item name="colorDrawerItemRipple">#59FFFFFF</item>
         <item name="colorDrawerItemIconSelected">@color/state_drawer_selected_item_icon_color</item>
         <item name="colorDrawerItemTextSelected">@color/state_drawer_selected_item_color</item>
@@ -37,7 +64,7 @@
         <item name="colorTaskSwipe">#CCF44336</item>
         <item name="colorHighlightMask">#1FFFFFFF</item>
 
-        <item name="colorNoteDefault">#1C1C1C</item>
+        <item name="colorNoteDefault">#282828</item>
         <item name="colorNoteRed">#761725</item>
         <item name="colorNoteOrange">#693A1C</item>
         <item name="colorNoteYellow">#7C5603</item>
@@ -128,5 +155,30 @@
         <item name="colorDrawerHeaderBackground">#33B39DDB</item>
         <item name="colorPrimaryTranscluent">#26B39DDB</item>
 
+    </style>
+
+    <style name="Shape.Miele.Small" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="Shape.Miele.Medium" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+
+    <style name="Shape.Miele.Large" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
+    </style>
+
+    <style name="Honey">
+        <item name="colorPrimary">#FABD2F</item>
+        <item name="colorPrimaryDark">@android:color/transparent</item>
+        <item name="colorSecondary">#FE8019</item>
+        <item name="colorOnPrimary">#1D2021</item>
+        <item name="colorOnSecondary">#1D2021</item>
+        <item name="colorDrawerHeaderBackground">#99FABD2F</item>
+        <item name="colorPrimaryTranscluent">#33FABD2F</item>
     </style>
 </resources>

@@ -3,12 +3,39 @@
     <!-- Base application theme. -->
     <style name="BaseAppTheme" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- General -->
-        <item name="colorBackground">#FFFFFF</item>
+        <item name="colorBackground">#FBF6EC</item>
         <item name="colorShadow">#24000000</item>
         <item name="colorOutline">#1E000000</item>
         <item name="colorTextOverlay">#99000000</item>
+        <!-- M3 roles (Miele light) -->
+        <item name="colorPrimary">#8A5A00</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#FFE1A8</item>
+        <item name="colorOnPrimaryContainer">#3A2A00</item>
+        <item name="colorSecondary">#C2410C</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#FFD9C2</item>
+        <item name="colorOnSecondaryContainer">#4B2000</item>
+        <item name="colorTertiary">#4D7C6F</item>
+        <item name="colorOnTertiary">#FFFFFF</item>
+        <item name="colorTertiaryContainer">#C7EBDD</item>
+        <item name="colorOnTertiaryContainer">#16362C</item>
+        <item name="colorError">#991B1B</item>
+        <item name="colorOnError">#FFFFFF</item>
+        <item name="colorErrorContainer">#F8D7D7</item>
+        <item name="colorOnErrorContainer">#4C0D0D</item>
+        <item name="colorSurface">#FBF6EC</item>
+        <item name="colorOnSurface">#201A12</item>
+        <item name="colorSurfaceVariant">#EAE0CB</item>
+        <item name="colorOnSurfaceVariant">#5C5546</item>
+        <item name="colorOutline">#A89F8D</item>
+        <item name="colorOutlineVariant">#E3D6BC</item>
+        <!-- M3 shapes (pill / 20dp / 28dp, no glow) -->
+        <item name="shapeAppearanceSmallComponent">@style/Shape.Miele.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/Shape.Miele.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/Shape.Miele.Large</item>
 
-        <item name="colorBottomAppBarBackground">#FFFFFF</item>
+        <item name="colorBottomAppBarBackground">#F4ECDC</item>
 
         <item name="android:navigationBarColor">
             @android:color/transparent
@@ -19,7 +46,7 @@
         </item>
 
         <!-- Navigation -->
-        <item name="colorDrawerBackground">#FFFFFF</item>
+        <item name="colorDrawerBackground">#F4ECDC</item>
         <item name="colorDrawerItemRipple">#59000000</item>
         <item name="colorDrawerItemIconSelected">@color/state_drawer_selected_item_icon_color</item>
         <item name="colorDrawerItemTextSelected">@color/state_drawer_selected_item_color</item>
@@ -35,7 +62,7 @@
         <item name="colorTaskSwipe">#CCF44336</item>
         <item name="colorHighlightMask">#1F000000</item>
 
-        <item name="colorNoteDefault">#FFFFFF</item>
+        <item name="colorNoteDefault">#F4ECDC</item>
         <item name="colorNoteRed">#EF9A9A</item>
         <item name="colorNoteOrange">#F29F75</item>
         <item name="colorNoteYellow">#FFF59D</item>
@@ -142,5 +169,30 @@
         <item name="colorDrawerHeaderBackground">#99673AB7</item>
         <item name="colorPrimaryTranscluent">#29673AB7</item>
 
+    </style>
+
+    <style name="Shape.Miele.Small" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="Shape.Miele.Medium" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+
+    <style name="Shape.Miele.Large" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
+    </style>
+
+    <style name="Honey">
+        <item name="colorPrimary">#8A5A00</item>
+        <item name="colorPrimaryDark">@android:color/transparent</item>
+        <item name="colorSecondary">#C2410C</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorDrawerHeaderBackground">#998A5A00</item>
+        <item name="colorPrimaryTranscluent">#338A5A00</item>
     </style>
 </resources>

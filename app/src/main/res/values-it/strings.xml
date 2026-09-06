@@ -264,6 +264,7 @@
     </plurals>
     <string name="preferences_color_scheme_brown">Marrone</string>
     <string name="preferences_color_scheme_gray">Grigio</string>
+    <string name="preferences_color_scheme_honey">Miele</string>
     <string name="preferences_color_scheme_system">Segui il sistema</string>
     <string name="continue_next">Continua</string>
     <string name="preferences_header_view_tags">Elenco etichette</string>

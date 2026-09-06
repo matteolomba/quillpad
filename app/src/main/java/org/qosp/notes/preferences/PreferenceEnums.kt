@@ -28,7 +28,8 @@ enum class ColorScheme(
     override val nameResource: Int,
     val styleResource: Int,
 ) : HasNameResource, HasSupportRequirement, EnumPreference by key("color_scheme") {
-    BLUE(R.string.preferences_color_scheme_blue, R.style.Blue) { override val isDefault = true },
+    HONEY(R.string.preferences_color_scheme_honey, R.style.Honey) { override val isDefault = true },
+    BLUE(R.string.preferences_color_scheme_blue, R.style.Blue),
     // These two lines below are correct, but must be prefixed due to already existing lines
     TRUE_RED(R.string.preferences_color_scheme_red, R.style.Red),
     TRUE_YELLOW(R.string.preferences_color_scheme_yellow, R.style.Yellow),
