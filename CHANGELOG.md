@@ -8,6 +8,7 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 ## [Unreleased]
 
 ### Added
+- Tema base passato a Material 3 (parent `Theme.Material3.DayNight.NoActionBar`), stessi colori e overlay esistenti — base per token Miele
 - Backend WebDAV nativo (`WebDavBackend`) su `ISyncBackend`: `PROPFIND` list, `GET`/`PUT`/`DELETE` file `.md`, ETag + `Last-Modified`, tolleranza conflitti 1 s, `MKCOL` auto
 - Configurazione dual-URL (casa/fuori) con rilevamento host locale via `NetworkReachability` (isReachable + TCP 80/443/5006/8080, timeout 1.5 s)
 - Modalità certificato WebDAV: `SYSTEM` / `TRUST_ALL` (self-signed) / `PINNED` SHA-256 (hex, `:` o `sha256/<base64>`)

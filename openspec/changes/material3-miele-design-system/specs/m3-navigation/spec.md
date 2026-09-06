@@ -1,0 +1,28 @@
+## ADDED Requirements
+
+### Requirement: Compact Glass Dock
+
+La home SHALL mostrare un dock flottante compatto con vetro leggero (superficie traslucida + blur dove supportato, bordo cream, ombra neutra), altezza contenuta, icone 24px e label 10px con margine minimo. Voci: Note, Taccuini, Attività più azione Nuova integrata a destra; niente voce Opzioni e niente duplicati della searchbar.
+
+#### Scenario: Navigazione dal dock
+
+- **WHEN** si tocca una voce del dock
+- **THEN** si naviga con lo stesso `navigateSafely` del drawer verso la stessa destinazione, e l'indicatore capsula miele marca la voce attiva
+
+### Requirement: Integrated New Action
+
+L'azione Nuova SHALL essere un tondo miele 44px integrato nel dock a destra con etichetta "Nuova"; SHALL aprire gli stessi flussi del FAB rimosso (nota testo, lista) senza duplicare handler.
+
+#### Scenario: Creazione nota dal dock
+
+- **WHEN** si tocca Nuova nel dock
+- **THEN** si aprono le stesse azioni di prima (testo/lista) e nessun FAB separato resta visibile nella home
+
+### Requirement: BottomAppBar Removal
+
+`BottomAppBar` e FAB SHALL uscire da `fragment_main.xml`; il menu `main_bottom.xml` resta per le azioni contestuali esistenti e il wiring `MainFragment` SHALL riusare gli stessi id e handler.
+
+#### Scenario: Regressione creazione nota
+
+- **WHEN** si esercitano crea nota, crea lista, allega, foto, audio dopo la migrazione
+- **THEN** ogni azione apre lo stesso flusso di prima senza regressioni
