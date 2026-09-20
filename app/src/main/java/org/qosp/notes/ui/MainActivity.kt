@@ -77,6 +77,7 @@ class MainActivity : BaseActivity() {
         R.id.fragment_manage_notebooks,
         R.id.fragment_search,
         R.id.fragment_settings,
+        R.id.fragment_sync_settings,
         R.id.fragment_tags,
     )
 
@@ -268,7 +269,7 @@ class MainActivity : BaseActivity() {
 
         syncSettingsButton.setOnClickListener {
             binding.drawer.closeAndThen {
-                navController.navigateSafely(R.id.fragment_settings)
+                navController.navigateSafely(R.id.fragment_sync_settings)
             }
         }
         lifecycleScope.launch {
@@ -351,6 +352,7 @@ class MainActivity : BaseActivity() {
         val destinationId =
             when (val id = destinationId ?: navController.currentDestination?.id ?: return) {
                 R.id.fragment_search -> R.id.fragment_main
+                R.id.fragment_sync_settings -> R.id.fragment_settings
                 else -> id
             }
 
