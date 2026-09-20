@@ -7,7 +7,7 @@
                     android:width="1dp"
                     android:color="?attr/colorOutline"/>
             <corners
-                    android:radius="4dp"/>
+                    android:radius="@dimen/ds_radius_input"/>
         </shape>
     </item>
 </layer-list>

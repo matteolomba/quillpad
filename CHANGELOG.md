@@ -8,6 +8,11 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 ## [Unreleased]
 
 ### Added
+- Design system documentato (`ui.ds.Ds` + `DockNavHelper`, `ds_dimens`): curvature uniche pill/20/28 senza glow, righe 60dp con tile 40dp, colori solo da ruoli M3, icone lock/shield/check outlined 1.8
+- Sync dentro Impostazioni: schermata sync separata rimossa, sezioni provider/rete/WebDAV/SMB nella stessa pagina; connessione con dialog animato e motivo esatto per tutti i backend
+- Reti Wi-Fi come lista: aggiungi manuale, aggiungi rete attuale, elimina per riga; sezione visibile solo con provider di rete attivo
+- Endpoint casa/fuori in un unico dialog con toggle "URL diverso fuori casa": una riga URL WebDAV e una SMB, detection host solo col toggle; icone password=lock e certificati=shield
+- Pausa sync solo con provider attivo (nascosta con sync disabilitato); header drawer `text_view_brand` e menu drawer senza duplicati Note/Taccuini/Tag; stato sync in fondo alla nota
 - Set icone outlined 1.8 coerente (31 drawable) e label accessibili nel dock
 - Card nota 20dp, righe impostazioni 60px con tile, dialoghi M3 28dp e grab negli sheet
 - Dock di navigazione compatto con vetro leggero (Note, Taccuini, Tag, Nuova integrata); le 5 azioni di creazione in sheet

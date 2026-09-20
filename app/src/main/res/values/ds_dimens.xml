@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Design system: curvature unica (Shape.Miele in themes.xml: pill / 20 / 28). -->
+    <dimen name="ds_radius_card">20dp</dimen>
+    <dimen name="ds_radius_dialog">28dp</dimen>
+    <dimen name="ds_radius_dock">32dp</dimen>
+    <dimen name="ds_radius_input">4dp</dimen>
+    <dimen name="ds_radius_header">18dp</dimen>
+    <!-- Righe impostazioni + tile icona (layout_about_item). -->
+    <dimen name="ds_row_min_height">60dp</dimen>
+    <dimen name="ds_tile_size">40dp</dimen>
+    <!-- Stato sync editor. -->
+    <dimen name="ds_status_dot">8dp</dimen>
+    <!-- Spaziature. -->
+    <dimen name="ds_space_16">16dp</dimen>
+    <dimen name="ds_space_12">12dp</dimen>
+    <dimen name="ds_space_8">8dp</dimen>
+</resources>

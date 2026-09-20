@@ -57,31 +57,6 @@
                 android:focusableInTouchMode="true"
                 android:focusable="true"
                 android:clickable="true">
-        <LinearLayout
-                android:id="@+id/sync_status_row"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:clickable="true"
-                android:focusable="true"
-                android:visibility="gone"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="8dp"
-                android:padding="8dp"
-                android:background="@drawable/background_edit_text">
-
-            <View
-                    android:id="@+id/sync_status_dot"
-                    android:layout_width="8dp"
-                    android:layout_height="8dp"
-                    android:layout_marginEnd="8dp"/>
-            <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/text_view_sync_state"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"/>
-        </LinearLayout>
 
             <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/recycler_attachments"
@@ -167,6 +142,33 @@
                     app:singleLine="false"
                     app:chipSpacingHorizontal="4dp"
                     app:chipSpacingVertical="8dp"/>
+
+        <LinearLayout
+                android:id="@+id/sync_status_row"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:clickable="true"
+                android:focusable="true"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/ds_space_16"
+                android:layout_marginTop="@dimen/ds_space_8"
+                android:layout_marginBottom="@dimen/ds_space_16"
+                android:padding="@dimen/ds_space_8"
+                android:background="@drawable/background_edit_text">
+
+            <View
+                    android:id="@+id/sync_status_dot"
+                    android:layout_width="@dimen/ds_status_dot"
+                    android:layout_height="@dimen/ds_status_dot"
+                    android:layout_marginEnd="@dimen/ds_space_8"/>
+            <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/text_view_sync_state"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"/>
+        </LinearLayout>
         </LinearLayout>
 
     </androidx.core.widget.NestedScrollView>

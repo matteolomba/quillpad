@@ -6,8 +6,8 @@
             <solid
                     android:color="?attr/colorDrawerBackground"/>
             <corners
-                    android:topLeftRadius="18dp"
-                    android:topRightRadius="18dp"/>
+                    android:topLeftRadius="@dimen/ds_radius_header"
+                    android:topRightRadius="@dimen/ds_radius_header"/>
         </shape>
     </item>
 </layer-list>

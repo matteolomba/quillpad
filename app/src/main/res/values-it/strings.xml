@@ -337,6 +337,12 @@
     <string name="preferences_test_connection_success">Connessione riuscita</string>
     <string name="preferences_smb_info">SMB salva ogni nota come file .md direttamente sulla condivisione di rete. Richiede SMB2/3 sul NAS (Synology, OMV, TrueNAS).</string>
     <string name="preference_smb_clear_credentials">Cancella credenziali SMB</string>
+    <string name="preferences_smb_url">URL SMB</string>
+    <string name="preferences_smb_set_url">Imposta URL SMB (casa + fuori in un unico dialog)</string>
+    <string name="preferences_smb_away_toggle">URL diverso fuori casa</string>
+    <string name="preferences_webdav_url">URL WebDAV</string>
+    <string name="preferences_webdav_set_url">Imposta URL WebDAV (casa + fuori in un unico dialog)</string>
+    <string name="preferences_webdav_away_toggle">URL diverso fuori casa</string>
     <string name="message_field_required">Il campo non può essere vuoto.</string>
     <string name="message_url_must_be_http">L\'URL deve iniziare con http:// o https://.</string>
     <string name="message_test_incomplete_smb">Completa prima URL SMB, username e password.</string>
@@ -345,7 +351,12 @@
     <string name="message_storage_not_accessible">Cartella non accessibile — riselezionala.</string>
     <string name="preferences_sync_ssids">Reti Wi-Fi consentite</string>
     <string name="preferences_sync_ssids_any">Qualsiasi rete Wi-Fi</string>
-    <string name="preferences_sync_ssids_set">Imposta SSID (separati da virgola, vuoto = tutte)</string>
+    <string name="preferences_sync_ssids_set">Reti consentite (vuoto = tutte)</string>
+    <string name="preferences_sync_ssids_add">Aggiungi rete</string>
+    <string name="preferences_sync_ssids_add_current">Aggiungi rete attuale</string>
+    <string name="preferences_sync_ssids_empty">Nessuna rete — la sync parte su qualsiasi Wi-Fi.</string>
+    <string name="message_ssid_current_unknown">Rete Wi-Fi attuale sconosciuta — controlla permesso e posizione.</string>
+    <string name="preferences_test_connection_progress">Verifica connessione…</string>
     <string name="preferences_network_section">Rete</string>
     <string name="preferences_sync_timeout">Timeout connessione</string>
     <string name="preferences_sync_timeout_short">Breve (5s connessione / 10s operazioni)</string>

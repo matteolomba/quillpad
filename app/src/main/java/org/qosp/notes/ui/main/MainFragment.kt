@@ -1,20 +1,14 @@
 package org.qosp.notes.ui.main
 
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.os.Bundle
 import android.util.Log
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
-import android.widget.ImageView
-import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
-import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
-import androidx.core.widget.ImageViewCompat
 import androidx.fragment.app.clearFragmentResult
 import androidx.fragment.app.setFragmentResultListener
 import androidx.lifecycle.lifecycleScope
@@ -35,13 +29,13 @@ import org.qosp.notes.preferences.LayoutMode
 import org.qosp.notes.preferences.SortMethod
 import org.qosp.notes.ui.attachments.fromUri
 import org.qosp.notes.ui.common.AbstractNotesFragment
+import org.qosp.notes.ui.ds.DockNavHelper
 import org.qosp.notes.ui.recorder.RECORDED_ATTACHMENT
 import org.qosp.notes.ui.recorder.RECORD_CODE
 import org.qosp.notes.ui.recorder.RecordAudioDialog
 import org.qosp.notes.ui.utils.ChooseFilesContract
 import org.qosp.notes.ui.utils.TakePictureContract
 import org.qosp.notes.ui.utils.navigateSafely
-import org.qosp.notes.ui.utils.resolveAttribute
 import org.qosp.notes.ui.utils.views.BottomSheet
 import org.qosp.notes.ui.utils.viewBinding
 
@@ -213,11 +207,13 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
         NavController.OnDestinationChangedListener { _, destination, _ -> updateDockSelection(destination.id) }
 
     private fun setupDock() {
-        ViewCompat.setTransitionName(binding.dockNewFab, "editor_create")
-        binding.dockItemNew.setOnClickListener { showCreateSheet() }
-        binding.dockItemNotes.setOnClickListener { goToDockDestination(R.id.fragment_main) }
-        binding.dockItemNotebooks.setOnClickListener { goToDockDestination(R.id.fragment_manage_notebooks) }
-        binding.dockItemTags.setOnClickListener { goToDockDestination(R.id.fragment_tags) }
+        DockNavHelper.wire(
+            binding.dockNav,
+            onNotes = { goToDockDestination(R.id.fragment_main) },
+            onNotebooks = { goToDockDestination(R.id.fragment_manage_notebooks) },
+            onTags = { goToDockDestination(R.id.fragment_tags) },
+            onNew = { showCreateSheet() },
+        )
         findNavController().addOnDestinationChangedListener(destinationListener)
         updateDockSelection(findNavController().currentDestination?.id)
     }
@@ -234,25 +230,7 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
     }
 
     private fun updateDockSelection(destinationId: Int?) {
-        setDockItemSelected(binding.dockItemNotes, binding.dockIconNotes, binding.dockLabelNotes,
-            destinationId == R.id.fragment_main || destinationId == R.id.fragment_notebook)
-        setDockItemSelected(binding.dockItemNotebooks, binding.dockIconNotebooks, binding.dockLabelNotebooks,
-            destinationId == R.id.fragment_manage_notebooks)
-        setDockItemSelected(binding.dockItemTags, binding.dockIconTags, binding.dockLabelTags,
-            destinationId == R.id.fragment_tags)
-    }
-
-    private fun setDockItemSelected(item: View, icon: ImageView, label: TextView, selected: Boolean) {
-        item.background = if (selected) {
-            ContextCompat.getDrawable(requireContext(), R.drawable.dock_item_active)
-        } else {
-            null
-        }
-        val color = requireContext().resolveAttribute(
-            if (selected) R.attr.colorOnPrimary else R.attr.colorOnSurfaceVariant
-        ) ?: 0
-        ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(color))
-        label.setTextColor(color)
+        DockNavHelper.updateSelection(binding.dockNav, DockNavHelper.selectionFor(destinationId ?: 0))
     }
 
     private fun showCreateSheet() {

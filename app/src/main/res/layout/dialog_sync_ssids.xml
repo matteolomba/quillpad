@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+    <androidx.appcompat.widget.AppCompatTextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="16dp"
+            android:text="@string/preferences_sync_ssids_set"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/list_ssids"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:overScrollMode="never"/>
+
+    <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/text_ssids_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="8dp"
+            android:text="@string/preferences_sync_ssids_empty"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"/>
+
+    <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+        <org.qosp.notes.ui.utils.views.ExtendedEditText
+                android:id="@+id/edit_text_ssid"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/background_edit_text"
+                android:hint="Casa, Ufficio"
+                android:inputType="text"
+                android:maxLines="1"
+                android:scrollHorizontally="false"
+                android:paddingVertical="8dp"
+                android:paddingHorizontal="16dp"
+                android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle1"/>
+
+        <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/button_add_ssid"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/tile_background"
+                android:contentDescription="@string/preferences_sync_ssids_add"
+                android:src="@drawable/ic_add"/>
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_add_current"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start"
+            android:layout_marginStart="16dp"
+            android:layout_marginBottom="8dp"
+            android:text="@string/preferences_sync_ssids_add_current"/>
+</LinearLayout>

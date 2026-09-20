@@ -405,6 +405,12 @@
     <string name="preferences_test_connection_success">Connection successful</string>
     <string name="preferences_smb_info">SMB saves each note as an .md file directly on the network share. Requires SMB2/3 on the NAS (Synology, OMV, TrueNAS).</string>
     <string name="preference_smb_clear_credentials">Clear SMB credentials</string>
+    <string name="preferences_smb_url">SMB URL</string>
+    <string name="preferences_smb_set_url">Set SMB URL (home + away in one dialog)</string>
+    <string name="preferences_smb_away_toggle">Different URL outside home</string>
+    <string name="preferences_webdav_url">WebDAV URL</string>
+    <string name="preferences_webdav_set_url">Set WebDAV URL (home + away in one dialog)</string>
+    <string name="preferences_webdav_away_toggle">Different URL outside home</string>
     <string name="message_field_required">This field cannot be empty.</string>
     <string name="message_url_must_be_http">URL must start with http:// or https://.</string>
     <string name="message_test_incomplete_smb">Fill in SMB URL, username and password first.</string>
@@ -413,7 +419,12 @@
     <string name="message_storage_not_accessible">Storage location not accessible — reselect the folder.</string>
     <string name="preferences_sync_ssids">Allowed Wi-Fi networks</string>
     <string name="preferences_sync_ssids_any">Any Wi-Fi network</string>
-    <string name="preferences_sync_ssids_set">Set SSIDs (comma-separated, empty = any)</string>
+    <string name="preferences_sync_ssids_set">Allowed networks (empty = any)</string>
+    <string name="preferences_sync_ssids_add">Add network</string>
+    <string name="preferences_sync_ssids_add_current">Add current network</string>
+    <string name="preferences_sync_ssids_empty">No networks yet — sync runs on any Wi-Fi.</string>
+    <string name="message_ssid_current_unknown">Current Wi-Fi network unknown — check permission and location.</string>
+    <string name="preferences_test_connection_progress">Testing connection…</string>
     <string name="preferences_network_section">Network</string>
     <string name="preferences_sync_timeout">Connection timeout</string>
     <string name="preferences_sync_timeout_short">Short (5s connect / 10s operations)</string>

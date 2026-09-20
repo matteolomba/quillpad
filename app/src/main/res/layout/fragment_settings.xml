@@ -202,7 +202,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:text="@string/preferences_open_media_in"
-                    app:iconSrc="@drawable/ic_music"/>
+                    app:iconSrc="@drawable/ic_play"/>
 
                 <org.qosp.notes.ui.utils.views.PreferenceView
                     android:id="@+id/setting_group_notes_without_notebook"
@@ -272,19 +272,252 @@
                 <TextView
                     android:text="@string/preferences_header_syncing"
                     android:textStyle="bold"
-                    android:fontFamily="@font/inter_font_family"
+                    android:fontFamily="@font/jakarta_font_family"
                     android:textColor="?attr/colorPrimary"
                     android:padding="16dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"/>
 
                 <org.qosp.notes.ui.utils.views.PreferenceView
-                    android:id="@+id/setting_go_to_sync_settings"
+                    android:id="@+id/setting_sync_provider"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:text="@string/preferences_go_to_sync_settings"
-                    app:subText="@string/preferences_currently_syncing_with"
+                    app:text="@string/preferences_cloud_service"
                     app:iconSrc="@drawable/ic_sync_settings"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/button_sync_pause"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="8dp"
+                    app:icon="@drawable/ic_pause"/>
+
+                <LinearLayout
+                    android:id="@+id/layout_network_settings"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_sync_mode"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_sync_when_on"
+                        app:iconSrc="@drawable/ic_wifi"/>
+
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_sync_ssids"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_sync_ssids"
+                        app:subText="@string/preferences_sync_ssids_any"
+                        app:iconSrc="@drawable/ic_wifi"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_sync_timeout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_sync_timeout"
+                        app:iconSrc="@drawable/ic_time"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/layout_generic_settings"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical">
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_background_sync"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_background_sync"
+                        app:iconSrc="@drawable/ic_sync"/>
+
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_notes_syncable_by_default"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_new_notes_synchronizable"
+                        app:iconSrc="@drawable/ic_file"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_sync_export"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_sync_export"
+                        app:subText="@string/preferences_sync_export_hint"
+                        app:iconSrc="@drawable/ic_export_note"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_sync_import"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_sync_import"
+                        app:subText="@string/preferences_sync_import_hint"
+                        app:iconSrc="@drawable/ic_restore"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/layout_nextcloud_settings"
+                    android:orientation="vertical"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_nextcloud_server"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_nextcloud_instance_url"
+                        app:subText="@string/preferences_nextcloud_set_server_url"
+                        app:iconSrc="@drawable/ic_web"/>
+
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_nextcloud_account"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_nextcloud_account"
+                        app:subText="@string/preferences_nextcloud_set_your_credentials"
+                        app:iconSrc="@drawable/ic_person"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_nextcloud_test"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_test_connection"
+                        app:subText="@string/preferences_test_connection_hint"
+                        app:iconSrc="@drawable/ic_sync"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_nextcloud_clear_credentials"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preference_nextcloud_clear_credentials"
+                        app:iconSrc="@drawable/ic_logout"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_trust_self_signed_certificate"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_trust_self_signed_certificate"
+                        app:iconSrc="@drawable/ic_shield_check"
+                        android:visibility="visible"/>
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/layout_storage_settings"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical">
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_storage_location"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:iconSrc="@drawable/ic_file"
+                        app:subText="@string/preferences_file_storage_location"
+                        app:text="@string/preferences_file_storage_select"/>
+
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_storage_test"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_test_connection"
+                        app:subText="@string/preferences_test_connection_hint"
+                        app:iconSrc="@drawable/ic_sync"/>
+
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/layout_webdav_settings"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_webdav_url"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_webdav_url"
+                        app:subText="@string/preferences_webdav_set_url"
+                        app:iconSrc="@drawable/ic_web"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_webdav_username"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_webdav_username"
+                        app:subText="@string/preferences_webdav_set_username"
+                        app:iconSrc="@drawable/ic_person"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_webdav_password"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_webdav_password"
+                        app:subText="@string/preferences_webdav_set_password"
+                        app:iconSrc="@drawable/ic_lock"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_webdav_remote_path"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_webdav_remote_path"
+                        app:subText="@string/preferences_webdav_set_remote_path"
+                        app:iconSrc="@drawable/ic_file"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_webdav_trust_mode"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_webdav_trust_mode"
+                        app:iconSrc="@drawable/ic_shield_check"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_webdav_pinned_cert"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_webdav_pinned_cert"
+                        app:subText="@string/preferences_webdav_set_pinned_cert"
+                        app:iconSrc="@drawable/ic_shield_check"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_webdav_test"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_test_connection"
+                        app:subText="@string/preferences_test_connection_hint"
+                        app:iconSrc="@drawable/ic_sync"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_webdav_clear_credentials"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preference_webdav_clear_credentials"
+                        app:iconSrc="@drawable/ic_logout"/>
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/layout_smb_settings"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_smb_url"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_smb_url"
+                        app:subText="@string/preferences_smb_set_url"
+                        app:iconSrc="@drawable/ic_web"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_smb_username"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_smb_username"
+                        app:subText="@string/preferences_smb_set_username"
+                        app:iconSrc="@drawable/ic_person"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_smb_password"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_smb_password"
+                        app:subText="@string/preferences_smb_set_password"
+                        app:iconSrc="@drawable/ic_lock"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_smb_test"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_test_connection"
+                        app:subText="@string/preferences_test_connection_hint"
+                        app:iconSrc="@drawable/ic_sync"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_smb_clear_credentials"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preference_smb_clear_credentials"
+                        app:iconSrc="@drawable/ic_logout"/>
+                </LinearLayout>
             </LinearLayout>
         </ScrollView>
 

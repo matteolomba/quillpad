@@ -4,11 +4,6 @@
             android:id="@+id/section_notes"
             android:checkableBehavior="single">
         <item
-                android:id="@+id/fragment_main"
-                android:icon="@drawable/ic_notes"
-                android:title="@string/nav_all_notes"
-                android:orderInCategory="0"/>
-        <item
                 android:id="@+id/fragment_archive"
                 android:icon="@drawable/ic_archive"
                 android:title="@string/nav_archive"
@@ -19,7 +14,6 @@
                 android:title="@string/nav_deleted"
                 android:orderInCategory="0"/>
     </group>
-
     <item
             android:id="@+id/menu_notebooks"
             android:title="@string/nav_notebooks"
@@ -40,16 +34,6 @@
             </group>
         </menu>
     </item>
-
-    <group
-            android:id="@+id/section_tags"
-            android:checkableBehavior="single">
-        <item
-                android:icon="@drawable/ic_tag"
-                android:id="@+id/fragment_tags"
-                android:title="@string/nav_tags"
-                android:orderInCategory="2"/>
-    </group>
 
     <group
             android:id="@+id/section_settings"

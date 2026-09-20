@@ -41,7 +41,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toStartOf="@id/button_sync_settings"
             app:layout_constraintTop_toBottomOf="@id/text_view_provider"
-            app:layout_constraintBottom_toTopOf="@id/test"/>
+            app:layout_constraintBottom_toTopOf="@id/text_view_brand"/>
     <androidx.appcompat.widget.AppCompatImageButton
             android:id="@+id/button_sync_settings"
             android:layout_marginEnd="16dp"
@@ -49,12 +49,12 @@
             android:layout_height="wrap_content"
             android:background="@drawable/background_imagebutton"
             android:src="@drawable/ic_sync_settings"
-            app:layout_constraintBottom_toTopOf="@id/test"
+            app:layout_constraintBottom_toTopOf="@id/text_view_brand"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"/>
 
     <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/test"
+            android:id="@+id/text_view_brand"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textAppearance="@style/TextAppearance.Custom.Title"
@@ -64,7 +64,6 @@
             android:paddingHorizontal="16dp"
             android:paddingTop="@dimen/design_navigation_separator_vertical_padding"
             android:background="@drawable/background_drawer_header_rounded"
-            app:fontFamily="@font/inter_font_family"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"/>
 
