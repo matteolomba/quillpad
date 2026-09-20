@@ -270,6 +270,10 @@ class SettingsFragment : BaseFragment(resId = R.layout.fragment_settings) {
                 binding.settingNotesSyncableByDefault.isVisible = isNextcloud || isWebDav || isSmb
                 binding.settingTrustSelfSignedCertificate.isVisible = isNextcloud
                 binding.settingSyncProvider.subText = getString(cloudService.nameResource)
+                binding.settingSectionSync.subText = when (cloudService) {
+                    CloudService.DISABLED -> getString(R.string.preferences_currently_not_syncing)
+                    else -> getString(R.string.preferences_currently_syncing_with, getString(cloudService.nameResource))
+                }
                 binding.settingSyncMode.subText = getString(syncMode.nameResource)
                 binding.settingSyncTimeout.subText = getString(syncTimeout.nameResource)
                 binding.settingBackgroundSync.subText = getString(backgroundSync.nameResource)
@@ -438,6 +442,9 @@ class SettingsFragment : BaseFragment(resId = R.layout.fragment_settings) {
     }
 
     private fun setupSyncSection() {
+        binding.settingSectionSync.setOnClickListener {
+            binding.layoutSyncSection.isVisible = !binding.layoutSyncSection.isVisible
+        }
         binding.settingSyncProvider.setOnClickListener {
             showPreferenceDialog(R.string.preferences_cloud_service, appPreferences.cloudService) { selected ->
                 model.setPreference(selected)

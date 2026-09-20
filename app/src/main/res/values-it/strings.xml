@@ -335,6 +335,9 @@
     <string name="preferences_test_connection_hint">Prova le impostazioni attuali</string>
     <string name="preferences_test_connection_testing">Verifica in corso…</string>
     <string name="preferences_test_connection_success">Connessione riuscita</string>
+    <string name="preferences_test_connection_failed">Connessione fallita</string>
+    <string name="preferences_section_sync">Sincronizzazione</string>
+    <string name="preferences_section_sync_hint">Provider, rete e credenziali</string>
     <string name="preferences_smb_info">SMB salva ogni nota come file .md direttamente sulla condivisione di rete. Richiede SMB2/3 sul NAS (Synology, OMV, TrueNAS).</string>
     <string name="preference_smb_clear_credentials">Cancella credenziali SMB</string>
     <string name="preferences_smb_url">URL SMB</string>

@@ -269,14 +269,20 @@
                     android:background="?attr/colorOutline"/>
 
             <!-- Syncing -->
-                <TextView
-                    android:text="@string/preferences_header_syncing"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/jakarta_font_family"
-                    android:textColor="?attr/colorPrimary"
-                    android:padding="16dp"
+                <org.qosp.notes.ui.utils.views.PreferenceView
+                    android:id="@+id/setting_section_sync"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content"
+                    app:text="@string/preferences_section_sync"
+                    app:subText="@string/preferences_section_sync_hint"
+                    app:iconSrc="@drawable/ic_sync_settings"/>
+
+                <LinearLayout
+                    android:id="@+id/layout_sync_section"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
 
                 <org.qosp.notes.ui.utils.views.PreferenceView
                     android:id="@+id/setting_sync_provider"
@@ -517,6 +523,7 @@
                         android:layout_height="wrap_content"
                         app:text="@string/preference_smb_clear_credentials"
                         app:iconSrc="@drawable/ic_logout"/>
+                </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>

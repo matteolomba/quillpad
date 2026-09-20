@@ -8,6 +8,8 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 ## [Unreleased]
 
 ### Added
+- Impostazioni con sezione sync collassabile (riepilogo provider) contro pagina infinita; label dock 12sp via token `ds_label_dock`; titolo "Connessione fallita" nel dialog verify
+- SSID via `NetworkCapabilities` con fallback legacy, worker che salta in pausa, test `SsidListTest` + `WebDavEndpointTest`; spec DS e navigazione singola in `m3-components`
 - Design system documentato (`ui.ds.Ds` + `DockNavHelper`, `ds_dimens`): curvature uniche pill/20/28 senza glow, righe 60dp con tile 40dp, colori solo da ruoli M3, icone lock/shield/check outlined 1.8
 - Sync dentro Impostazioni: schermata sync separata rimossa, sezioni provider/rete/WebDAV/SMB nella stessa pagina; connessione con dialog animato e motivo esatto per tutti i backend
 - Reti Wi-Fi come lista: aggiungi manuale, aggiungi rete attuale, elimina per riga; sezione visibile solo con provider di rete attivo

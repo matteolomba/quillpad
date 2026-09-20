@@ -403,6 +403,9 @@
     <string name="preferences_test_connection_hint">Try the current settings now</string>
     <string name="preferences_test_connection_testing">Testing…</string>
     <string name="preferences_test_connection_success">Connection successful</string>
+    <string name="preferences_test_connection_failed">Connection failed</string>
+    <string name="preferences_section_sync">Synchronization</string>
+    <string name="preferences_section_sync_hint">Provider, network and credentials</string>
     <string name="preferences_smb_info">SMB saves each note as an .md file directly on the network share. Requires SMB2/3 on the NAS (Synology, OMV, TrueNAS).</string>
     <string name="preference_smb_clear_credentials">Clear SMB credentials</string>
     <string name="preferences_smb_url">SMB URL</string>

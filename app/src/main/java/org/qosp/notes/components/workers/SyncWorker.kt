@@ -10,7 +10,7 @@ import org.qosp.notes.data.repo.NoteRepository
 import org.qosp.notes.data.sync.core.Success
 import org.qosp.notes.preferences.BackgroundSync
 import org.qosp.notes.preferences.PreferenceRepository
-
+import org.qosp.notes.preferences.SyncPaused
 class SyncWorker(
     private val preferenceRepository: PreferenceRepository,
     private val noteRepository: NoteRepository,
@@ -19,9 +19,10 @@ class SyncWorker(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
-
         if (preferenceRepository.get<BackgroundSync>().first() == BackgroundSync.DISABLED)
             return@withContext Result.failure()
+        if (preferenceRepository.get<SyncPaused>().first() == SyncPaused.YES)
+            return@withContext Result.success()
 
         when (noteRepository.syncNotes()) {
             Success -> Result.success()

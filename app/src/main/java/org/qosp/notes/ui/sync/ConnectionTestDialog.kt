@@ -87,7 +87,7 @@ class ConnectionTestDialog : BaseDialog<DialogConnectionTestBinding>() {
                     binding.iconTestResult,
                     ColorStateList.valueOf(context.resolveAttribute(R.attr.colorError) ?: 0)
                 )
-                binding.textTestTitle.text = getString(R.string.preferences_test_connection_testing)
+                binding.textTestTitle.text = getString(R.string.preferences_test_connection_failed)
                 binding.textTestDetail.isVisible = true
                 binding.textTestDetail.text = status.reason
                 dialog.setButton(AlertDialog.BUTTON_POSITIVE, getString(R.string.ok), this) {

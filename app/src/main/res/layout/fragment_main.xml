@@ -90,7 +90,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/dock_notes"
-                    android:textSize="10sp"/>
+                    android:textSize="@dimen/ds_label_dock"/>
         </LinearLayout>
 
         <LinearLayout
@@ -113,7 +113,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/dock_notebooks"
-                    android:textSize="10sp"/>
+                    android:textSize="@dimen/ds_label_dock"/>
         </LinearLayout>
 
         <LinearLayout
@@ -136,7 +136,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/dock_tags"
-                    android:textSize="10sp"/>
+                    android:textSize="@dimen/ds_label_dock"/>
         </LinearLayout>
 
         <LinearLayout
@@ -161,7 +161,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/dock_new"
-                    android:textSize="10sp"/>
+                    android:textSize="@dimen/ds_label_dock"/>
         </LinearLayout>
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

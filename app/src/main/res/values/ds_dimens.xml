@@ -11,6 +11,7 @@
     <dimen name="ds_tile_size">40dp</dimen>
     <!-- Stato sync editor. -->
     <dimen name="ds_status_dot">8dp</dimen>
+    <dimen name="ds_label_dock">12sp</dimen>
     <!-- Spaziature. -->
     <dimen name="ds_space_16">16dp</dimen>
     <dimen name="ds_space_12">12dp</dimen>

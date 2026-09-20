@@ -36,22 +36,31 @@ class ConnectionManager(private val context: Context) {
 
     /**
      * Best-effort current Wi-Fi SSID, without quotes.
+     * Prefers `NetworkCapabilities.transportInfo` (WifiInfo, API 29+), falls back
+     * to `WifiManager.connectionInfo` (deprecated but still working).
      * Returns null when undeterminable (no permission, location off) → callers fail OPEN,
      * never block sync for missing permission.
      */
-    @Suppress("DEPRECATION")
     fun currentWifiSsid(): String? {
         return try {
-            val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-                ?: return null
-            val raw = wifi.connectionInfo?.ssid ?: return null
-            val ssid = raw.trim().removeSurrounding("\"")
+            val connectivityManager = context.getSystemService<ConnectivityManager>()
+            val network = connectivityManager?.activeNetwork
+            val capabilities = network?.let { connectivityManager.getNetworkCapabilities(it) }
+            val fromCaps = (capabilities?.transportInfo as? android.net.wifi.WifiInfo)?.ssid
+            val ssid = (fromCaps ?: legacySsid()).trim().removeSurrounding("\"")
             if (ssid.isBlank() || ssid == "<unknown ssid>") null else ssid
         } catch (_: SecurityException) {
             null
         } catch (_: Exception) {
             null
         }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun legacySsid(): String {
+        val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+            ?: return ""
+        return wifi.connectionInfo?.ssid ?: ""
     }
 
     companion object {
