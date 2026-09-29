@@ -11,6 +11,7 @@ import org.qosp.notes.data.model.Note
 import org.qosp.notes.data.sync.core.AvailabilityStatus
 import org.qosp.notes.data.sync.core.ISyncBackend
 import org.qosp.notes.data.sync.core.SyncNote
+import org.qosp.notes.data.sync.SyncFileName
 import org.qosp.notes.data.sync.nextcloud.BackendValidationResult
 import org.qosp.notes.preferences.CloudService
 import java.io.FileNotFoundException
@@ -42,11 +43,11 @@ class StorageBackend(private val context: Context, private val config: StorageCo
     }
 
     private val Note.filename: String
-        get() {
-            val titleToSet = title.ifBlank { "Untitled" }
-            val ext = if (isMarkdownEnabled) "md" else "txt"
-            return "${titleToSet.trim()}.$ext"
-        }
+        get() = SyncFileName.fileNameFor(
+            title = title,
+            localId = id,
+            isMarkdown = isMarkdownEnabled,
+        )
 
     override suspend fun createNote(note: Note): SyncNote {
         val root = getRootDocumentFile() ?: throw IOException("Unable to access storage location")
@@ -166,11 +167,7 @@ class StorageBackend(private val context: Context, private val config: StorageCo
 
     private fun getTitleFromUri(uri: Uri): String {
         val fileName = uri.lastPathSegment?.substringAfterLast('/') ?: ""
-        return when {
-            fileName.endsWith(".md") -> fileName.removeSuffix(".md")
-            fileName.endsWith(".txt") -> fileName.removeSuffix(".txt")
-            else -> fileName
-        }
+        return SyncFileName.titleFrom(fileName)
     }
 
     private fun renameFile(file: DocumentFile, newName: String, root: DocumentFile): String {

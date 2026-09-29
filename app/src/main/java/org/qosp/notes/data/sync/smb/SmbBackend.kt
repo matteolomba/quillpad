@@ -18,6 +18,7 @@ import org.qosp.notes.data.sync.core.AvailabilityStatus
 import org.qosp.notes.data.sync.core.ISyncBackend
 import org.qosp.notes.data.sync.core.SyncNote
 import org.qosp.notes.data.sync.NOTEBOOK_META_FILENAME
+import org.qosp.notes.data.sync.SyncFileName
 import org.qosp.notes.data.sync.encodeNotebookMeta
 import org.qosp.notes.data.sync.parseNotebookMeta
 import org.qosp.notes.preferences.CloudService
@@ -54,13 +55,15 @@ class SmbBackend(
     }
 
     private val Note.smbFileName: String
-        get() {
-            val t = title.ifBlank { "Untitled" }.trim()
-                .replace(Regex("[/\\\\:*?\"<>|]"), "_")
-                .replace(Regex("\\.+\\.+"), "_")
-            val ext = if (isMarkdownEnabled) "md" else "txt"
-            return "$t.$ext"
-        }
+        get() = SyncFileName.fileNameFor(
+            title = title,
+            localId = id,
+            isMarkdown = isMarkdownEnabled,
+            sanitize = { raw ->
+                raw.replace(Regex("[/\\\\:*?\"<>|]"), "_")
+                    .replace(Regex("\\.+\\.+"), "_")
+            },
+        )
 
     private fun Note.toStorableContent(): String = when {
         isList -> taskList.joinToString("\n") {
@@ -86,7 +89,7 @@ class SmbBackend(
     private fun idStrFor(ep: Endpoint, fileName: String): String =
         "smb://${ep.hostPort}/${ep.share}/${filePath(ep, fileName)}"
 
-    private fun titleFromFileName(name: String): String = name.substringBeforeLast('.')
+    private fun titleFromFileName(name: String): String = SyncFileName.titleFrom(name)
 
     private suspend fun <T> withShare(block: suspend (DiskShare, Endpoint) -> T): T = withContext(Dispatchers.IO) {
         val ep = endpoint()

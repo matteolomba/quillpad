@@ -43,9 +43,10 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 - Recupero versioni da GUI: voce nel menu cestino → elenco istantanee orfane con anteprima e ripristino come nuova nota (con storia riattaccata); migration 7→8 (`isList`)
 - Taccuini su WebDAV/SMB: assegnazioni in `.quillpad-meta.json` (match per nome, creato se manca), merge e potatura a ogni sync, mai fatale
 - Taccuini local-first: nomi normalizzati (trim, max 128, mai vuoti); il sync non rimuove mai assegnazioni locali, meta cancellato ricostruito dal locale
-- Versioni senza cascata: delete definitiva lascia gli snapshot, purge dopo 30 giorni a ogni sync/delete; delete vince sempre, niente resurrezioni
 
 ### Fixed
+- Note senza titolo: il nome file era sempre `Untitled.md`, quindi due note vuote si sovrascrivevano e le mappature (chiave = URI remoto) collassavano — la sync entrava in ping-pong e perdeva note. Ora il titolo vuoto genera `Untitled-<id>` univoco e stabile (`SyncFileName`, usato da Storage/WebDAV/SMB) e il decoding lo riporta a vuoto
+- Mappature contese: se più note locali puntano allo stesso file remoto, la più vecchia lo tiene e le altre vengono trattate come non mappate (file nuovo) invece di combattersi — ripara le installazioni già corrotte
 - SMB: `withShare` non autenticava mai la sessione (`session` restava null) — ora `connection.authenticate(ac)` con password azzerata dopo l'uso
 - WebDAV: parser PROPFIND indurito contro XXE (niente DOCTYPE/entità esterne); href assoluti accettati solo same-origin (niente leak Basic-auth); nomi file con `/ \ ..` neutralizzati; stesso guard `..` su SMB
 - `RetryPolicy`: `UnknownHostException` ora retryable (DNS transient); `fragment_editor.xml` riavvolto nel `LinearLayout` originale (era rimasto rotto dall'inserimento chip)

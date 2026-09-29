@@ -12,6 +12,7 @@ import org.qosp.notes.data.sync.core.AvailabilityStatus
 import org.qosp.notes.data.sync.core.ISyncBackend
 import org.qosp.notes.data.sync.core.SyncNote
 import org.qosp.notes.data.sync.NOTEBOOK_META_FILENAME
+import org.qosp.notes.data.sync.SyncFileName
 import org.qosp.notes.data.sync.encodeNotebookMeta
 import org.qosp.notes.data.sync.parseNotebookMeta
 import org.qosp.notes.preferences.CloudService
@@ -41,14 +42,16 @@ class WebDavBackend(
     private val mutex = Mutex()
 
     private val Note.filename: String
-        get() {
-            // Strip path separators + traversal so a title can never escape the collection.
-            val titleToSet = title.ifBlank { "Untitled" }.trim()
-                .replace(Regex("[/\\\\]"), "_")
-                .replace(Regex("\\.+\\.+"), "_")
-            val ext = if (isMarkdownEnabled) "md" else "txt"
-            return "${titleToSet.ifBlank { "Untitled" }}.$ext"
-        }
+        get() = SyncFileName.fileNameFor(
+            title = title,
+            localId = id,
+            isMarkdown = isMarkdownEnabled,
+            sanitize = { raw ->
+                // Strip path separators + traversal so a title can never escape the collection.
+                raw.replace(Regex("[/\\\\]"), "_")
+                    .replace(Regex("\\.+\\.+"), "_")
+            },
+        )
     private fun Note.toStorableContent(): String = when {
         isList -> taskList.joinToString("\n") {
             val prefix = if (it.isDone) "- [x]" else "- [ ]"
@@ -488,14 +491,14 @@ class WebDavBackend(
     private fun extractTitleFromUrl(url: String): String {
         val last = url.substringAfterLast('/').substringBefore('?')
         val decoded = try { URLDecoder.decode(last, "UTF-8") } catch (_: Exception) { last }
-        return decoded.substringBeforeLast('.')
+        return SyncFileName.titleFrom(decoded)
     }
 
     private fun extractTitleFromHref(href: String): String {
         val last = href.substringAfterLast('/').trim()
         if (last.isEmpty()) return ""
         val decoded = try { URLDecoder.decode(last, "UTF-8") } catch (_: Exception) { last }
-        return decoded.substringBeforeLast('.').ifEmpty { decoded }
+        return SyncFileName.titleFrom(decoded)
     }
 
     internal fun resolveHref(baseUrl: String, href: String): String {

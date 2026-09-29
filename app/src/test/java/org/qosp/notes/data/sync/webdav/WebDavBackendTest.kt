@@ -74,6 +74,40 @@ class WebDavBackendTest {
     }
 
     @Test
+    fun testTwoUntitledNotesGetSeparateFilesAndSurviveRoundTrip() = runBlocking {
+        val provider = mockk<WebDavClientProvider>()
+        coEvery { provider.getClientFor(any(), any()) } returns okhttp3.OkHttpClient()
+        val config = WebDavConfig(
+            homeUrl = "http://127.0.0.1:8181/", awayUrl = "", detectionHost = "",
+            username = "user", password = "pass", remotePath = "/",
+            trustMode = WebDavTrustMode.SYSTEM, pinnedCertHash = null
+        )
+        val backend = WebDavBackend(config, provider)
+        val status = backend.isAvailable()
+        org.junit.Assume.assumeTrue("WebDAV server not available, skipping: $status", status is AvailabilityStatus.Available)
+
+        val first = backend.createNote(org.qosp.notes.data.model.Note(id = 901L, title = "", content = "primo", isMarkdownEnabled = true))
+        val second = backend.createNote(org.qosp.notes.data.model.Note(id = 902L, title = "", content = "secondo", isMarkdownEnabled = true))
+        println("untitled files: ${first.idStr} | ${second.idStr}")
+
+        // The bug: both landed on the same Untitled.md and one destroyed the other.
+        org.junit.Assert.assertNotEquals("untitled notes must not share a file", first.idStr, second.idStr)
+
+        // Each file keeps its own content, and the blank title round-trips as blank.
+        val all = backend.getAll()!!
+        val firstRemote = all.first { it.idStr == first.idStr }
+        val secondRemote = all.first { it.idStr == second.idStr }
+        assertEquals("primo", firstRemote.content)
+        assertEquals("secondo", secondRemote.content)
+        assertEquals("", firstRemote.title)
+        assertEquals("", secondRemote.title)
+
+        backend.deleteNote(org.qosp.notes.data.model.IdMapping(localNoteId = 901L, remoteNoteId = null, provider = org.qosp.notes.preferences.CloudService.WEBDAV, extras = null, isDeletedLocally = false, storageUri = first.idStr))
+        backend.deleteNote(org.qosp.notes.data.model.IdMapping(localNoteId = 902L, remoteNoteId = null, provider = org.qosp.notes.preferences.CloudService.WEBDAV, extras = null, isDeletedLocally = false, storageUri = second.idStr))
+        Unit
+    }
+
+    @Test
     fun testValidateFullAccessAndReadOnlyDenial() = runBlocking {
         val provider = mockk<WebDavClientProvider>()
         coEvery { provider.getClientFor(any(), any()) } returns okhttp3.OkHttpClient()

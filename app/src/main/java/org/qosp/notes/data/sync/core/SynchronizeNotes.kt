@@ -37,14 +37,29 @@ class SynchronizeNotes(private val idMappingRepository: IdMappingRepository) {
 
                 // Maps for local note ID to remote note ID and vice versa
                 val localToRemoteMap = allMappings.associateBy { it.localNoteId }
-                val remoteToLocalMap = allMappings.associateBy {
-                    if (service == CloudService.NEXTCLOUD) it.remoteNoteId?.toString() ?: "" else it.storageUri ?: ""
-                }.filterKeys { it != "" }
+                val remoteKey: (IdMapping) -> String = { mapping ->
+                    if (service == CloudService.NEXTCLOUD) mapping.remoteNoteId?.toString() ?: ""
+                    else mapping.storageUri ?: ""
+                }
+                // A remote file can only be owned by one note. Old data may have several
+                // local notes pointing at the same file (blank/duplicate titles used to
+                // collapse onto one name): the oldest keeps it, the others are treated as
+                // unmapped so they get a fresh file instead of overwriting each other.
+                val remoteToLocalMap = allMappings
+                    .groupBy { remoteKey(it) }
+                    .filterKeys { it != "" }
+                    .mapValues { (_, group) -> group.minByOrNull { it.localNoteId }!! }
+                val contestedLocalIds = allMappings
+                    .groupBy { remoteKey(it) }
+                    .filter { it.key != "" && it.value.size > 1 }
+                    .values
+                    .flatten()
+                    .map { it.localNoteId }
+                    .toSet() - remoteToLocalMap.values.map { it.localNoteId }.toSet()
 
                 // Process local notes
                 for (localNote in localNotes) {
-                    val mapping = localToRemoteMap[localNote.id]
-
+                    val mapping = localToRemoteMap[localNote.id]?.takeUnless { it.localNoteId in contestedLocalIds }
                     if (mapping != null) {
                         // Local note has a mapping to a remote note
                         val remoteNote = when (service) {
