@@ -9,11 +9,15 @@ import android.os.Build.VERSION.SDK_INT
 import android.os.StrictMode
 import android.util.Log
 import androidx.core.content.ContextCompat
+import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import androidx.work.workDataOf
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.decode.GifDecoder
@@ -160,6 +164,23 @@ class App : Application(), ImageLoaderFactory {
         periodicRequests.forEach { (name, request) ->
             workManager.enqueueUniquePeriodicWork(name, ExistingPeriodicWorkPolicy.KEEP, request)
         }
+
+        // Reconcile on every app start. The periodic worker can be up to an hour
+        // late and the notes list may not be resumed (deep link, widget, reopen
+        // straight into the editor), so a local edit pushed just before the
+        // process died would otherwise sit unsynced. Unique work: repeated
+        // launches collapse into one, and WorkManager survives process death.
+        workManager.enqueueUniqueWork(
+            SyncWorker.UNIQUE_APP_START,
+            ExistingWorkPolicy.REPLACE,
+            OneTimeWorkRequestBuilder<SyncWorker>()
+                .setInputData(workDataOf(SyncWorker.KEY_FOREGROUND to true))
+                .setConstraints(
+                    Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+                )
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                .build(),
+        )
     }
 
     private fun enableStrictMode() {

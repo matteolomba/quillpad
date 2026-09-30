@@ -13,6 +13,7 @@ import org.qosp.notes.data.sync.core.ISyncBackend
 import org.qosp.notes.data.sync.core.SyncNote
 import org.qosp.notes.data.sync.NOTEBOOK_META_FILENAME
 import org.qosp.notes.data.sync.SyncFileName
+import org.qosp.notes.data.sync.NoteFrontMatter
 import org.qosp.notes.data.sync.encodeNotebookMeta
 import org.qosp.notes.data.sync.parseNotebookMeta
 import org.qosp.notes.preferences.CloudService
@@ -134,7 +135,7 @@ class WebDavBackend(
     override suspend fun createNote(note: Note): SyncNote {
         val client = clientProvider.getClientFor(config.trustMode, config.pinnedCertHash)
         val url = fileUrlFor(note.filename)
-        val content = note.toStorableContent()
+        val content = note.toStorableFileContent()
         Log.d(tag, "createNote: ${note.title} -> $url")
         val req = Request.Builder()
             .url(url)
@@ -152,10 +153,11 @@ class WebDavBackend(
             return SyncNote(
                 id = 0,
                 idStr = url,
-                content = content,
+                content = note.toStorableContent(),
                 title = note.title,
                 lastModified = lastMod,
-                extra = etag
+                extra = etag,
+                syncId = note.syncId,
             )
         }
     }
@@ -164,7 +166,7 @@ class WebDavBackend(
         val client = clientProvider.getClientFor(config.trustMode, config.pinnedCertHash)
         val oldUrl = mapping.storageUri ?: fileUrlFor(note.filename)
         val newUrl = fileUrlFor(note.filename)
-        val content = note.toStorableContent()
+        val content = note.toStorableFileContent()
         val etag = mapping.extras
 
         // If filename changed, PUT to new URL and DELETE old
@@ -199,12 +201,19 @@ class WebDavBackend(
             }
         }
 
-        // If renamed, delete old file
+        // If renamed, delete the old file. A swallowed failure here left the old
+        // file behind as an orphan: the mapping already pointed at the new path, so
+        // the next full sync saw an unmapped remote file and re-imported it as a
+        // duplicate note. Treat "gone" (404) as success, anything else as a retryable
+        // failure so the retry loop cleans it up.
         if (oldUrl != newUrl) {
-            try {
-                val del = Request.Builder().url(oldUrl).delete().header("Authorization", config.credentials).build()
-                client.newCall(del).execute().close()
-            } catch (_: Exception) { }
+            val del = Request.Builder().url(oldUrl).delete().header("Authorization", config.credentials).build()
+            client.newCall(del).execute().use { resp ->
+                val gone = resp.code in 200..299 || resp.code == 404
+                if (!gone) {
+                    throw java.io.IOException("WebDAV DELETE of renamed file failed: HTTP ${resp.code}")
+                }
+            }
         }
 
         return mapping.copy(storageUri = newUrl, extras = newEtag)
@@ -263,11 +272,16 @@ class WebDavBackend(
                     val resp = client.newCall(req).execute()
                     resp.use {
                         if (it.code == 200) {
-                            val content = it.body?.string()
+                            val parsed = NoteFrontMatter.parse(it.body?.string() ?: "")
                             val etag = it.header("ETag")?.trim()?.removeSurrounding("\"") ?: res.etag
                             val lastMod = it.header("Last-Modified")?.let { h -> parseHttpDate(h) } ?: res.lastModified
                             val title = extractTitleFromHref(res.href)
-                            result.add(SyncNote(id = 0, idStr = fileUrl, content = content, title = title, lastModified = lastMod, extra = etag))
+                            result.add(
+                                SyncNote(
+                                    id = 0, idStr = fileUrl, content = parsed.body, title = title,
+                                    lastModified = lastMod, extra = etag, syncId = parsed.syncId,
+                                )
+                            )
                         } else {
                             // fallback without content
                             val title = extractTitleFromHref(res.href)

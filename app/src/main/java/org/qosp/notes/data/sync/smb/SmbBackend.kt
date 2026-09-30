@@ -19,6 +19,7 @@ import org.qosp.notes.data.sync.core.ISyncBackend
 import org.qosp.notes.data.sync.core.SyncNote
 import org.qosp.notes.data.sync.NOTEBOOK_META_FILENAME
 import org.qosp.notes.data.sync.SyncFileName
+import org.qosp.notes.data.sync.NoteFrontMatter
 import org.qosp.notes.data.sync.encodeNotebookMeta
 import org.qosp.notes.data.sync.parseNotebookMeta
 import org.qosp.notes.preferences.CloudService
@@ -166,7 +167,7 @@ class SmbBackend(
 
     override suspend fun createNote(note: Note): SyncNote = withContext(Dispatchers.IO) {
         val fileName = note.smbFileName
-        val content = note.toStorableContent()
+        val content = note.toStorableFileContent()
         withShare { share, ep ->
             val path = filePath(ep, fileName)
             Log.d(tag, "createNote: $fileName -> $path on ${ep.hostPort}/${ep.share}")
@@ -175,7 +176,10 @@ class SmbBackend(
             val info = try { share.getFileInformation(path) } catch (_: Exception) { null }
             val lastMod = info?.basicInformation?.lastWriteTime?.toEpochMillis()?.div(1000) ?: (System.currentTimeMillis() / 1000)
             val etag = "${lastMod}:${content.length}"
-            SyncNote(id = 0, idStr = idStrFor(ep, fileName), content = content, title = note.title, lastModified = lastMod, extra = etag)
+            SyncNote(
+                id = 0, idStr = idStrFor(ep, fileName), content = note.toStorableContent(),
+                title = note.title, lastModified = lastMod, extra = etag, syncId = note.syncId,
+            )
         }
     }
 
@@ -188,11 +192,11 @@ class SmbBackend(
         withShare { share, ep ->
             val newPath = filePath(ep, newFileName)
             if (oldPath != newPath && oldPath.isNotEmpty()) {
-                // Write new, delete old
+                // Write new, delete old. A swallowed delete failure left the old file
+                // behind as an orphan that the next full sync re-imported as a
+                // duplicate note, so failure must propagate to the retry loop.
                 writeFile(share, newPath, content)
-                try { share.rm(oldPath) } catch (_: Exception) {
-                    try { share.rm(oldPath.replace("/", "\\")) } catch (_: Exception) {}
-                }
+                deleteRemoteFileOrThrow(share, oldPath)
             } else {
                 writeFile(share, newPath, content)
             }
@@ -203,16 +207,24 @@ class SmbBackend(
         }
     }
 
+    /** Remove a remote file, tolerating the two SMB path separators. */
+    private fun deleteRemoteFileOrThrow(share: DiskShare, path: String) {
+        val alternate = path.replace("/", "\\")
+        val removed = try {
+            share.rm(path); true
+        } catch (_: Exception) {
+            try { share.rm(alternate); true } catch (_: Exception) { false }
+        }
+        // Already gone counts as removed: the goal is "no orphan left behind".
+        val gone = removed || !share.fileExists(path) && !share.fileExists(alternate)
+        if (!gone) throw java.io.IOException("SMB delete failed for $path")
+    }
+
     override suspend fun deleteNote(mapping: IdMapping): Boolean = try {
         withShare { share, _ ->
             val path = filePathFromIdStr(mapping.storageUri ?: return@withShare false)
-            try {
-                share.rm(path)
-                true
-            } catch (e: Exception) {
-                // try alternate separator
-                try { share.rm(path.replace("/", "\\")); true } catch (_: Exception) { false }
-            }
+            deleteRemoteFileOrThrow(share, path)
+            true
         }
     } catch (e: Exception) {
         Log.e(tag, "deleteNote failed", e)
@@ -255,11 +267,17 @@ class SmbBackend(
                 if (isDir) continue
                 val path = if (dir.isEmpty()) name else "$dir/$name"
                 try {
-                    val content = readFile(share, path) ?: continue
+                    val raw = readFile(share, path) ?: continue
+                    val parsed = NoteFrontMatter.parse(raw)
                     val lastMod = info.lastWriteTime.toEpochMillis() / 1000
                     val etag = "${lastMod}:${info.endOfFile}"
                     val title = titleFromFileName(name)
-                    result.add(SyncNote(id = 0, idStr = idStrFor(ep, name), content = content, title = title, lastModified = lastMod, extra = etag))
+                    result.add(
+                        SyncNote(
+                            id = 0, idStr = idStrFor(ep, name), content = parsed.body,
+                            title = title, lastModified = lastMod, extra = etag, syncId = parsed.syncId,
+                        )
+                    )
                 } catch (e: Exception) {
                     Log.w(tag, "getAll: failed to read $name", e)
                 }

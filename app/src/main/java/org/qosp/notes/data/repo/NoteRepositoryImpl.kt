@@ -34,6 +34,7 @@ import org.qosp.notes.data.sync.core.SyncMethod
 import org.qosp.notes.data.sync.core.SyncNotesResult
 import org.qosp.notes.data.sync.core.SynchronizeNotes
 import org.qosp.notes.data.sync.getMapping
+import org.qosp.notes.data.sync.NoteFrontMatter
 import org.qosp.notes.data.sync.mergeNotebookMeta
 import org.qosp.notes.data.sync.normalizeNotebookName
 import org.qosp.notes.data.sync.syncContentHash
@@ -397,10 +398,13 @@ class NoteRepositoryImpl(
     }
 
     override suspend fun insertNote(note: Note, sync: Boolean): Long {
+        // Every note gets a stable random identity once, so the file backends can
+        // recognise it across renames and devices (the local id would differ).
+        val toInsert = if (note.syncId.isNullOrBlank()) note.copy(syncId = NoteFrontMatter.newSyncId()) else note
         Log.d(tag, "insertNote: Creating note '${note.title}', isLocalOnly=${note.isLocalOnly}")
-        val noteId = noteDao.insert(note.toEntity())
-        if (note.isLocalOnly.not() && backendProvider.isSyncing && sync) {
-            val note1 = note.copy(id = noteId)
+        val noteId = noteDao.insert(toInsert.toEntity())
+        if (toInsert.isLocalOnly.not() && backendProvider.isSyncing && sync) {
+            val note1 = toInsert.copy(id = noteId)
             processRemoteActions(note1.id, Create(note1))
         }
         return noteId

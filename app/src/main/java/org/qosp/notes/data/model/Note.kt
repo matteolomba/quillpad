@@ -9,6 +9,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Relation
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
+import org.qosp.notes.data.sync.NoteFrontMatter
 import java.time.Instant
 
 @Entity(
@@ -43,6 +44,8 @@ data class NoteEntity(
     val color: NoteColor,
     @ColumnInfo(index = true)
     val notebookId: Long?,
+    /** Random identity that travels with the note; survives renames and devices. */
+    val syncId: String? = null,
     @PrimaryKey(autoGenerate = true)
     val id: Long,
 )
@@ -68,6 +71,8 @@ data class Note(
     val attachments: List<Attachment> = listOf(),
     val color: NoteColor = NoteColor.Default,
     val notebookId: Long? = null,
+    /** Random identity that travels with the note; survives renames and devices. */
+    val syncId: String? = null,
     val id: Long = 0L,
     @Relation(
         entity = Tag::class,
@@ -142,6 +147,17 @@ data class Note(
         }
     }
 
+
+    /**
+     * Content as written to a file-backed remote: body plus the identity header,
+     * so a note stays recognisable across renames and devices.
+     */
+    fun toStorableFileContent(): String {
+        val id = syncId
+        return if (id.isNullOrBlank()) toStorableContent()
+        else NoteFrontMatter.wrap(id, toStorableContent())
+    }
+
     fun toEntity(): NoteEntity = NoteEntity(
         title = title,
         content = content,
@@ -161,6 +177,7 @@ data class Note(
         attachments = attachments,
         color = color,
         notebookId = notebookId,
+        syncId = syncId,
         id = id
     )
 }

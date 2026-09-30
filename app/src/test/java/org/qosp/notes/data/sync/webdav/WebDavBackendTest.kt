@@ -108,6 +108,44 @@ class WebDavBackendTest {
     }
 
     @Test
+    fun testRenameKeepsIdentityAndBodyInFrontmatter() = runBlocking {
+        val provider = mockk<WebDavClientProvider>()
+        coEvery { provider.getClientFor(any(), any()) } returns okhttp3.OkHttpClient()
+        val config = WebDavConfig(
+            homeUrl = "http://127.0.0.1:8181/", awayUrl = "", detectionHost = "",
+            username = "user", password = "pass", remotePath = "/",
+            trustMode = WebDavTrustMode.SYSTEM, pinnedCertHash = null
+        )
+        val backend = WebDavBackend(config, provider)
+        val status = backend.isAvailable()
+        org.junit.Assume.assumeTrue("WebDAV server not available, skipping: $status", status is AvailabilityStatus.Available)
+
+        val syncId = "a1b2c3d4"
+        val note = org.qosp.notes.data.model.Note(
+            id = 910L, title = "Prima", content = "contenuto", isMarkdownEnabled = true, syncId = syncId,
+        )
+        val created = backend.createNote(note)
+        println("rename syncId round-trip: created=${created.syncId} idStr=${created.idStr}")
+
+        val mapping = org.qosp.notes.data.model.IdMapping(
+            localNoteId = 910L, remoteNoteId = null,
+            provider = org.qosp.notes.preferences.CloudService.WEBDAV,
+            extras = created.extra, isDeletedLocally = false, storageUri = created.idStr,
+        )
+        val renamed = backend.updateNote(note.copy(title = "Dopo"), mapping)
+        println("renamed to: ${renamed.storageUri}")
+
+        val all = backend.getAll()!!
+        val after = all.first { it.idStr == renamed.storageUri }
+        assertEquals("Dopo", after.title)
+        assertEquals("contenuto", after.content)
+        assertEquals("Identity survives the rename", syncId, after.syncId)
+
+        backend.deleteNote(renamed)
+        Unit
+    }
+
+    @Test
     fun testValidateFullAccessAndReadOnlyDenial() = runBlocking {
         val provider = mockk<WebDavClientProvider>()
         coEvery { provider.getClientFor(any(), any()) } returns okhttp3.OkHttpClient()

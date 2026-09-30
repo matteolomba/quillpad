@@ -12,6 +12,7 @@ import org.qosp.notes.data.sync.core.AvailabilityStatus
 import org.qosp.notes.data.sync.core.ISyncBackend
 import org.qosp.notes.data.sync.core.SyncNote
 import org.qosp.notes.data.sync.SyncFileName
+import org.qosp.notes.data.sync.NoteFrontMatter
 import org.qosp.notes.data.sync.nextcloud.BackendValidationResult
 import org.qosp.notes.preferences.CloudService
 import java.io.FileNotFoundException
@@ -57,13 +58,14 @@ class StorageBackend(private val context: Context, private val config: StorageCo
         val newDoc = root.createFile(mimeType, note.filename)
 
         return newDoc?.let {
-            writeNoteToFile(it, note.toStorableContent())
+            writeNoteToFile(it, note.toStorableFileContent())
             SyncNote(
                 idStr = newDoc.uri.toString(),
                 title = note.title,
                 content = note.toStorableContent(),
                 lastModified = newDoc.lastModified() / 1000, // Epoch milliseconds to seconds
-                id = 0
+                id = 0,
+                syncId = note.syncId,
             )
         } ?: throw IOException("Unable to create file for ${note.filename}")
     }
@@ -73,7 +75,7 @@ class StorageBackend(private val context: Context, private val config: StorageCo
         val rootDoc = getRootDocumentFile() ?: throw IOException("Unable to access storage location")
         val file = DocumentFile.fromSingleUri(context, uri) ?: throw FileNotFoundException("URI not found")
 
-        writeNoteToFile(file, content = note.toStorableContent())
+        writeNoteToFile(file, content = note.toStorableFileContent())
         val newUri = if (note.filename != file.name) renameFile(file, note.filename, rootDoc) else uri
         return mapping.copy(storageUri = newUri.toString())
     }
@@ -99,13 +101,17 @@ class StorageBackend(private val context: Context, private val config: StorageCo
         }
     }
 
-    private fun getFile(file: DocumentFile) = SyncNote(
-        id = 0,
-        idStr = file.uri.toString(),
-        content = readFileContent(file),
-        title = getTitleFromUri(file.uri),
-        lastModified = file.lastModified() / 1000, // Milliseconds to seconds
-    )
+    private fun getFile(file: DocumentFile): SyncNote {
+        val parsed = NoteFrontMatter.parse(readFileContent(file) ?: "")
+        return SyncNote(
+            id = 0,
+            idStr = file.uri.toString(),
+            content = parsed.body,
+            title = getTitleFromUri(file.uri),
+            lastModified = file.lastModified() / 1000, // Milliseconds to seconds
+            syncId = parsed.syncId,
+        )
+    }
 
     override suspend fun getAll(): List<SyncNote>? {
         val root = getRootDocumentFile() ?: return null

@@ -34,7 +34,10 @@ class SynchronizeNotes(private val idMappingRepository: IdMappingRepository) {
                 // Create maps for faster lookups
                 val localNotesMap = localNotes.associateBy { it.id }
                 val remoteNotesMap = remoteNotes.associateBy { it.idStr }
-
+                // Local identity index: tells a stale renamed file from a new note.
+                val localSyncIdMap = localNotes
+                    .mapNotNull { note -> note.syncId?.let { it to note.id } }
+                    .toMap()
                 // Maps for local note ID to remote note ID and vice versa
                 val localToRemoteMap = allMappings.associateBy { it.localNoteId }
                 val remoteKey: (IdMapping) -> String = { mapping ->
@@ -127,14 +130,29 @@ class SynchronizeNotes(private val idMappingRepository: IdMappingRepository) {
                             remoteUpdates.add(NoteAction.Delete(dummyLocalNote, remoteNote))
                         }
                         // If the local note exists, it was already handled in the local notes loop
-                    } else {
-                        // Remote note has no mapping, create a new local note
-                        val newLocalNote = Note(
-                            title = remoteNote.title, modifiedDate = remoteNote.lastModified
-                        )
-                        logDebug("New Remote note: ${remoteNote.title}")
-                        localUpdates.add(NoteAction.Create(newLocalNote, remoteNote))
+                        continue
                     }
+
+                    // Unmapped remote file whose identity we already know = a leftover
+                    // from a rename whose DELETE never landed (or landed too late).
+                    // Importing it would resurrect the note as a duplicate.
+                    val knownLocalId = remoteNote.syncId?.let { id -> localSyncIdMap[id] }
+                    if (knownLocalId != null) {
+                        logDebug("Stale renamed file for note $knownLocalId, deleting remotely")
+                        remoteUpdates.add(
+                            NoteAction.Delete(Note(id = knownLocalId, syncId = remoteNote.syncId), remoteNote)
+                        )
+                        continue
+                    }
+
+                    // Genuinely new remote note
+                    val newLocalNote = Note(
+                        title = remoteNote.title,
+                        modifiedDate = remoteNote.lastModified,
+                        syncId = remoteNote.syncId,
+                    )
+                    logDebug("New Remote note: ${remoteNote.title}")
+                    localUpdates.add(NoteAction.Create(newLocalNote, remoteNote))
                 }
             }
 

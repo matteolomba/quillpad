@@ -24,4 +24,6 @@ data class SyncNote(
     val category: String = "",
     val favorite: Boolean? = null,
     val readOnly: Boolean = false,
+    /** Stable identity read from the file frontmatter (file backends only). */
+    val syncId: String? = null,
 )

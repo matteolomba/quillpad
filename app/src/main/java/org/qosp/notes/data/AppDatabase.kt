@@ -30,7 +30,7 @@ import org.qosp.notes.data.model.Tag
         IdMapping::class,
         NoteVersion::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true
 )
 @TypeConverters(DatabaseConverters::class)
@@ -111,6 +111,19 @@ abstract class AppDatabase : RoomDatabase() {
                 db.apply {
                     execSQL("ALTER TABLE note_versions ADD COLUMN isList INTEGER NOT NULL DEFAULT (0)")
                 }
+            }
+        }
+
+        /**
+         * Stable per-note identity, so a note keeps its identity across renames
+         * and devices. Backfilled with random bytes: every existing note gets a
+         * distinct id with overwhelming probability, and a collision would only
+         * trigger the (harmless) contested-mapping fallback.
+         */
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE notes ADD COLUMN syncId TEXT")
+                db.execSQL("UPDATE notes SET syncId = lower(hex(randomblob(4))) WHERE syncId IS NULL")
             }
         }
     }
