@@ -436,22 +436,13 @@ class NoteRepositoryImpl(
             .toTypedArray()
         noteDao.update(*array)
         cleanMappingsForLocalNotes(*notes)
-        if (backendProvider.isSyncing) {
-            backendProvider.syncProvider.value?.let { syncProvider ->
-                syncingScope.launch {
-                    val syncableNotes = notes.filterNot { it.isLocalOnly }
-                    Log.d(tag, "restoreNotes: Re-syncing ${syncableNotes.size} restored notes to ${syncProvider.type}")
-                    try {
-                        syncableNotes
-                            .associateWith { syncProvider.createNote(it) }
-                            .forEach { (n, syncNote) ->
-                                idMappingDao.insert(syncNote.getMapping(n.id, syncProvider.type))
-                                noteDao.updateLastModified(n.id, syncNote.lastModified)
-                            }
-                    } catch (e: Exception) {
-                        Log.e(tag, "restoreNotes: Error re-syncing restored notes", e)
-                    }
-                }
+        // Same queue as every other push: debounce, retry with backoff, and the
+        // lost-mapping path turns a stray Update into a Create. Calling
+        // createNote directly here would have none of that, and a single failure
+        // left the note restored locally but unmapped forever.
+        notes.filterNot { it.isLocalOnly }.forEach { restored ->
+            if (backendProvider.isSyncing) {
+                processRemoteActions(restored.id, Create(restored.copy(isDeleted = false)))
             }
         }
     }

@@ -57,15 +57,24 @@ class ProcessRemoteActions(
                 // Add debounce delay to allow for batching of rapid operations
                 delay(Config.RemoteUpdateDebounceTime)
 
-                // Paused meanwhile: keep queued, a later full sync reconciles.
-                val latest = operationQueue[noteId]
+                // Paused meanwhile: the queue is in-memory and nothing re-reads it
+                // (a new invoke for this note is the only other entry point), so the
+                // op is dropped. The next full sync reconciles from the DB by
+                // timestamp, which is the same outcome without a stuck "pending".
                 if (backendProvider.isPaused) {
-                    if (latest == null) operationQueue.remove(noteId)
+                    operationQueue.remove(noteId)
+                    statusTracker.clearNote(noteId)
                     return@launch
                 }
 
                 // Check backend availability before processing
-                val syncProvider = backendProvider.syncProvider.value ?: return@launch
+                val syncProvider = backendProvider.syncProvider.value
+                if (syncProvider == null) {
+                    // Backend gone (disabled while queued): release the pending state.
+                    operationQueue.remove(noteId)
+                    statusTracker.clearNote(noteId)
+                    return@launch
+                }
                 when (val status = syncProvider.isAvailable()) {
                     is AvailabilityStatus.Available -> { /* Continue */
                     }
@@ -73,6 +82,10 @@ class ProcessRemoteActions(
                     is AvailabilityStatus.Unavailable -> {
                         Log.w(tag, "Backend unavailable for remote operation: ${status.reason}")
                         toaster.showLong(status.reason)
+                        // Nothing was pushed: drop the op and the pending state, the next
+                        // full sync reconciles. Otherwise the note stays "pending" forever.
+                        operationQueue.remove(noteId)
+                        statusTracker.clearNote(noteId)
                         return@launch
                     }
                 }
@@ -187,16 +200,32 @@ class ProcessRemoteActions(
         Log.e(tag, "processRemoteOperation: Failed to create note ID=${note.id}: ${e.message}", e)
         throw e
     }
-    private suspend fun updateRemote(note: Note, syncProvider: ISyncBackend): Boolean = try {
-        idMappingDao.getByLocalIdAndProvider(note.id, syncProvider.type)?.let {
-            val updatedMapping = syncProvider.updateNote(note, it)
+    /**
+     * Push a local edit. A note with no mapping is not an error: it means the
+     * mapping was lost (app killed mid-push, or the note was created while the
+     * backend was down), so we create it instead of reporting a silent success
+     * that would strand the note locally forever.
+     */
+    private suspend fun updateRemote(note: Note, syncProvider: ISyncBackend): Boolean {
+        val mapping = idMappingDao.getByLocalIdAndProvider(note.id, syncProvider.type)
+        if (mapping == null) {
+            Log.i(tag, "updateRemote: no mapping for note ${note.id}, creating it")
+            return insertRemote(syncProvider, note)
+        }
+        return try {
+            val updatedMapping = syncProvider.updateNote(note, mapping)
             idMappingDao.update(updatedMapping)
             // Converged now: remote mtime ≈ now, local payload is what we just pushed.
-            idMappingDao.updateSyncState(note.id, syncProvider.type, note.syncContentHash(), java.time.Instant.now().epochSecond)
+            idMappingDao.updateSyncState(
+                note.id,
+                syncProvider.type,
+                note.syncContentHash(),
+                java.time.Instant.now().epochSecond,
+            )
+            true
+        } catch (e: Exception) {
+            Log.e(tag, "processRemoteOperation: Failed to update note ID=${note.id}: ${e.message}", e)
+            throw e
         }
-        true
-    } catch (e: Exception) {
-        Log.e(tag, "processRemoteOperation: Failed to update note ID=${note.id}: ${e.message}", e)
-        throw e
     }
 }

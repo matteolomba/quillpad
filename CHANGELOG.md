@@ -45,8 +45,11 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 - Taccuini local-first: nomi normalizzati (trim, max 128, mai vuoti); il sync non rimuove mai assegnazioni locali, meta cancellato ricostruito dal locale
 
 ### Fixed
-- Note senza titolo: il nome file era sempre `Untitled.md`, quindi due note vuote si sovrascrivevano e le mappature (chiave = URI remoto) collassavano — la sync entrava in ping-pong e perdeva note. Ora il titolo vuoto genera `Untitled-<id>` univoco e stabile (`SyncFileName`, usato da Storage/WebDAV/SMB) e il decoding lo riporta a vuoto
 - Mappature contese: se più note locali puntano allo stesso file remoto, la più vecchia lo tiene e le altre vengono trattate come non mappate (file nuovo) invece di combattersi — ripara le installazioni già corrotte
+- `ProcessRemoteActions.updateRemote` con mappatura assente non faceva nulla ma tornava successo: la nota non veniva mai spinta e risultava "sincronizzata". Ora crea la nota remota (caso: app chiusa durante il push, o nota creata a backend spento) — questo è il bug di "chiuso e riapro"
+- Stato "in sospeso" non più appeso a vita: se un'operazione viene abbandonata (pausa, backend irraggiungibile, backend disattivato) lo stato viene ripulito invece di restare "in attesa" per sempre
+- `restoreNotes` passa dalla coda standard (debounce + retry con backoff) invece di chiamare `createNote` direttamente: un errore non lascia più la nota ripristinata senza mappatura per sempre
+- Note senza titolo: il nome file era sempre `Untitled.md`, quindi due note vuote si sovrascrivevano e le mappature (chiave = URI remoto) collassavano — la sync entrava in ping-pong e perdeva note. Ora il titolo vuoto genera `Untitled-<id>` univoco e stabile (`SyncFileName`, usato da Storage/WebDAV/SMB) e il decoding lo riporta a vuoto
 - SMB: `withShare` non autenticava mai la sessione (`session` restava null) — ora `connection.authenticate(ac)` con password azzerata dopo l'uso
 - WebDAV: parser PROPFIND indurito contro XXE (niente DOCTYPE/entità esterne); href assoluti accettati solo same-origin (niente leak Basic-auth); nomi file con `/ \ ..` neutralizzati; stesso guard `..` su SMB
 - `RetryPolicy`: `UnknownHostException` ora retryable (DNS transient); `fragment_editor.xml` riavvolto nel `LinearLayout` originale (era rimasto rotto dall'inserimento chip)
