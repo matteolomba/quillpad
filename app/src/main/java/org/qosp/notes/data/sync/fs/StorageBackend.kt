@@ -12,6 +12,7 @@ import org.qosp.notes.data.sync.core.AvailabilityStatus
 import org.qosp.notes.data.sync.core.ISyncBackend
 import org.qosp.notes.data.sync.core.SyncNote
 import org.qosp.notes.data.sync.SyncFileName
+import org.qosp.notes.data.sync.core.RemoteNameCollisionException
 import org.qosp.notes.data.sync.NoteFrontMatter
 import org.qosp.notes.data.sync.nextcloud.BackendValidationResult
 import org.qosp.notes.preferences.CloudService
@@ -54,6 +55,12 @@ class StorageBackend(private val context: Context, private val config: StorageCo
         val root = getRootDocumentFile() ?: throw IOException("Unable to access storage location")
 
         Log.d(TAG, "createNote: $note")
+        // Never write over a file that belongs to another note: SAF would silently
+        // create "Spesa (1).md" instead, which decodes to a wrong title.
+        val occupant = root.findFile(note.filename)?.let { NoteFrontMatter.parse(readFileContent(it) ?: "").syncId }
+        if (occupant != null && occupant != note.syncId) {
+            throw RemoteNameCollisionException(note.filename, occupant)
+        }
         val mimeType = if (note.isMarkdownEnabled) "text/markdown" else "text/plain"
         val newDoc = root.createFile(mimeType, note.filename)
 
@@ -149,6 +156,9 @@ class StorageBackend(private val context: Context, private val config: StorageCo
     private fun getRootDocumentFile(): DocumentFile? {
         return DocumentFile.fromTreeUri(context, config.location)
     }
+
+    private fun DocumentFile.findFile(name: String): DocumentFile? =
+        listFiles().firstOrNull { it.isFile && it.name == name }
 
     private fun hasPermissionsAt(uri: Uri): Boolean {
         val perm = context.contentResolver.persistedUriPermissions.firstOrNull { it.uri == uri }

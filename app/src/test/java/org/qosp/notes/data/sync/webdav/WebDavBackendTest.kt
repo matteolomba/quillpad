@@ -145,6 +145,49 @@ class WebDavBackendTest {
         Unit
     }
 
+
+    @Test
+    fun testSameTitleDoesNotOverwriteTheOtherNote() = runBlocking {
+        val provider = mockk<WebDavClientProvider>()
+        coEvery { provider.getClientFor(any(), any()) } returns okhttp3.OkHttpClient()
+        val config = WebDavConfig(
+            homeUrl = "http://127.0.0.1:8181/", awayUrl = "", detectionHost = "",
+            username = "user", password = "pass", remotePath = "/",
+            trustMode = WebDavTrustMode.SYSTEM, pinnedCertHash = null
+        )
+        val backend = WebDavBackend(config, provider)
+        val status = backend.isAvailable()
+        org.junit.Assume.assumeTrue("WebDAV server not available, skipping: $status", status is AvailabilityStatus.Available)
+
+        val first = org.qosp.notes.data.model.Note(
+            id = 920L, title = "Spesa", content = "prima", isMarkdownEnabled = true, syncId = "aaaaaaaa",
+        )
+        val second = first.copy(id = 921L, content = "seconda", syncId = "bbbbbbbb")
+        backend.createNote(first)
+
+        // The second note cannot take the same name: refusing is the safe outcome.
+        val refused = try {
+            backend.createNote(second)
+            false
+        } catch (e: org.qosp.notes.data.sync.core.RemoteNameCollisionException) {
+            println("collision refused for ${e.fileName} (occupied by ${e.existingSyncId})")
+            true
+        }
+        assertTrue("second note must not overwrite the first", refused)
+
+        // And the first note is intact on disk.
+        val stored = backend.getAll()!!.first { it.title == "Spesa" }
+        assertEquals("prima", stored.content)
+        assertEquals("aaaaaaaa", stored.syncId)
+        backend.deleteNote(
+            org.qosp.notes.data.model.IdMapping(
+                localNoteId = 920L, remoteNoteId = null,
+                provider = org.qosp.notes.preferences.CloudService.WEBDAV,
+                extras = null, isDeletedLocally = false, storageUri = stored.idStr,
+            )
+        )
+        Unit
+    }
     @Test
     fun testValidateFullAccessAndReadOnlyDenial() = runBlocking {
         val provider = mockk<WebDavClientProvider>()

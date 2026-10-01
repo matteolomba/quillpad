@@ -27,6 +27,8 @@ object RetryPolicy {
         if (msg.contains("ssl") || msg.contains("pin mismatch") || msg.contains("certificate")) return false
         if (msg.contains("status_access_denied")) return false
         return when (e) {
+            // Retrying cannot help: the name stays taken until the user changes it.
+            is RemoteNameCollisionException -> false
             is UnknownHostException -> true // transient DNS failure
             is retrofit2.HttpException -> e.code() == 429 || e.code() >= 500
             is com.hierynomus.mssmb2.SMBApiException ->

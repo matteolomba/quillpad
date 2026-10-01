@@ -172,7 +172,12 @@ class ProcessRemoteActions(
 
     private fun failPermanently(noteId: Long, note: Note, e: Exception?) {
         attempts.remove(noteId)
-        val reason = e?.message ?: "Sync failed"
+        val collision = e as? RemoteNameCollisionException
+        val reason = when {
+            collision != null ->
+                "Another note already uses \"${collision.fileName}\" remotely — rename this note to sync it."
+            else -> e?.message ?: "Sync failed"
+        }
         statusTracker.markError(note.id, reason)
         Log.e(tag, "processRemoteOperation: note $noteId failed permanently: $reason", e)
         toaster.showShort(reason)

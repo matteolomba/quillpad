@@ -9,6 +9,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.qosp.notes.data.model.IdMapping
 import org.qosp.notes.data.model.Note
 import org.qosp.notes.data.sync.core.AvailabilityStatus
+import org.qosp.notes.data.sync.core.RemoteNameCollisionException
 import org.qosp.notes.data.sync.core.ISyncBackend
 import org.qosp.notes.data.sync.core.SyncNote
 import org.qosp.notes.data.sync.NOTEBOOK_META_FILENAME
@@ -132,11 +133,25 @@ class WebDavBackend(
         return@withLock status
     }
 
+    /** Identity of the note currently stored at [url], null if absent or unreadable. */
+    private fun existingSyncIdAt(client: okhttp3.OkHttpClient, url: String): String? {
+        val req = Request.Builder().url(url).get().header("Authorization", config.credentials).build()
+        return client.newCall(req).execute().use { resp ->
+            if (resp.code != 200) null else NoteFrontMatter.parse(resp.body?.string() ?: "").syncId
+        }
+    }
+
     override suspend fun createNote(note: Note): SyncNote {
         val client = clientProvider.getClientFor(config.trustMode, config.pinnedCertHash)
         val url = fileUrlFor(note.filename)
         val content = note.toStorableFileContent()
         Log.d(tag, "createNote: ${note.title} -> $url")
+        // Never overwrite a file that belongs to another note: the title is the
+        // file name, so two notes titled alike would otherwise destroy each other.
+        val occupant = existingSyncIdAt(client, url)
+        if (occupant != null && occupant != note.syncId) {
+            throw RemoteNameCollisionException(note.filename, occupant)
+        }
         val req = Request.Builder()
             .url(url)
             .put(content.toRequestBody("text/markdown; charset=utf-8".toMediaType()))

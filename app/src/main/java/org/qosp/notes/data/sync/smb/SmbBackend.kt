@@ -15,6 +15,7 @@ import kotlinx.coroutines.withContext
 import org.qosp.notes.data.model.IdMapping
 import org.qosp.notes.data.model.Note
 import org.qosp.notes.data.sync.core.AvailabilityStatus
+import org.qosp.notes.data.sync.core.RemoteNameCollisionException
 import org.qosp.notes.data.sync.core.ISyncBackend
 import org.qosp.notes.data.sync.core.SyncNote
 import org.qosp.notes.data.sync.NOTEBOOK_META_FILENAME
@@ -165,13 +166,29 @@ class SmbBackend(
         return@withLock status
     }
 
+    /** Identity of the note currently stored at [path], null if absent or unreadable. */
+    private fun existingSyncIdAt(share: DiskShare, path: String): String? {
+        val alternate = path.replace("/", "\\")
+        val raw = when {
+            share.fileExists(path) -> readFile(share, path)
+            share.fileExists(alternate) -> readFile(share, alternate)
+            else -> null
+        } ?: return null
+        return NoteFrontMatter.parse(raw).syncId
+    }
+
     override suspend fun createNote(note: Note): SyncNote = withContext(Dispatchers.IO) {
         val fileName = note.smbFileName
         val content = note.toStorableFileContent()
         withShare { share, ep ->
             val path = filePath(ep, fileName)
             Log.d(tag, "createNote: $fileName -> $path on ${ep.hostPort}/${ep.share}")
-            // Ensure not exists? Overwrite if exists
+            // Never overwrite a file that belongs to another note: the title is
+            // the file name, so two notes titled alike would destroy each other.
+            val occupant = existingSyncIdAt(share, path)
+            if (occupant != null && occupant != note.syncId) {
+                throw RemoteNameCollisionException(fileName, occupant)
+            }
             writeFile(share, path, content)
             val info = try { share.getFileInformation(path) } catch (_: Exception) { null }
             val lastMod = info?.basicInformation?.lastWriteTime?.toEpochMillis()?.div(1000) ?: (System.currentTimeMillis() / 1000)
