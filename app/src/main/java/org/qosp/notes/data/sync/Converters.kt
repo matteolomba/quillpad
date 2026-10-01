@@ -26,7 +26,10 @@ fun SyncNote.toLocalNote(defaultPinned: Boolean) = Note(
     isPinned = favorite ?: defaultPinned,
     modifiedDate = lastModified,
     notebookId = null, // TODO: Handle category to notebook conversion if needed
-    isMarkdownEnabled = true // Default to Markdown enabled
+    isMarkdownEnabled = true, // Default to Markdown enabled
+    // Keep the identity read from the file: regenerating it here would give two
+    // devices that import the same note different ids.
+    syncId = syncId,
 )
 
 fun SyncNote.updateLocalNote(localNote: Note) = localNote.copy(
@@ -34,6 +37,7 @@ fun SyncNote.updateLocalNote(localNote: Note) = localNote.copy(
     content = content ?: "",
     isPinned = favorite ?: localNote.isPinned,
     modifiedDate = lastModified,
+    syncId = syncId ?: localNote.syncId,
 )
 
 fun SyncNote.getMapping(noteId: Long, service: CloudService) = IdMapping(
