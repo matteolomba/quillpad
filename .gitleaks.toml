@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test code may contain fake credentials used by unit tests"
+paths = ['''app/src/test/.*''', '''app/src/androidTest/.*''']

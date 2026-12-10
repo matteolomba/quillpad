@@ -1,0 +1,54 @@
+name: Fork CI (Sync Hub)
+
+# Manual-only on purpose: builds run on demand from the Actions tab
+# ("Run workflow"), the WSL runner stays idle otherwise.
+# Runs on the personal WSL runner (label "wsl"), not on GitHub-hosted machines.
+# Upstream workflows are gated on github.repository == 'quillpad/quillpad'
+# and stay inert on this fork; this workflow is the fork's own gate.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: [self-hosted, linux, x64, wsl]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Segreti (gitleaks)
+        run: |
+          curl -fsSLo /tmp/gitleaks.tar.gz \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks detect --source . --config .gitleaks.toml --no-banner --redact
+
+      - name: Verifica prerequisiti runner
+        run: |
+          test -d "$HOME/android-sdk" || {
+            echo "::error::Android SDK atteso in ~/android-sdk sulla macchina WSL runner"
+            exit 1
+          }
+          echo "ANDROID_HOME=$HOME/android-sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$HOME/android-sdk" >> "$GITHUB_ENV"
+
+      - name: JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Unit test e APK debug
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest :app:assembleDebug --console=plain
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quillpad-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
