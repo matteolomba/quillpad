@@ -43,7 +43,7 @@ Miele statico SHALL restare l'identità su tutti i device, inclusa la schermata 
 
 ### Requirement: Shape Scale and No-Glow
 
-La scala SHALL essere unica: pill 999px per bottoni/chip/dock, sheet 32px, card 20px, input 16px, tile tondi, checkbox 6px. La profondità SHALL usare solo toni e bordi; ombre neutre solo su elementi flottanti; focus solo bordo miele.
+La scala SHALL essere unica e vivere nei token `ds_dimens` più `Shape.Miele`: pill per bottoni/chip/dock, dock 32dp, dialoghi 28dp, card 20dp, input 4dp, tile tondi, checkbox 6px. La profondità SHALL usare solo toni e bordi; ombre neutre solo su elementi flottanti; focus solo bordo miele.
 
 #### Scenario: Review visiva
 

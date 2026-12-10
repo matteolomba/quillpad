@@ -15,9 +15,9 @@ I font Jakarta (corpo/label/display) SHALL stare in bundle `res/font` con famigl
 
 ### Requirement: Type Scale Roles
 
-Ogni ruolo SHALL usare scala e peso fissi: headline 28/34 Jakarta 800, titoli appbar/dialoghi 18/24 Jakarta 700, titoli nota 16/22 e 15/21 Jakarta 600, corpo 14/20 e 13/19 Jakarta 400, label 12/16, eyebrow 11/14 maiuscolo +1.5px, label dock 10px. Minimo 10px solo per label dock, eyebrow e timestamp.
+Ogni ruolo SHALL usare scala e peso fissi: headline 28/34 Jakarta 800, titoli appbar/dialoghi 18/24 Jakarta 700, titoli nota 16/22 e 15/21 Jakarta 600, corpo 14/20 e 13/19 Jakarta 400, label 12/16, eyebrow 11/14 maiuscolo +1.5px, label dock 12sp (token `ds_label_dock`). Minimo 11px per eyebrow e 12px altrove, label dock incluse.
 
 #### Scenario: Coerenza schermate
 
 - **WHEN** si confrontano home, editor, ricerca, impostazioni e sync migrate
-- **THEN** ogni ruolo tipografico ha la stessa misura ovunque e nessun testo funzionale scende sotto 10px (dock), 11px (eyebrow) e 12px altrove
+- **THEN** ogni ruolo tipografico ha la stessa misura ovunque e nessun testo funzionale scende sotto 11px (eyebrow) e 12px altrove, label dock incluse

@@ -6,7 +6,7 @@ Dock di navigazione compatto con vetro leggero e azione Nuova integrata.
 
 ### Requirement: Compact Glass Dock
 
-La home SHALL mostrare un dock flottante compatto con vetro leggero (superficie traslucida, bordo cream, ombra neutra; niente blur nativo), altezza contenuta, icone 24px e label 10px con margine minimo. Voci: Note, Taccuini, Tag più azione Nuova integrata a destra; niente voce Opzioni e niente duplicati della searchbar. (Attività non esiste come destinazione: Tag è standalone.)
+La home SHALL mostrare un dock flottante compatto con vetro leggero (superficie traslucida, bordo cream, ombra neutra; niente blur nativo), altezza contenuta, icone 24px e label 12sp (token `ds_label_dock`) con margine minimo. Voci: Note, Taccuini, Tag più azione Nuova integrata a destra; niente voce Opzioni e niente duplicati della searchbar. (Attività non esiste come destinazione: Tag è standalone.)
 
 #### Scenario: Navigazione dal dock
 
@@ -24,7 +24,7 @@ L'azione Nuova SHALL essere un tondo miele 44px integrato nel dock a destra con 
 
 ### Requirement: BottomAppBar Removal
 
-`BottomAppBar` e FAB SHALL uscire da `fragment_main.xml`; il menu `main_bottom.xml` resta per le azioni contestuali esistenti e il wiring `MainFragment` SHALL riusare gli stessi id e handler.
+`BottomAppBar` e FAB SHALL uscire da `fragment_main.xml`; il menu `main_bottom.xml` è rimosso e il wiring `MainFragment` SHALL riusare gli stessi id e handler del dock (`DockNavHelper`).
 
 #### Scenario: Regressione creazione nota
 
