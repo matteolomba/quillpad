@@ -134,9 +134,13 @@ class SyncHubBackend(
         val body = httpClient.get("/v1/quillpad/snapshot")
         return HubPayloadCodec.decodeDocumentList(body)
             .filter { it.type == NOTE_TYPE && it.deletedAt == null }
-            .map { doc ->
-                val payload = decodePayload(doc)
-                doc.toSyncNote(payload)
+            .mapNotNull { doc ->
+                // A foreign or legacy document must not wedge the whole sync:
+                // skip what this client cannot decode and log why.
+                runCatching { decodePayload(doc) }
+                    .onFailure { e -> runCatching { Log.w("SyncHubBackend", "skipping undecodable hub doc ${doc.id}", e) } }
+                    .getOrNull()
+                    ?.let { payload -> doc.toSyncNote(payload) }
             }
     }
 
