@@ -15,7 +15,6 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
-import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.qosp.notes.R
 import org.qosp.notes.data.sync.core.AvailabilityStatus
 import org.qosp.notes.data.sync.core.SyncSettingsIo
@@ -37,14 +36,10 @@ import org.qosp.notes.ui.sync.nextcloud.NextcloudAccountDialog
 import org.qosp.notes.ui.sync.nextcloud.NextcloudServerDialog
 import org.qosp.notes.ui.sync.nextcloud.NextcloudViewModel
 import org.qosp.notes.ui.sync.smb.SmbEndpointDialog
-import org.qosp.notes.ui.sync.smb.SmbPasswordDialog
-import org.qosp.notes.ui.sync.smb.SmbUsernameDialog
 import org.qosp.notes.ui.sync.smb.SmbViewModel
 import org.qosp.notes.ui.sync.webdav.WebDavEndpointDialog
-import org.qosp.notes.ui.sync.webdav.WebDavPasswordDialog
 import org.qosp.notes.ui.sync.webdav.WebDavPinnedCertDialog
 import org.qosp.notes.ui.sync.webdav.WebDavRemotePathDialog
-import org.qosp.notes.ui.sync.webdav.WebDavUsernameDialog
 import org.qosp.notes.ui.sync.webdav.WebDavViewModel
 import org.qosp.notes.ui.sync.hub.SyncHubTokenDialog
 import org.qosp.notes.ui.sync.hub.SyncHubUrlDialog
@@ -58,10 +53,10 @@ import org.qosp.notes.ui.utils.viewBinding
 class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
     private val binding by viewBinding(FragmentSyncSettingsBinding::bind)
     private val model: SettingsViewModel by activityViewModel()
-    private val nextcloudModel: NextcloudViewModel by viewModel()
-    private val webDavModel: WebDavViewModel by viewModel()
-    private val smbModel: SmbViewModel by viewModel()
-    private val syncHubModel: SyncHubViewModel by viewModel()
+    private val nextcloudModel: NextcloudViewModel by activityViewModel()
+    private val webDavModel: WebDavViewModel by activityViewModel()
+    private val smbModel: SmbViewModel by activityViewModel()
+    private val syncHubModel: SyncHubViewModel by activityViewModel()
 
     private var appPreferences = AppPreferences()
     private var nextcloudUrl = ""
@@ -459,11 +454,34 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
             WebDavEndpointDialog.build(webDavHomeUrl, webDavAwayUrl, webDavDetectionHost)
                 .show(childFragmentManager, null)
         }
+        childFragmentManager.setFragmentResultListener(KEY_WEBDAV_USERNAME, viewLifecycleOwner) { _, bundle ->
+            webDavModel.setUsername(bundle.getString(TextValueDialog.RESULT_VALUE).orEmpty())
+        }
+        childFragmentManager.setFragmentResultListener(KEY_WEBDAV_PASSWORD, viewLifecycleOwner) { _, bundle ->
+            webDavModel.setPassword(bundle.getString(TextValueDialog.RESULT_VALUE).orEmpty())
+        }
+        childFragmentManager.setFragmentResultListener(KEY_SMB_USERNAME, viewLifecycleOwner) { _, bundle ->
+            smbModel.setUsername(bundle.getString(TextValueDialog.RESULT_VALUE).orEmpty())
+        }
+        childFragmentManager.setFragmentResultListener(KEY_SMB_PASSWORD, viewLifecycleOwner) { _, bundle ->
+            smbModel.setPassword(bundle.getString(TextValueDialog.RESULT_VALUE).orEmpty())
+        }
         binding.settingWebdavUsername.setOnClickListener {
-            WebDavUsernameDialog.build(webDavUsername).show(childFragmentManager, null)
+            TextValueDialog.build(
+                requestKey = KEY_WEBDAV_USERNAME,
+                titleRes = R.string.preferences_webdav_username,
+                hintRes = R.string.hint_username,
+                initialValue = webDavUsername,
+            ).show(childFragmentManager, null)
         }
         binding.settingWebdavPassword.setOnClickListener {
-            WebDavPasswordDialog().show(childFragmentManager, null)
+            TextValueDialog.build(
+                requestKey = KEY_WEBDAV_PASSWORD,
+                titleRes = R.string.preferences_webdav_password,
+                hintRes = R.string.hint_password,
+                isPassword = true,
+                trimValue = false,
+            ).show(childFragmentManager, null)
         }
         binding.settingWebdavRemotePath.setOnClickListener {
             WebDavRemotePathDialog.build(webDavRemotePath).show(childFragmentManager, null)
@@ -486,10 +504,21 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
             SmbEndpointDialog.build(smbHomeUrl, smbAwayUrl, smbDetectionHost).show(childFragmentManager, null)
         }
         binding.settingSmbUsername.setOnClickListener {
-            SmbUsernameDialog.build(smbUsername).show(childFragmentManager, null)
+            TextValueDialog.build(
+                requestKey = KEY_SMB_USERNAME,
+                titleRes = R.string.preferences_smb_username,
+                hintRes = R.string.hint_username,
+                initialValue = smbUsername,
+            ).show(childFragmentManager, null)
         }
         binding.settingSmbPassword.setOnClickListener {
-            SmbPasswordDialog().show(childFragmentManager, null)
+            TextValueDialog.build(
+                requestKey = KEY_SMB_PASSWORD,
+                titleRes = R.string.preferences_smb_password,
+                hintRes = R.string.hint_password,
+                isPassword = true,
+                trimValue = false,
+            ).show(childFragmentManager, null)
         }
         binding.settingSmbTest.setOnClickListener {
             startTest("smb", R.string.preferences_test_connection) { smbModel.testConnection() }
@@ -506,5 +535,12 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
         binding.settingSyncHubTest.setOnClickListener {
             startTest("sync_hub", R.string.preferences_test_connection) { syncHubModel.testConnection() }
         }
+    }
+
+    companion object {
+        private const val KEY_WEBDAV_USERNAME = "webdav_username"
+        private const val KEY_WEBDAV_PASSWORD = "webdav_password"
+        private const val KEY_SMB_USERNAME = "smb_username"
+        private const val KEY_SMB_PASSWORD = "smb_password"
     }
 }

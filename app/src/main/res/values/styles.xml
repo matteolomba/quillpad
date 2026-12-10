@@ -61,6 +61,13 @@
         <item name="android:textColor">?attr/colorNoteText</item>
     </style>
 
+    <!-- Design system: section titles (settings + sync), one token everywhere. -->
+    <style name="TextAppearance.Ds.SectionTitle" parent="TextAppearance.MaterialComponents.Subtitle2">
+        <item name="android:fontFamily">@font/jakarta_font_family</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
+
     <style name="NoteIcon">
         <item name="android:tint">?attr/colorNoteIndicator</item>
     </style>

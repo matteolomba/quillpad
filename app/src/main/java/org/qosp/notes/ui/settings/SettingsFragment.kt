@@ -7,7 +7,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import kotlinx.coroutines.launch
-import org.koin.androidx.viewmodel.ext.android.viewModel
+import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import org.qosp.notes.R
 import org.qosp.notes.databinding.FragmentSettingsBinding
 import org.qosp.notes.preferences.AppPreferences
@@ -30,7 +30,7 @@ import java.time.format.DateTimeFormatter
 
 class SettingsFragment : BaseFragment(resId = R.layout.fragment_settings) {
     private val binding by viewBinding(FragmentSettingsBinding::bind)
-    private val model: SettingsViewModel by viewModel()
+    private val model: SettingsViewModel by activityViewModel()
 
     private var appPreferences = AppPreferences()
 

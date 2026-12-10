@@ -32,9 +32,7 @@
             <!-- General -->
                 <TextView
                     android:text="@string/preferences_header_general"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/inter_font_family"
-                    android:textColor="?attr/colorPrimary"
+                    android:textAppearance="@style/TextAppearance.Ds.SectionTitle"
                     android:padding="16dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"/>
@@ -69,9 +67,7 @@
             <!-- Notebook -->
                 <TextView
                     android:text="@string/preferences_header_view"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/inter_font_family"
-                    android:textColor="?attr/colorPrimary"
+                    android:textAppearance="@style/TextAppearance.Ds.SectionTitle"
                     android:paddingTop="16dp"
                     android:paddingLeft="16dp"
                     android:layout_width="match_parent"
@@ -190,9 +186,7 @@
             <!-- Other -->
                 <TextView
                     android:text="@string/preferences_header_other"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/inter_font_family"
-                    android:textColor="?attr/colorPrimary"
+                    android:textAppearance="@style/TextAppearance.Ds.SectionTitle"
                     android:padding="16dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"/>
@@ -233,9 +227,7 @@
             <!-- Backup -->
                 <TextView
                     android:text="@string/preferences_header_backup"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/inter_font_family"
-                    android:textColor="?attr/colorPrimary"
+                    android:textAppearance="@style/TextAppearance.Ds.SectionTitle"
                     android:padding="16dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"/>

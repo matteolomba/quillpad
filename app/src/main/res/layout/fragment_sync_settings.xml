@@ -36,8 +36,7 @@
                         android:paddingTop="8dp"
                         android:paddingBottom="4dp"
                         android:text="@string/preferences_sync_section_service"
-                        android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle2"
-                        android:textColor="?attr/colorPrimary"/>
+                        android:textAppearance="@style/TextAppearance.Ds.SectionTitle"/>
 
                 <org.qosp.notes.ui.utils.views.PreferenceView
                     android:id="@+id/setting_sync_provider"
@@ -63,8 +62,7 @@
                         android:paddingTop="8dp"
                         android:paddingBottom="4dp"
                         android:text="@string/preferences_sync_section_network"
-                        android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle2"
-                        android:textColor="?attr/colorPrimary"/>
+                        android:textAppearance="@style/TextAppearance.Ds.SectionTitle"/>
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/button_sync_pause"
                         android:layout_width="match_parent"
@@ -112,8 +110,7 @@
                         android:paddingTop="8dp"
                         android:paddingBottom="4dp"
                         android:text="@string/preferences_sync_section_options"
-                        android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle2"
-                        android:textColor="?attr/colorPrimary"/>
+                        android:textAppearance="@style/TextAppearance.Ds.SectionTitle"/>
 
                     <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_background_sync"
@@ -160,8 +157,7 @@
                         android:paddingTop="8dp"
                         android:paddingBottom="4dp"
                         android:text="@string/preferences_cloud_service_nextcloud"
-                        android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle2"
-                        android:textColor="?attr/colorPrimary"/>
+                        android:textAppearance="@style/TextAppearance.Ds.SectionTitle"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_nextcloud_server"
                         android:layout_width="match_parent"
@@ -214,8 +210,7 @@
                         android:paddingTop="8dp"
                         android:paddingBottom="4dp"
                         android:text="@string/preferences_cloud_service_files"
-                        android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle2"
-                        android:textColor="?attr/colorPrimary"/>
+                        android:textAppearance="@style/TextAppearance.Ds.SectionTitle"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_storage_location"
                         android:layout_width="match_parent"
@@ -249,8 +244,7 @@
                         android:paddingTop="8dp"
                         android:paddingBottom="4dp"
                         android:text="@string/preferences_cloud_service_webdav"
-                        android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle2"
-                        android:textColor="?attr/colorPrimary"/>
+                        android:textAppearance="@style/TextAppearance.Ds.SectionTitle"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_webdav_url"
                         android:layout_width="match_parent"
@@ -321,8 +315,7 @@
                         android:paddingTop="8dp"
                         android:paddingBottom="4dp"
                         android:text="@string/preferences_cloud_service_smb"
-                        android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle2"
-                        android:textColor="?attr/colorPrimary"/>
+                        android:textAppearance="@style/TextAppearance.Ds.SectionTitle"/>
                     <org.qosp.notes.ui.utils.views.PreferenceView
                         android:id="@+id/setting_smb_url"
                         android:layout_width="match_parent"
@@ -374,8 +367,7 @@
                         android:paddingTop="8dp"
                         android:paddingBottom="4dp"
                         android:text="@string/preferences_cloud_service_sync_hub"
-                        android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle2"
-                        android:textColor="?attr/colorPrimary"/>
+                        android:textAppearance="@style/TextAppearance.Ds.SectionTitle"/>
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
