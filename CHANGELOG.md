@@ -8,6 +8,7 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 ## [Unreleased]
 
 ### Added
+- Provider di sincronizzazione Sync Hub (`CloudService.SYNC_HUB`): backend personale unico (`sync-hub`) con documenti versionati per nota, reminder, tag, taccuini, allegati (blob) e impostazioni; token per dispositivo, conflitti espliciti con snapshot locale, migrazione database v10 con identità stabili (uid) e coda outbox persistente
 - Sincronizzazione in pagina dedicata a card (`SyncSettingsFragment` + `fragment_sync_settings`): Servizio, Rete e pausa, Opzioni e backup, card per provider con titoli; Impostazioni resta una riga con riepilogo
 - Design system documentato (`ui.ds.Ds` + `DockNavHelper`, `ds_dimens`): curvature uniche pill/20/28 senza glow, righe 60dp con tile 40dp, colori solo da ruoli M3, icone lock/shield/check outlined 1.8
 - Impostazioni con sezione sync collassabile (riepilogo provider) contro pagina infinita; label dock 12sp via token `ds_label_dock`; titolo "Connessione fallita" nel dialog verify

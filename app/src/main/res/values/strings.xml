@@ -386,6 +386,15 @@
     <string name="preferences_webdav_info">WebDAV saves each note as an .md file. Configure home/away URLs plus a host to ping for auto-switch. Supports self-signed certificates and pinning.</string>
     <string name="preference_webdav_clear_credentials">Clear WebDAV credentials</string>
     <string name="preferences_cloud_service_smb">SMB</string>
+    <string name="preferences_cloud_service_sync_hub">Sync Hub</string>
+    <string name="preferences_sync_hub_base_url">Sync Hub server URL</string>
+    <string name="preferences_sync_hub_token">Device token</string>
+    <string name="preferences_sync_hub_set_url">Set Sync Hub URL (e.g. https://sync.example.com)</string>
+    <string name="preferences_sync_hub_set_token">Set device token</string>
+    <string name="preferences_sync_hub_info">Sync Hub keeps every note, reminder, tag, notebook, attachment and setting on your own server with per-device tokens.</string>
+    <string name="message_test_incomplete_sync_hub">Set the Sync Hub URL and device token first</string>
+    <string name="message_sync_hub_token_rejected">Sync Hub rejected the token: create a new one with the sync-hub CLI</string>
+    <string name="preferences_sync_hub_token_is_set">Token set (tap to change)</string>
     <string name="preferences_smb_url_home">Home SMB URL</string>
     <string name="preferences_smb_url_away">Away SMB URL</string>
     <string name="preferences_smb_detection_host">Local network detection host</string>

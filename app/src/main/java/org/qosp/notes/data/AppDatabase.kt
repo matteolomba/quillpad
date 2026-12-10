@@ -12,6 +12,7 @@ import org.qosp.notes.data.dao.NoteVersionDao
 import org.qosp.notes.data.dao.NotebookDao
 import org.qosp.notes.data.dao.ReminderDao
 import org.qosp.notes.data.dao.TagDao
+import org.qosp.notes.data.dao.SyncOutboxDao
 import org.qosp.notes.data.model.IdMapping
 import org.qosp.notes.data.model.NoteEntity
 import org.qosp.notes.data.model.NoteTagJoin
@@ -19,6 +20,7 @@ import org.qosp.notes.data.model.NoteVersion
 import org.qosp.notes.data.model.Notebook
 import org.qosp.notes.data.model.Reminder
 import org.qosp.notes.data.model.Tag
+import org.qosp.notes.data.model.SyncOutboxEntry
 
 @Database(
     entities = [
@@ -29,8 +31,9 @@ import org.qosp.notes.data.model.Tag
         Reminder::class,
         IdMapping::class,
         NoteVersion::class,
+        SyncOutboxEntry::class,
     ],
-    version = 9,
+    version = 10,
     exportSchema = true
 )
 @TypeConverters(DatabaseConverters::class)
@@ -43,6 +46,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract val reminderDao: ReminderDao
     abstract val idMappingDao: IdMappingDao
     abstract val noteVersionDao: NoteVersionDao
+    abstract val syncOutboxDao: SyncOutboxDao
 
     companion object {
         const val DB_NAME = "notes_database"
@@ -124,6 +128,42 @@ abstract class AppDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE notes ADD COLUMN syncId TEXT")
                 db.execSQL("UPDATE notes SET syncId = lower(hex(randomblob(4))) WHERE syncId IS NULL")
+            }
+        }
+
+        /**
+         * sync-hub identities: a UUID-shaped random uid plus modifiedAt/deletedAt
+         * on every syncable entity, and the persistent outbox table. Backfilled
+         * ids are random bytes (same approach as syncId above); reminders take
+         * their scheduled date as the initial modifiedAt.
+         */
+        val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.apply {
+                    execSQL("ALTER TABLE notes ADD COLUMN uid TEXT NOT NULL DEFAULT ''")
+                    execSQL("ALTER TABLE reminders ADD COLUMN uid TEXT NOT NULL DEFAULT ''")
+                    execSQL("ALTER TABLE reminders ADD COLUMN modifiedAt INTEGER NOT NULL DEFAULT 0")
+                    execSQL("ALTER TABLE reminders ADD COLUMN deletedAt INTEGER")
+                    execSQL("ALTER TABLE tags ADD COLUMN uid TEXT NOT NULL DEFAULT ''")
+                    execSQL("ALTER TABLE tags ADD COLUMN modifiedAt INTEGER NOT NULL DEFAULT 0")
+                    execSQL("ALTER TABLE tags ADD COLUMN deletedAt INTEGER")
+                    execSQL("ALTER TABLE notebooks ADD COLUMN uid TEXT NOT NULL DEFAULT ''")
+                    execSQL("ALTER TABLE notebooks ADD COLUMN modifiedAt INTEGER NOT NULL DEFAULT 0")
+                    execSQL("ALTER TABLE notebooks ADD COLUMN deletedAt INTEGER")
+                    execSQL("UPDATE notes SET uid = lower(hex(randomblob(16))) WHERE uid = ''")
+                    execSQL("UPDATE reminders SET uid = lower(hex(randomblob(16))), modifiedAt = date WHERE uid = ''")
+                    execSQL("UPDATE tags SET uid = lower(hex(randomblob(16))) WHERE uid = ''")
+                    execSQL("UPDATE notebooks SET uid = lower(hex(randomblob(16))) WHERE uid = ''")
+                    execSQL(
+                        """CREATE TABLE IF NOT EXISTS `sync_outbox` (
+                            `entityType` TEXT NOT NULL,
+                            `entityUid` TEXT NOT NULL,
+                            `operation` TEXT NOT NULL,
+                            `createdAt` INTEGER NOT NULL,
+                            `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL
+                        )"""
+                    )
+                }
             }
         }
     }

@@ -34,6 +34,9 @@ interface ReminderDao {
     @Query("SELECT * FROM reminders WHERE id = :reminderId")
     fun getById(reminderId: Long): Flow<Reminder?>
 
+    @Query("SELECT * FROM reminders WHERE uid = :uid LIMIT 1")
+    suspend fun getByUid(uid: String): Reminder?
+
     @Query(
         """
     INSERT INTO reminders (name, noteId, date)

@@ -14,6 +14,9 @@ import org.qosp.notes.data.sync.nextcloud.NextcloudBackend
 import org.qosp.notes.data.sync.nextcloud.NextcloudConfig
 import org.qosp.notes.data.sync.smb.SmbBackend
 import org.qosp.notes.data.sync.smb.SmbConfig
+import org.qosp.notes.data.AppDatabase
+import org.qosp.notes.data.sync.hub.SyncHubBackend
+import org.qosp.notes.data.sync.hub.SyncHubConfig
 import org.qosp.notes.data.sync.webdav.WebDavBackend
 import org.qosp.notes.data.sync.webdav.WebDavClientProvider
 import org.qosp.notes.data.sync.webdav.WebDavConfig
@@ -28,6 +31,7 @@ class BackendProvider(
     private val context: Context,
     private val nextcloudApiProvider: NextcloudAPIProvider,
     private val webDavClientProvider: WebDavClientProvider,
+    private val database: AppDatabase,
     preferenceRepository: PreferenceRepository,
     syncingScope: SyncScope,
     private val connectionManager: ConnectionManager,
@@ -38,6 +42,13 @@ class BackendProvider(
     private val allowedSsids: StateFlow<List<String>> =
         ConnectionManager.ssidsFlow(preferenceRepository).stateIn(syncingScope, SharingStarted.Eagerly, emptyList())
     private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
+    private data class Quint<A, B, C, D, E>(
+        val first: A,
+        val second: B,
+        val third: C,
+        val fourth: D,
+        val fifth: E,
+    )
 
     val syncProvider: StateFlow<ISyncBackend?> = combine(
         syncService,
@@ -48,12 +59,18 @@ class BackendProvider(
         Quad(service, nextcloudConfig, storageConfig, webDavConfig)
     }.combine(SmbConfig.fromPreferences(preferenceRepository)) { quad, smbConfig ->
         val (service, nextcloudConfig, storageConfig, webDavConfig) = quad
+        Quint(service, nextcloudConfig, storageConfig, webDavConfig, smbConfig)
+    }.combine(SyncHubConfig.fromPreferences(preferenceRepository)) { quint, syncHubConfig ->
+        val (service, nextcloudConfig, storageConfig, webDavConfig, smbConfig) = quint
         when (service) {
             CloudService.DISABLED -> null
             CloudService.NEXTCLOUD -> nextcloudConfig?.let { NextcloudBackend(nextcloudApiProvider, it) }
             CloudService.FILE_STORAGE -> storageConfig?.let { StorageBackend(context, it) }
             CloudService.WEBDAV -> webDavConfig?.let { WebDavBackend(it, webDavClientProvider) }
             CloudService.SMB -> smbConfig?.let { SmbBackend(it) }
+            CloudService.SYNC_HUB -> syncHubConfig?.let {
+                SyncHubBackend(context, it, notebookDao = database.notebookDao)
+            }
         }
     }.stateIn(syncingScope, SharingStarted.Eagerly, null)
     val isSyncing: Boolean

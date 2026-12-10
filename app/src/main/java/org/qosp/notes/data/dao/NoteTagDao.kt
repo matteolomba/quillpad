@@ -22,7 +22,7 @@ interface NoteTagDao {
 
     @Query(
         """
-        SELECT tags.name, tags.id FROM tags 
+        SELECT tags.* FROM tags
         INNER JOIN note_tags ON tags.id = note_tags.tagId 
         WHERE note_tags.noteId = :noteId
         """

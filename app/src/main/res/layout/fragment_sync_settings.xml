@@ -358,6 +358,52 @@
                         app:text="@string/preference_smb_clear_credentials"
                         app:iconSrc="@drawable/ic_logout"/>
                 </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/layout_sync_hub_settings"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/background_ds_card"
+                    android:orientation="vertical"
+                    android:padding="8dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="8dp"
+                        android:paddingTop="8dp"
+                        android:paddingBottom="4dp"
+                        android:text="@string/preferences_cloud_service_sync_hub"
+                        android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle2"
+                        android:textColor="?attr/colorPrimary"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="8dp"
+                        android:paddingBottom="8dp"
+                        android:text="@string/preferences_sync_hub_info"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_sync_hub_url"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_sync_hub_base_url"
+                        app:subText="@string/preferences_sync_hub_set_url"
+                        app:iconSrc="@drawable/ic_web"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_sync_hub_token"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_sync_hub_token"
+                        app:subText="@string/preferences_sync_hub_set_token"
+                        app:iconSrc="@drawable/ic_lock"/>
+                    <org.qosp.notes.ui.utils.views.PreferenceView
+                        android:id="@+id/setting_sync_hub_test"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:text="@string/preferences_test_connection"
+                        app:subText="@string/preferences_test_connection_hint"
+                        app:iconSrc="@drawable/ic_sync"/>
+                </LinearLayout>
             </LinearLayout>
         </ScrollView>
 

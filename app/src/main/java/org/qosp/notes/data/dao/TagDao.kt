@@ -26,6 +26,9 @@ interface TagDao {
     @Query("SELECT * FROM tags WHERE id = :tagId LIMIT 1")
     fun getById(tagId: Long): Flow<Tag?>
 
+    @Query("SELECT * FROM tags WHERE uid = :uid LIMIT 1")
+    suspend fun getByUid(uid: String): Tag?
+
     @Query("SELECT * FROM tags WHERE name = :name LIMIT 1")
     fun getByName(name: String): Flow<Tag?>
 }

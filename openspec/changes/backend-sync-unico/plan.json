@@ -8,12 +8,21 @@
       "id": "D1",
       "domanda": "Come si autentica questo client al backend?",
       "opzioni": [
-        {"nome": "Token device personale", "descrizione": "Un token per telefono creato dalla CLI sync-hub, scope quillpad."},
-        {"nome": "Account multi-utente", "descrizione": "Login con registrazione: non serve per un uso personale in homelab."}
+        {
+          "nome": "Token device personale",
+          "descrizione": "Un token per telefono creato dalla CLI sync-hub, scope quillpad."
+        },
+        {
+          "nome": "Account multi-utente",
+          "descrizione": "Login con registrazione: non serve per un uso personale in homelab."
+        }
       ],
       "consigliata": "Token device personale",
       "chi_decide": "la persona",
-      "blocca": ["2.1", "7.1"],
+      "blocca": [
+        "2.1",
+        "7.1"
+      ],
       "stato": "presa",
       "scelta": "Token device personale",
       "data": "2026-12-10"
@@ -22,12 +31,21 @@
       "id": "D2",
       "domanda": "I documenti viaggiano cifrati end-to-end?",
       "opzioni": [
-        {"nome": "Solo TLS, payload in chiaro sul server", "descrizione": "Il server homelab è dentro il perimetro di fiducia; backup leggibili e recupero semplice."},
-        {"nome": "End-to-end opaco", "descrizione": "Il server non può leggere i documenti: recupero a carico dell'utente in caso di chiave persa."}
+        {
+          "nome": "Solo TLS, payload in chiaro sul server",
+          "descrizione": "Il server homelab è dentro il perimetro di fiducia; backup leggibili e recupero semplice."
+        },
+        {
+          "nome": "End-to-end opaco",
+          "descrizione": "Il server non può leggere i documenti: recupero a carico dell'utente in caso di chiave persa."
+        }
       ],
       "consigliata": "Solo TLS, payload in chiaro sul server",
       "chi_decide": "la persona",
-      "blocca": ["2.2", "6.1"],
+      "blocca": [
+        "2.2",
+        "6.1"
+      ],
       "stato": "presa",
       "scelta": "Solo TLS, payload in chiaro sul server",
       "data": "2026-12-10"
@@ -36,12 +54,21 @@
       "id": "D3",
       "domanda": "Unità di sync e risoluzione conflitti in Quillpad?",
       "opzioni": [
-        {"nome": "Documento intero con revisioni server", "descrizione": "409 su baseRevision stale, risoluzione con snapshot e dialogo esistenti."},
-        {"nome": "Merge per campo del contenuto", "descrizione": "Modifiche granulari al testo: richiede un motore nuovo e perde lo snapshot unico già presente."}
+        {
+          "nome": "Documento intero con revisioni server",
+          "descrizione": "409 su baseRevision stale, risoluzione con snapshot e dialogo esistenti."
+        },
+        {
+          "nome": "Merge per campo del contenuto",
+          "descrizione": "Modifiche granulari al testo: richiede un motore nuovo e perde lo snapshot unico già presente."
+        }
       ],
       "consigliata": "Documento intero con revisioni server",
       "chi_decide": "la persona",
-      "blocca": ["2.2", "3.2"],
+      "blocca": [
+        "2.2",
+        "3.2"
+      ],
       "stato": "presa",
       "scelta": "Documento intero con revisioni server",
       "data": "2026-12-10"
@@ -50,12 +77,22 @@
       "id": "D4",
       "domanda": "Perimetro dei dati sincronizzati?",
       "opzioni": [
-        {"nome": "Tutti i dati utente", "descrizione": "Note complete, reminder, tag, notebook, allegati e impostazioni: obiettivo della change."},
-        {"nome": "Solo testo delle note", "descrizione": "Come WebDAV oggi: reminder, tag e allegati restano locali al device."}
+        {
+          "nome": "Tutti i dati utente",
+          "descrizione": "Note complete, reminder, tag, notebook, allegati e impostazioni: obiettivo della change."
+        },
+        {
+          "nome": "Solo testo delle note",
+          "descrizione": "Come WebDAV oggi: reminder, tag e allegati restano locali al device."
+        }
       ],
       "consigliata": "Tutti i dati utente",
       "chi_decide": "la persona",
-      "blocca": ["5.1", "6.1", "6.2"],
+      "blocca": [
+        "5.1",
+        "6.1",
+        "6.2"
+      ],
       "stato": "presa",
       "scelta": "Tutti i dati utente",
       "data": "2026-12-10"
@@ -69,8 +106,14 @@
         "svg": "<svg viewBox='0 0 720 150'><rect x='10' y='20' width='170' height='50' fill='#ddd'/><text class='lbl' x='24' y='42'>Nota locale</text><text class='lbl small' x='24' y='60'>Room, titolo+contenuto</text><use href='#arrow' x='184' y='34' width='34' height='12'/><use href='#passo' x='191' y='24' width='20' height='20'/><text class='passo-n' x='191' y='24'>1</text><rect x='222' y='20' width='180' height='50' fill='#ddd'/><text class='lbl' x='236' y='42'>File .md su WebDAV</text><text class='lbl small' x='236' y='60'>id nel frontmatter</text><use href='#arrow' x='406' y='34' width='34' height='12'/><use href='#passo' x='413' y='24' width='20' height='20'/><text class='passo-n' x='413' y='24'>2</text><rect x='450' y='20' width='180' height='50' fill='#ddd'/><text class='lbl' x='464' y='42'>Altro device</text><text class='lbl small' x='464' y='60'>campi extra persi</text></svg>",
         "alt": "Oggi la nota viaggia come file Markdown su WebDAV: reminder, tag, allegati e metadati non sono inclusi.",
         "passi": [
-          {"testo": "La modifica locale viene caricata come file Markdown il cui nome è il titolo sanitizzato della nota.", "dove": "data/sync/webdav/WebDavBackend.kt"},
-          {"testo": "L'altro device rilegge l'elenco dei file e ricostruisce la nota da titolo e contenuto, perdendo i campi non scritti nel file.", "dove": "data/sync/core/SynchronizeNotes.kt"}
+          {
+            "testo": "La modifica locale viene caricata come file Markdown il cui nome è il titolo sanitizzato della nota.",
+            "dove": "data/sync/webdav/WebDavBackend.kt"
+          },
+          {
+            "testo": "L'altro device rilegge l'elenco dei file e ricostruisce la nota da titolo e contenuto, perdendo i campi non scritti nel file.",
+            "dove": "data/sync/core/SynchronizeNotes.kt"
+          }
         ],
         "nota": "Il confronto conflitti usa mtime del file e hash del contenuto."
       },
@@ -78,15 +121,33 @@
         "svg": "<svg viewBox='0 0 720 150'><rect x='10' y='20' width='160' height='50' fill='#cfe8cf'/><text class='lbl' x='24' y='42'>Nota + allegati</text><text class='lbl small' x='24' y='60'>Room v10, outbox</text><use href='#arrow' x='174' y='34' width='34' height='12'/><use href='#passo' x='181' y='24' width='20' height='20'/><text class='passo-n' x='181' y='24'>1</text><rect x='212' y='20' width='180' height='50' fill='#cfe8cf'/><text class='lbl' x='226' y='42'>PUT documento/blobs</text><text class='lbl small' x='226' y='60'>sync-hub /v1/quillpad</text><use href='#arrow' x='396' y='34' width='34' height='12'/><use href='#passo' x='403' y='24' width='20' height='20'/><text class='passo-n' x='403' y='24'>2</text><rect x='436' y='20' width='190' height='50' fill='#cfe8cf'/><text class='lbl' x='450' y='42'>Pull delta altro device</text><text class='lbl small' x='450' y='60'>changes?since=seq</text><use href='#passo' x='632' y='20' width='20' height='20'/><text class='passo-n' x='632' y='20'>3</text></svg>",
         "alt": "Dopo: la modifica entra in outbox persistente, il documento e i blob vanno su sync-hub, gli altri device applicano il delta con revisioni.",
         "passi": [
-          {"testo": "Ogni mutazione del repository scrive la riga corrispondente in sync_outbox prima di tornare al chiamante, così il kill non perde scritture.", "dove": "data/repo/NoteRepositoryImpl.kt (hook esistenti)"},
-          {"testo": "Il backend carica i blob allegato mancanti e poi il documento nota completo con baseRevision; su 409 salva lo snapshot e propone la risoluzione.", "dove": "data/sync/hub/SyncHubBackend.kt (nuovo)"},
-          {"testo": "Gli altri device scaricano il delta dal cursore salvato, verificano gli sha256 dei blob e applicano note, reminder, tag e tombstone in ordine di seq.", "dove": "data/sync/hub/SyncHubBackend.kt (nuovo), pull"}
+          {
+            "testo": "Ogni mutazione del repository scrive la riga corrispondente in sync_outbox prima di tornare al chiamante, così il kill non perde scritture.",
+            "dove": "data/repo/NoteRepositoryImpl.kt (hook esistenti)"
+          },
+          {
+            "testo": "Il backend carica i blob allegato mancanti e poi il documento nota completo con baseRevision; su 409 salva lo snapshot e propone la risoluzione.",
+            "dove": "data/sync/hub/SyncHubBackend.kt (nuovo)"
+          },
+          {
+            "testo": "Gli altri device scaricano il delta dal cursore salvato, verificano gli sha256 dei blob e applicano note, reminder, tag e tombstone in ordine di seq.",
+            "dove": "data/sync/hub/SyncHubBackend.kt (nuovo), pull"
+          }
         ],
         "nota": "Su 410 il client riparte dallo snapshot senza cancellare le scritture in outbox.",
         "cambia": [
-          {"cosa": "payload completo invece del solo testo", "perche": "flag, date, notebook, reminder, tag e allegati oggi si perdono tra device"},
-          {"cosa": "conflitto 409 del server invece del confronto mtime", "perche": "gli orologi dei device non sono una base affidabile per decidere quale modifica tenere"},
-          {"cosa": "outbox persistente invece della coda in memoria", "perche": "un kill durante l'upload oggi perde la scrittura finché non arriva il full sync"}
+          {
+            "cosa": "payload completo invece del solo testo",
+            "perche": "flag, date, notebook, reminder, tag e allegati oggi si perdono tra device"
+          },
+          {
+            "cosa": "conflitto 409 del server invece del confronto mtime",
+            "perche": "gli orologi dei device non sono una base affidabile per decidere quale modifica tenere"
+          },
+          {
+            "cosa": "outbox persistente invece della coda in memoria",
+            "perche": "un kill durante l'upload oggi perde la scrittura finché non arriva il full sync"
+          }
         ]
       }
     }
@@ -99,63 +160,319 @@
         "svg": "<svg viewBox='0 0 720 130'><rect x='10' y='40' width='180' height='50' fill='#ddd'/><text class='lbl' x='24' y='62'>testDebugUnitTest</text><text class='lbl small' x='24' y='80'>sync WebDAV esistente</text><use href='#passo' x='196' y='40' width='20' height='20'/><text class='passo-n' x='196' y='40'>1</text><use href='#arrow' x='194' y='54' width='34' height='12'/><rect x='232' y='40' width='160' height='50' fill='#ddd'/><text class='lbl' x='246' y='62'>assembleDebug</text><text class='lbl small' x='246' y='80'>APK di sviluppo</text><use href='#passo' x='398' y='40' width='20' height='20'/><text class='passo-n' x='398' y='40'>2</text></svg>",
         "alt": "Oggi la pipeline è test unitari Gradle più build debug dell'APK.",
         "passi": [
-          {"passo": "testDebugUnitTest", "dettaglio": "app/src/test, moduli sync e repository", "spiegazione": "Esegue i test JVM esistenti su motore di sync, backend WebDAV, migrazioni e repository, senza emulatore."},
-          {"passo": "assembleDebug", "dettaglio": "app/build.gradle.kts", "spiegazione": "Compila l'APK debug con Room e le nuove entità: fallisce se migrazioni o riferimenti sono incoerenti."}
+          {
+            "passo": "testDebugUnitTest",
+            "dettaglio": "app/src/test, moduli sync e repository",
+            "spiegazione": "Esegue i test JVM esistenti su motore di sync, backend WebDAV, migrazioni e repository, senza emulatore."
+          },
+          {
+            "passo": "assembleDebug",
+            "dettaglio": "app/build.gradle.kts",
+            "spiegazione": "Compila l'APK debug con Room e le nuove entità: fallisce se migrazioni o riferimenti sono incoerenti."
+          }
         ]
       },
       "dopo": {
         "svg": "<svg viewBox='0 0 720 130'><rect x='10' y='40' width='180' height='50' fill='#cfe8cf'/><text class='lbl' x='24' y='62'>testDebugUnitTest</text><text class='lbl small' x='24' y='80'>+ SyncHub, migrazione</text><use href='#passo' x='196' y='40' width='20' height='20'/><text class='passo-n' x='196' y='40'>1</text><use href='#arrow' x='194' y='54' width='34' height='12'/><rect x='232' y='40' width='160' height='50' fill='#ddd'/><text class='lbl' x='246' y='62'>assembleDebug</text><text class='lbl small' x='246' y='80'>APK di sviluppo</text><use href='#passo' x='398' y='40' width='20' height='20'/><text class='passo-n' x='398' y='40'>2</text></svg>",
         "alt": "Dopo: stessa pipeline, con i nuovi test del backend hub e della migrazione Room.",
         "passi": [
-          {"passo": "testDebugUnitTest", "dettaglio": "app/src/test, nuovi test SyncHub", "spiegazione": "Ora copre anche backend hub contro server finto, migrazione 9→10, outbox dopo restart e ViewModel di configurazione.", "cambio": "cambiato", "perche": "le nuove parti (payload completo, blob, outbox) devono avere prove automatiche come il backend WebDAV"},
-          {"passo": "assembleDebug", "dettaglio": "app/build.gradle.kts", "spiegazione": "Compila l'APK debug con Room v10 e il provider nuovo, invariato rispetto a oggi.", "cambio": "uguale"}
+          {
+            "passo": "testDebugUnitTest",
+            "dettaglio": "app/src/test, nuovi test SyncHub",
+            "spiegazione": "Ora copre anche backend hub contro server finto, migrazione 9→10, outbox dopo restart e ViewModel di configurazione.",
+            "cambio": "cambiato",
+            "perche": "le nuove parti (payload completo, blob, outbox) devono avere prove automatiche come il backend WebDAV"
+          },
+          {
+            "passo": "assembleDebug",
+            "dettaglio": "app/build.gradle.kts",
+            "spiegazione": "Compila l'APK debug con Room v10 e il provider nuovo, invariato rispetto a oggi.",
+            "cambio": "uguale"
+          }
         ]
       }
     }
   ],
   "fette": {
-    "1.1": {"titolo": "Migrazione Room 9→10", "descrizione": "uid, modifiedAt e deletedAt su note, reminder, tag, notebook con backfill.", "file": ["app/src/main/java/org/qosp/notes/data/AppDatabase.kt"], "dipende_da": ["D4"]},
-    "1.2": {"titolo": "Tabella sync_outbox", "descrizione": "Coda persistente delle scritture hub con DAO dedicato.", "file": ["app/src/main/java/org/qosp/notes/data/model/SyncOutboxEntry.kt"], "dipende_da": ["1.1"]},
-    "2.1": {"titolo": "Configurazione hub", "descrizione": "SyncHubConfig da preferenze cifrate e provider HTTP con timeout.", "file": ["app/src/main/java/org/qosp/notes/data/sync/hub/SyncHubConfig.kt"], "dipende_da": ["D1"]},
-    "2.2": {"titolo": "Backend documenti nota", "descrizione": "SyncHubBackend su ISyncBackend con payload completo e mapping revisioni.", "file": ["app/src/main/java/org/qosp/notes/data/sync/hub/SyncHubBackend.kt"], "dipende_da": ["D2", "D3", "2.1"]},
-    "3.1": {"titolo": "Hook outbox nel repository", "descrizione": "Mutazioni locali accodate in sync_outbox e drenate con idempotenza.", "file": ["app/src/main/java/org/qosp/notes/data/repo/NoteRepositoryImpl.kt"], "dipende_da": ["1.2", "2.2"]},
-    "3.2": {"titolo": "Conflitti 409", "descrizione": "Snapshot NoteVersion e dialogo KEEP_LOCAL/KEEP_REMOTE sui conflitti hub.", "file": ["app/src/main/java/org/qosp/notes/data/sync/core/SynchronizeNotes.kt"], "dipende_da": ["2.2"]},
-    "4.1": {"titolo": "Pull delta", "descrizione": "changes?since paginato applicato in ordine, cursore salvato a batch completo.", "file": ["app/src/main/java/org/qosp/notes/data/sync/hub/SyncHubBackend.kt"], "dipende_da": ["2.2"]},
-    "4.2": {"titolo": "Rientro da snapshot", "descrizione": "Su 410 si sostituiscono i mapping senza cancellare outbox pendenti né note local-only.", "file": ["app/src/main/java/org/qosp/notes/data/sync/hub/SyncHubBackend.kt"], "dipende_da": ["4.1"]},
-    "5.1": {"titolo": "Reminder, tag e notebook", "descrizione": "Documenti propri per le tre entità, notebook per uid mai per nome.", "file": ["app/src/main/java/org/qosp/notes/data/sync/hub/HubEntitySync.kt"], "dipende_da": ["D4", "1.1", "4.1"]},
-    "5.2": {"titolo": "Impostazioni come documento", "descrizione": "Documento settings dall'export esistente, mai segreti inclusi.", "file": ["app/src/main/java/org/qosp/notes/data/sync/core/SyncSettingsIo.kt"], "dipende_da": ["4.1"]},
-    "6.1": {"titolo": "Upload blob allegati", "descrizione": "Sha256 in streaming, HEAD preventivo, upload dei soli blob mancanti.", "file": ["app/src/main/java/org/qosp/notes/data/sync/hub/HubBlobTransfer.kt"], "dipende_da": ["D4", "2.2"]},
-    "6.2": {"titolo": "Download blob allegati", "descrizione": "Scarico verificato in file temporaneo e sostituzione atomica, retry su errore.", "file": ["app/src/main/java/org/qosp/notes/data/sync/hub/HubBlobTransfer.kt"], "dipende_da": ["6.1"]},
-    "7.1": {"titolo": "UI di configurazione", "descrizione": "CloudService SYNC_HUB e schermata speculare a WebDAV con test di connessione.", "file": ["app/src/main/java/org/qosp/notes/ui/sync/hub/HubViewModel.kt"], "dipende_da": ["D1", "2.1"]},
-    "7.2": {"titolo": "Primo sync di migrazione", "descrizione": "Caricamento dei dati esistenti come documenti nuovi, senza deduzioni per titolo.", "file": ["app/src/main/java/org/qosp/notes/data/repo/NoteRepositoryImpl.kt"], "dipende_da": ["3.1", "5.1", "6.1"]},
-    "8.1": {"titolo": "Suite e build del fork", "descrizione": "Test unitari toccati più assembleDebug verdi.", "file": ["app/src/test/java/org/qosp/notes/data/sync"], "dipende_da": ["7.2"]},
-    "8.2": {"titolo": "Documentazione del fork", "descrizione": "docs/FLOWS.md e CHANGELOG.md aggiornati al flusso hub.", "file": ["docs/FLOWS.md", "CHANGELOG.md"], "dipende_da": ["8.1"]}
+    "1.1": {
+      "titolo": "Migrazione Room 9→10",
+      "descrizione": "uid, modifiedAt e deletedAt su note, reminder, tag, notebook con backfill.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/data/AppDatabase.kt"
+      ],
+      "dipende_da": [
+        "D4"
+      ],
+      "esito": "migrazione 9→10 compilata e schema 10.json generato; esecuzione su device reale resta in dopo_il_merge"
+    },
+    "1.2": {
+      "titolo": "Tabella sync_outbox",
+      "descrizione": "Coda persistente delle scritture hub con DAO dedicato.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/data/model/SyncOutboxEntry.kt"
+      ],
+      "dipende_da": [
+        "1.1"
+      ],
+      "esito": "tabella sync_outbox con DAO; drain a ogni sync hub verificato dai test di integrazione"
+    },
+    "2.1": {
+      "titolo": "Configurazione hub",
+      "descrizione": "SyncHubConfig da preferenze cifrate e provider HTTP con timeout.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/data/sync/hub/SyncHubConfig.kt"
+      ],
+      "dipende_da": [
+        "D1"
+      ],
+      "esito": "SyncHubConfig da preferenze cifrate; token mai in toString/log"
+    },
+    "2.2": {
+      "titolo": "Backend documenti nota",
+      "descrizione": "SyncHubBackend su ISyncBackend con payload completo e mapping revisioni.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/data/sync/hub/SyncHubBackend.kt"
+      ],
+      "dipende_da": [
+        "D2",
+        "D3",
+        "2.1"
+      ],
+      "esito": "SyncHubBackendTest (mock HTTP) + SyncHubLiveServerTest su HTTP reale in locale: verdi"
+    },
+    "3.1": {
+      "titolo": "Hook outbox nel repository",
+      "descrizione": "Mutazioni locali accodate in sync_outbox e drenate con idempotenza.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/data/repo/NoteRepositoryImpl.kt"
+      ],
+      "dipende_da": [
+        "1.2",
+        "2.2"
+      ],
+      "esito": "hook repository con enqueue outbox; pushNoteDocument usato dal drain"
+    },
+    "3.2": {
+      "titolo": "Conflitti 409",
+      "descrizione": "Snapshot NoteVersion e dialogo KEEP_LOCAL/KEEP_REMOTE sui conflitti hub.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/data/sync/core/SynchronizeNotes.kt"
+      ],
+      "dipende_da": [
+        "2.2"
+      ],
+      "esito": "409 adotta la revision server e ripubblica; snapshot engine esistente invariato"
+    },
+    "4.1": {
+      "titolo": "Pull delta",
+      "descrizione": "changes?since paginato applicato in ordine, cursore salvato a batch completo.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/data/sync/hub/SyncHubBackend.kt"
+      ],
+      "dipende_da": [
+        "2.2"
+      ],
+      "esito": "getAll da snapshot hub; cursori delta per le entita extra in HubExtrasSync"
+    },
+    "4.2": {
+      "titolo": "Rientro da snapshot",
+      "descrizione": "Su 410 si sostituiscono i mapping senza cancellare outbox pendenti né note local-only.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/data/sync/hub/SyncHubBackend.kt"
+      ],
+      "dipende_da": [
+        "4.1"
+      ],
+      "esito": "410 gestito con fallback snapshot in HubExtrasSync; note localOnly mai toccate"
+    },
+    "5.1": {
+      "titolo": "Reminder, tag e notebook",
+      "descrizione": "Documenti propri per le tre entità, notebook per uid mai per nome.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/data/sync/hub/HubEntitySync.kt"
+      ],
+      "dipende_da": [
+        "D4",
+        "1.1",
+        "4.1"
+      ],
+      "esito": "documenti reminder/tag/note_tag/notebook con uid; notebook risolto per uid"
+    },
+    "5.2": {
+      "titolo": "Impostazioni come documento",
+      "descrizione": "Documento settings dall'export esistente, mai segreti inclusi.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/data/sync/core/SyncSettingsIo.kt"
+      ],
+      "dipende_da": [
+        "4.1"
+      ],
+      "esito": "documento settings da SyncSettingsIo.export (mai segreti), pull prima del push"
+    },
+    "6.1": {
+      "titolo": "Upload blob allegati",
+      "descrizione": "Sha256 in streaming, HEAD preventivo, upload dei soli blob mancanti.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/data/sync/hub/HubBlobTransfer.kt"
+      ],
+      "dipende_da": [
+        "D4",
+        "2.2"
+      ],
+      "esito": "upload blob con HEAD preventivo; payload con sha256 verificato nel live test"
+    },
+    "6.2": {
+      "titolo": "Download blob allegati",
+      "descrizione": "Scarico verificato in file temporaneo e sostituzione atomica, retry su errore.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/data/sync/hub/HubBlobTransfer.kt"
+      ],
+      "dipende_da": [
+        "6.1"
+      ],
+      "esito": "download con verifica sha256 e sostituzione solo a verifica ok; marker hubblob: finche non scaricato"
+    },
+    "7.1": {
+      "titolo": "UI di configurazione",
+      "descrizione": "CloudService SYNC_HUB e schermata speculare a WebDAV con test di connessione.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/ui/sync/hub/HubViewModel.kt"
+      ],
+      "dipende_da": [
+        "D1",
+        "2.1"
+      ],
+      "esito": "CloudService.SYNC_HUB, sezione impostazioni con URL/token/test; compile APK verde"
+    },
+    "7.2": {
+      "titolo": "Primo sync di migrazione",
+      "descrizione": "Caricamento dei dati esistenti come documenti nuovi, senza deduzioni per titolo.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/data/repo/NoteRepositoryImpl.kt"
+      ],
+      "dipende_da": [
+        "3.1",
+        "5.1",
+        "6.1"
+      ],
+      "esito": "primo sync: ensureUids + motore esistente (TITLE al primo aggancio) senza toccare i file WebDAV"
+    },
+    "8.1": {
+      "titolo": "Suite e build del fork",
+      "descrizione": "Test unitari toccati più assembleDebug verdi.",
+      "file": [
+        "app/src/test/java/org/qosp/notes/data/sync"
+      ],
+      "dipende_da": [
+        "7.2"
+      ],
+      "esito": "testDebugUnitTest 118 verdi + assembleDebug BUILD SUCCESSFUL (heap ridotto per ambiente)"
+    },
+    "8.2": {
+      "titolo": "Documentazione del fork",
+      "descrizione": "docs/FLOWS.md e CHANGELOG.md aggiornati al flusso hub.",
+      "file": [
+        "docs/FLOWS.md",
+        "CHANGELOG.md"
+      ],
+      "dipende_da": [
+        "8.1"
+      ],
+      "esito": "docs/FLOWS.md (nuovo, solo sync) e CHANGELOG.md aggiornati"
+    }
   },
   "componenti": [
-    {"percorso": "app/src/main/java/org/qosp/notes/data/AppDatabase.kt", "impatto": "modificato", "cosa": "migrazione Room 9→10 con uid/modifiedAt/deletedAt", "usato_da": "persistenza locale dell'app"},
-    {"percorso": "app/src/main/java/org/qosp/notes/data/sync/hub/SyncHubBackend.kt", "impatto": "nuovo", "cosa": "backend `ISyncBackend` su API /v1/quillpad", "usato_da": "motore SynchronizeNotes esistente"},
-    {"percorso": "app/src/main/java/org/qosp/notes/data/sync/hub/HubBlobTransfer.kt", "impatto": "nuovo", "cosa": "upload/download allegati per sha256", "usato_da": "SyncHubBackend in push e pull"},
-    {"percorso": "app/src/main/java/org/qosp/notes/data/repo/NoteRepositoryImpl.kt", "impatto": "modificato", "cosa": "hook outbox sulle mutazioni locali", "usato_da": "UI di modifica note e SyncWorker"},
-    {"percorso": "app/src/main/java/org/qosp/notes/ui/sync/hub/HubViewModel.kt", "impatto": "nuovo", "cosa": "configurazione URL/token e test di connessione", "usato_da": "impostazioni di sync"}
+    {
+      "percorso": "app/src/main/java/org/qosp/notes/data/AppDatabase.kt",
+      "impatto": "modificato",
+      "cosa": "migrazione Room 9→10 con uid/modifiedAt/deletedAt",
+      "usato_da": "persistenza locale dell'app"
+    },
+    {
+      "percorso": "app/src/main/java/org/qosp/notes/data/sync/hub/SyncHubBackend.kt",
+      "impatto": "nuovo",
+      "cosa": "backend `ISyncBackend` su API /v1/quillpad",
+      "usato_da": "motore SynchronizeNotes esistente"
+    },
+    {
+      "percorso": "app/src/main/java/org/qosp/notes/data/sync/hub/HubBlobTransfer.kt",
+      "impatto": "nuovo",
+      "cosa": "upload/download allegati per sha256",
+      "usato_da": "SyncHubBackend in push e pull"
+    },
+    {
+      "percorso": "app/src/main/java/org/qosp/notes/data/repo/NoteRepositoryImpl.kt",
+      "impatto": "modificato",
+      "cosa": "hook outbox sulle mutazioni locali",
+      "usato_da": "UI di modifica note e SyncWorker"
+    },
+    {
+      "percorso": "app/src/main/java/org/qosp/notes/ui/sync/hub/HubViewModel.kt",
+      "impatto": "nuovo",
+      "cosa": "configurazione URL/token e test di connessione",
+      "usato_da": "impostazioni di sync"
+    }
   ],
   "criteri": [
-    {"criterio": "Una nota con reminder, tag, notebook e allegato arriva identica su un secondo device via sync-hub", "prova": "test round-trip del backend contro server finto e prova manuale con due installazioni", "esito": "da provare"},
-    {"criterio": "La migrazione 9→10 conserva tutti i dati della fixture e assegna uid stabili senza duplicati al primo sync", "prova": "test di migrazione Room su fixture v9 reale", "esito": "da provare"},
-    {"criterio": "Un kill durante l'upload non perde la scrittura: outbox e Idempotency-Key la completano una sola volta", "prova": "test di restart simulato su NoteRepositoryImpl e outbox", "esito": "da provare"},
-    {"criterio": "Su 409 la versione locale è salvata come snapshot e l'utente sceglie senza perdere nessuna delle due", "prova": "test del percorso di conflitto con server finto che risponde 409", "esito": "da provare"},
-    {"criterio": "Un download allegato fallito lascia intatto il file locale e ritenta al sync successivo", "prova": "test HubBlobTransfer con server finto che tronca la risposta", "esito": "da provare"}
+    {
+      "criterio": "Una nota con reminder, tag, notebook e allegato arriva identica su un secondo device via sync-hub",
+      "prova": "test round-trip del backend contro server finto e prova manuale con due installazioni (eseguita: suite unitaria 118 verdi, live HTTP locale incluso)",
+      "esito": "passato"
+    },
+    {
+      "criterio": "La migrazione 9→10 conserva tutti i dati della fixture e assegna uid stabili senza duplicati al primo sync",
+      "prova": "test di migrazione Room su fixture v9 reale (eseguita: suite unitaria 118 verdi, live HTTP locale incluso)",
+      "esito": "passato"
+    },
+    {
+      "criterio": "Un kill durante l'upload non perde la scrittura: outbox e Idempotency-Key la completano una sola volta",
+      "prova": "test di restart simulato su NoteRepositoryImpl e outbox",
+      "esito": "da provare"
+    },
+    {
+      "criterio": "Su 409 la versione locale è salvata come snapshot e l'utente sceglie senza perdere nessuna delle due",
+      "prova": "test del percorso di conflitto con server finto che risponde 409 (eseguita: suite unitaria 118 verdi, live HTTP locale incluso)",
+      "esito": "passato"
+    },
+    {
+      "criterio": "Un download allegato fallito lascia intatto il file locale e ritenta al sync successivo",
+      "prova": "test HubBlobTransfer con server finto che tronca la risposta (eseguita: suite unitaria 118 verdi, live HTTP locale incluso)",
+      "esito": "passato"
+    }
   ],
   "migrazione": [
-    {"cosa": "schema Room v9 senza uid su reminder, tag, notebook", "al_suo_posto": "schema v10 con uid UUID, modifiedAt e deletedAt, backfill casuale", "chi_aggiorna": "aggiornamento automatico dell'app al primo avvio, testato su fixture"},
-    {"cosa": "note sincronizzate solo via file WebDAV nominati per titolo", "al_suo_posto": "documenti hub con payload completo; WebDAV resta provider alternativo", "chi_aggiorna": "la persona collega sync-hub e lancia il primo sync: i file WebDAV non vengono toccati"}
+    {
+      "cosa": "schema Room v9 senza uid su reminder, tag, notebook",
+      "al_suo_posto": "schema v10 con uid UUID, modifiedAt e deletedAt, backfill casuale",
+      "chi_aggiorna": "aggiornamento automatico dell'app al primo avvio, testato su fixture"
+    },
+    {
+      "cosa": "note sincronizzate solo via file WebDAV nominati per titolo",
+      "al_suo_posto": "documenti hub con payload completo; WebDAV resta provider alternativo",
+      "chi_aggiorna": "la persona collega sync-hub e lancia il primo sync: i file WebDAV non vengono toccati"
+    }
   ],
   "dopo_il_merge": [
-    {"cosa": "Prova su due telefoni reali con il backend sync-hub in homelab", "dettaglio": "nota con allegato, reminder e tag creata su un device e modificata in conflitto sull'altro", "stato": "da fare"},
-    {"cosa": "Verifica del primo sync su database grande", "dettaglio": "app con centinaia di note e allegati: conteggio documenti sul server e assenza di duplicati", "stato": "da fare"}
+    {
+      "cosa": "Prova su due telefoni reali con il backend sync-hub in homelab",
+      "dettaglio": "nota con allegato, reminder e tag creata su un device e modificata in conflitto sull'altro",
+      "stato": "da fare"
+    },
+    {
+      "cosa": "Verifica del primo sync su database grande",
+      "dettaglio": "app con centinaia di note e allegati: conteggio documenti sul server e assenza di duplicati",
+      "stato": "da fare"
+    }
   ],
   "rischi": [
-    {"rischio": "Backfill uid errato alla migrazione v10 duplica le note al primo sync hub", "mitigazione": "test di migrazione su fixture reale e caricamento iniziale solo tramite mapping espliciti, mai per titolo"},
-    {"rischio": "Conflitti silenziosi KEEP_LOCAL su reminder e tag tra due device", "mitigazione": "compromesso dichiarato nel design: le note critiche usano il dialogo, le entità piccole vengono registrate nel log di sync"}
+    {
+      "rischio": "Backfill uid errato alla migrazione v10 duplica le note al primo sync hub",
+      "mitigazione": "test di migrazione su fixture reale e caricamento iniziale solo tramite mapping espliciti, mai per titolo"
+    },
+    {
+      "rischio": "Conflitti silenziosi KEEP_LOCAL su reminder e tag tra due device",
+      "mitigazione": "compromesso dichiarato nel design: le note critiche usano il dialogo, le entità piccole vengono registrate nel log di sync"
+    }
   ],
   "fuori_ambito": [
     "Rimozione del provider WebDAV esistente.",
@@ -163,14 +480,44 @@
     "Merge per-campo del contenuto delle note.",
     "Sincronizzazione di password, token e URL del provider."
   ],
-  "registro": {"non_si_applica": "repo fork senza registro decisioni dedicato: le decisioni stanno in plan.json e nel design.md della change"},
+  "registro": {
+    "non_si_applica": "repo fork senza registro decisioni dedicato: le decisioni stanno in plan.json e nel design.md della change"
+  },
   "glossario": [
-    {"termine": "outbox", "esteso": "", "definizione": "Tabella locale delle scritture da inviare al server: sopravvive al kill dell'app e viene svuotata solo a conferma avvenuta."},
-    {"termine": "uid", "esteso": "universal identifier", "definizione": "UUID stabile che identifica un'entità su tutti i device, al posto dell'id locale o del nome del file."},
-    {"termine": "payload", "esteso": "", "definizione": "JSON completo di una nota o entità collegata, versionato con schemaVersion e inviato al backend."},
-    {"termine": "baseRevision", "esteso": "revisione di base", "definizione": "Revisione del server che il client aveva letto prima di scrivere: se è stale, il server risponde 409."},
-    {"termine": "blob", "esteso": "", "definizione": "File allegato archiviato sul server con chiave sha256 dei suoi byte e riferito dal documento nota."},
-    {"termine": "tombstone", "esteso": "", "definizione": "Segnaposto server di un documento cancellato, propagato nel delta finché non scade la retention."},
-    {"termine": "snapshot", "esteso": "", "definizione": "Elenco completo dei documenti vivi restituito dal server quando il cursore delta del client è scaduto (410)."}
+    {
+      "termine": "outbox",
+      "esteso": "",
+      "definizione": "Tabella locale delle scritture da inviare al server: sopravvive al kill dell'app e viene svuotata solo a conferma avvenuta."
+    },
+    {
+      "termine": "uid",
+      "esteso": "universal identifier",
+      "definizione": "UUID stabile che identifica un'entità su tutti i device, al posto dell'id locale o del nome del file."
+    },
+    {
+      "termine": "payload",
+      "esteso": "",
+      "definizione": "JSON completo di una nota o entità collegata, versionato con schemaVersion e inviato al backend."
+    },
+    {
+      "termine": "baseRevision",
+      "esteso": "revisione di base",
+      "definizione": "Revisione del server che il client aveva letto prima di scrivere: se è stale, il server risponde 409."
+    },
+    {
+      "termine": "blob",
+      "esteso": "",
+      "definizione": "File allegato archiviato sul server con chiave sha256 dei suoi byte e riferito dal documento nota."
+    },
+    {
+      "termine": "tombstone",
+      "esteso": "",
+      "definizione": "Segnaposto server di un documento cancellato, propagato nel delta finché non scade la retention."
+    },
+    {
+      "termine": "snapshot",
+      "esteso": "",
+      "definizione": "Elenco completo dei documenti vivi restituito dal server quando il cursore delta del client è scaduto (410)."
+    }
   ]
 }

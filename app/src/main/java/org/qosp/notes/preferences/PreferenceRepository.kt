@@ -92,5 +92,7 @@ class PreferenceRepository(
         const val SMB_PASSWORD = "SMB_PASSWORD"
         const val SMB_DOMAIN = "SMB_DOMAIN"
         const val SYNC_WIFI_SSIDS = "SYNC_WIFI_SSIDS"
+        const val SYNC_HUB_BASE_URL = "SYNC_HUB_BASE_URL"
+        const val SYNC_HUB_TOKEN = "SYNC_HUB_TOKEN"
     }
 }

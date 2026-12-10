@@ -13,6 +13,14 @@ import org.qosp.notes.data.dao.NoteDao
 import org.qosp.notes.data.dao.NotebookDao
 import org.qosp.notes.data.dao.NoteVersionDao
 import org.qosp.notes.data.dao.ReminderDao
+import org.qosp.notes.data.dao.NoteTagDao
+import org.qosp.notes.data.dao.SyncOutboxDao
+import org.qosp.notes.data.dao.TagDao
+import org.qosp.notes.data.model.SyncOutboxEntry
+import org.qosp.notes.data.sync.hub.HubExtrasSync
+import org.qosp.notes.data.sync.hub.SyncHubBackend
+import org.qosp.notes.preferences.PreferenceRepository
+import java.util.UUID
 import org.qosp.notes.data.model.Note
 import org.qosp.notes.data.model.Notebook
 import org.qosp.notes.data.model.NoteEntity
@@ -57,10 +65,34 @@ class NoteRepositoryImpl(
     private val syncingScope: SyncScope,
     private val toaster: Toaster,
     private val statusTracker: SyncStatusTracker,
+    private val tagDao: TagDao,
+    private val noteTagDao: NoteTagDao,
+    private val syncOutboxDao: SyncOutboxDao,
+    private val preferenceRepository: PreferenceRepository,
 ) : NoteRepository {
 
     private val tag = NoteRepositoryImpl::class.java.simpleName
     private val syncMutex = Mutex()
+
+    private fun hubBackend(): SyncHubBackend? =
+        backendProvider.syncProvider.value as? SyncHubBackend
+
+    private fun hubExtrasOrNull(): HubExtrasSync? {
+        val backend = hubBackend() ?: return null
+        val context = backend.context ?: return null
+        return HubExtrasSync(
+            context, noteDao, notebookDao, tagDao, noteTagDao, reminderDao,
+            syncOutboxDao, preferenceRepository, backend,
+        )
+    }
+
+    private suspend fun enqueueHubNote(note: Note) {
+        if (hubBackend() == null) return
+        val uid = note.uid.takeIf { it.isNotBlank() } ?: return
+        syncOutboxDao.insert(
+            SyncOutboxEntry(entityType = "note", entityUid = uid, operation = "upsert", createdAt = Instant.now().epochSecond)
+        )
+    }
 
     private suspend fun cleanMappingsForLocalNotes(vararg notes: Note) {
         val n = notes.filter { it.isLocalOnly }
@@ -95,6 +127,7 @@ class NoteRepositoryImpl(
                 if (idMappingDao.getCountByCloudService(syncProvider.type) == 0)
                     SyncMethod.TITLE else SyncMethod.MAPPING
             try {
+                hubExtrasOrNull()?.ensureUids()
                 // Get all local notes (excluding local-only ones)
                 val localNotes = getAll().first().filterNot { it.isLocalOnly || it.isDeleted }
 
@@ -117,6 +150,7 @@ class NoteRepositoryImpl(
                 applyLocalUpdates(syncResult.localUpdates, syncProvider)
                 applyRemoteUpdates(syncResult.remoteUpdates)
                 syncNotebooks(syncProvider, localNotes, allRemoteNotes)
+                hubExtrasOrNull()?.sync()
                 purgeOldVersions()
                 Log.i(tag, "syncNotes: Synchronization completed successfully")
                 statusTracker.setLastResult(null)
@@ -400,12 +434,18 @@ class NoteRepositoryImpl(
     override suspend fun insertNote(note: Note, sync: Boolean): Long {
         // Every note gets a stable random identity once, so the file backends can
         // recognise it across renames and devices (the local id would differ).
-        val toInsert = if (note.syncId.isNullOrBlank()) note.copy(syncId = NoteFrontMatter.newSyncId()) else note
+        var toInsert = note
+        if (toInsert.syncId.isNullOrBlank()) {
+            toInsert = toInsert.copy(syncId = NoteFrontMatter.newSyncId())
+        }
+        if (toInsert.uid.isBlank()) {
+            toInsert = toInsert.copy(uid = UUID.randomUUID().toString())
+        }
         Log.d(tag, "insertNote: Creating note '${note.title}', isLocalOnly=${note.isLocalOnly}")
         val noteId = noteDao.insert(toInsert.toEntity())
         if (toInsert.isLocalOnly.not() && backendProvider.isSyncing && sync) {
             val note1 = toInsert.copy(id = noteId)
-            processRemoteActions(note1.id, Create(note1))
+            enqueueHubNote(note1)
         }
         return noteId
     }
@@ -416,6 +456,7 @@ class NoteRepositoryImpl(
         Log.d(tag, "updateNote: Updating note ID=${note.id}, title='${note.title}'")
         noteDao.update(note.toEntity())
         if (note.isLocalOnly.not() && backendProvider.isSyncing && sync) {
+            enqueueHubNote(note)
             processRemoteActions(note.id, Update(note))
         }
     }

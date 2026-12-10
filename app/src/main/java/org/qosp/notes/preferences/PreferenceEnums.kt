@@ -158,6 +158,7 @@ enum class CloudService(override val nameResource: Int) : HasNameResource, EnumP
     FILE_STORAGE(R.string.preferences_cloud_service_files),
     WEBDAV(R.string.preferences_cloud_service_webdav),
     SMB(R.string.preferences_cloud_service_smb),
+    SYNC_HUB(R.string.preferences_cloud_service_sync_hub),
 }
 
 enum class WebDavTrustMode(override val nameResource: Int) : HasNameResource, EnumPreference by key("webdav_trust_mode") {

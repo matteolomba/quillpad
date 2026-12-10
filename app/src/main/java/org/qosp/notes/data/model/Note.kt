@@ -46,6 +46,9 @@ data class NoteEntity(
     val notebookId: Long?,
     /** Random identity that travels with the note; survives renames and devices. */
     val syncId: String? = null,
+    /** UUID identity for the sync-hub backend; empty until first hub sync. */
+    @ColumnInfo(defaultValue = "''")
+    val uid: String = "",
     @PrimaryKey(autoGenerate = true)
     val id: Long,
 )
@@ -73,6 +76,8 @@ data class Note(
     val notebookId: Long? = null,
     /** Random identity that travels with the note; survives renames and devices. */
     val syncId: String? = null,
+    /** UUID identity for the sync-hub backend; empty until first hub sync. */
+    val uid: String = "",
     val id: Long = 0L,
     @Relation(
         entity = Tag::class,
@@ -178,6 +183,7 @@ data class Note(
         color = color,
         notebookId = notebookId,
         syncId = syncId,
+        uid = uid,
         id = id
     )
 }

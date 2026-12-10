@@ -334,6 +334,17 @@ class MainActivity : BaseActivity() {
                                 textViewProvider.text = getString(R.string.preferences_cloud_service_disabled)
                             }
                         }
+                        CloudService.SYNC_HUB -> {
+                            val cfg = org.qosp.notes.data.sync.hub.SyncHubConfig.fromPreferences(preferenceRepository)
+                                .filterNotNull().firstOrNull()
+                            if (cfg != null) {
+                                textViewUsername.text = cfg.baseUrl
+                                textViewProvider.text = getString(R.string.preferences_cloud_service_sync_hub)
+                            } else {
+                                textViewUsername.text = getString(R.string.preferences_cloud_service)
+                                textViewProvider.text = getString(R.string.preferences_cloud_service_disabled)
+                            }
+                        }
 
                         CloudService.DISABLED, null -> {
                             textViewUsername.text = getString(R.string.preferences_cloud_service)

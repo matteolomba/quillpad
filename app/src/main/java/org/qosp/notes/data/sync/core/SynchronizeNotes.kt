@@ -67,7 +67,7 @@ class SynchronizeNotes(private val idMappingRepository: IdMappingRepository) {
                         // Local note has a mapping to a remote note
                         val remoteNote = when (service) {
                             CloudService.NEXTCLOUD -> mapping.remoteNoteId.toString()
-                            CloudService.FILE_STORAGE, CloudService.WEBDAV, CloudService.SMB -> mapping.storageUri
+                            CloudService.FILE_STORAGE, CloudService.WEBDAV, CloudService.SMB, CloudService.SYNC_HUB -> mapping.storageUri
                             else -> null
                         }?.let { remoteNotesMap[it] }
 

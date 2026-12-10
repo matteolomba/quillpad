@@ -20,6 +20,7 @@ import org.qosp.notes.ui.settings.SettingsViewModel
 import org.qosp.notes.ui.sync.nextcloud.NextcloudViewModel
 import org.qosp.notes.ui.sync.smb.SmbViewModel
 import org.qosp.notes.ui.sync.webdav.WebDavViewModel
+import org.qosp.notes.ui.sync.hub.SyncHubViewModel
 import org.qosp.notes.ui.tags.TagsViewModel
 import org.qosp.notes.ui.tags.dialog.TagDialogViewModel
 object UIModule {
@@ -31,6 +32,7 @@ object UIModule {
         viewModelOf(::TagDialogViewModel)
         viewModelOf(::NextcloudViewModel)
         viewModelOf(::WebDavViewModel)
+        viewModelOf(::SyncHubViewModel)
         viewModelOf(::SmbViewModel)
         viewModelOf(::SettingsViewModel)
         viewModelOf(::SearchViewModel)

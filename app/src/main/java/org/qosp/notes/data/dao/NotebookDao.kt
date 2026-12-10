@@ -28,4 +28,7 @@ interface NotebookDao {
 
     @Query("SELECT * FROM notebooks WHERE notebookName = :name LIMIT 1")
     fun getByName(name: String): Flow<Notebook?>
+
+    @Query("SELECT * FROM notebooks WHERE uid = :uid LIMIT 1")
+    suspend fun getByUid(uid: String): Notebook?
 }

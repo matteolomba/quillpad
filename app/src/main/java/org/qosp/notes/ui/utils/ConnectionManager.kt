@@ -18,7 +18,7 @@ class ConnectionManager(private val context: Context) {
         cloudService: CloudService?,
         allowedSsids: List<String> = emptyList(),
     ): Boolean {
-        if (cloudService != CloudService.NEXTCLOUD && cloudService != CloudService.WEBDAV && cloudService != CloudService.SMB) return true
+        if (cloudService != CloudService.NEXTCLOUD && cloudService != CloudService.WEBDAV && cloudService != CloudService.SMB && cloudService != CloudService.SYNC_HUB) return true
         val connectivityManager = context.getSystemService<ConnectivityManager>() ?: return false
         val network = connectivityManager.activeNetwork ?: return false
         val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false

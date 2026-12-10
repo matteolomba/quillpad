@@ -46,6 +46,9 @@ import org.qosp.notes.ui.sync.webdav.WebDavPinnedCertDialog
 import org.qosp.notes.ui.sync.webdav.WebDavRemotePathDialog
 import org.qosp.notes.ui.sync.webdav.WebDavUsernameDialog
 import org.qosp.notes.ui.sync.webdav.WebDavViewModel
+import org.qosp.notes.ui.sync.hub.SyncHubTokenDialog
+import org.qosp.notes.ui.sync.hub.SyncHubUrlDialog
+import org.qosp.notes.ui.sync.hub.SyncHubViewModel
 import org.qosp.notes.ui.utils.ConnectionManager
 import org.qosp.notes.ui.utils.StorageLocationContract
 import org.qosp.notes.ui.utils.collect
@@ -58,6 +61,7 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
     private val nextcloudModel: NextcloudViewModel by viewModel()
     private val webDavModel: WebDavViewModel by viewModel()
     private val smbModel: SmbViewModel by viewModel()
+    private val syncHubModel: SyncHubViewModel by viewModel()
 
     private var appPreferences = AppPreferences()
     private var nextcloudUrl = ""
@@ -68,6 +72,7 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
     private var webDavRemotePath = ""
     private var webDavPinnedCert = ""
     private var webDavUsername = ""
+    private var syncHubBaseUrl = ""
     private var smbHomeUrl = ""
     private var smbAwayUrl = ""
     private var smbDetectionHost = ""
@@ -204,7 +209,8 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
                 val syncActive = cloudService == CloudService.NEXTCLOUD ||
                     cloudService == CloudService.FILE_STORAGE ||
                     cloudService == CloudService.WEBDAV ||
-                    cloudService == CloudService.SMB
+                    cloudService == CloudService.SMB ||
+                    cloudService == CloudService.SYNC_HUB
                 val paused = syncPaused == SyncPaused.YES
                 binding.buttonSyncPause.isVisible = syncActive
                 binding.buttonSyncPause.text =
@@ -215,16 +221,19 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
                 val isFileStorage = cloudService == CloudService.FILE_STORAGE
                 val isWebDav = cloudService == CloudService.WEBDAV
                 val isSmb = cloudService == CloudService.SMB
-                binding.layoutGenericSettings.isVisible = isNextcloud || isWebDav || isSmb
-                binding.layoutNetworkSettings.isVisible = isNextcloud || isWebDav || isSmb
+                val isSyncHub = cloudService == CloudService.SYNC_HUB
+                binding.layoutGenericSettings.isVisible = isNextcloud || isWebDav || isSmb || isSyncHub
+                binding.layoutNetworkSettings.isVisible = isNextcloud || isWebDav || isSmb || isSyncHub
                 binding.layoutNextcloudSettings.isVisible = isNextcloud
                 binding.layoutStorageSettings.isVisible = isFileStorage
                 binding.layoutWebdavSettings.isVisible = isWebDav
                 binding.layoutSmbSettings.isVisible = isSmb
-                binding.settingSyncMode.isVisible = isNextcloud || isWebDav || isSmb
-                binding.settingSyncSsids.isVisible = (isNextcloud || isWebDav || isSmb) && syncMode == SyncMode.WIFI
-                binding.settingBackgroundSync.isVisible = isNextcloud || isWebDav || isSmb
-                binding.settingNotesSyncableByDefault.isVisible = isNextcloud || isWebDav || isSmb
+                binding.layoutSyncHubSettings.isVisible = isSyncHub
+                binding.settingSyncMode.isVisible = isNextcloud || isWebDav || isSmb || isSyncHub
+                binding.settingSyncSsids.isVisible =
+                    (isNextcloud || isWebDav || isSmb || isSyncHub) && syncMode == SyncMode.WIFI
+                binding.settingBackgroundSync.isVisible = isNextcloud || isWebDav || isSmb || isSyncHub
+                binding.settingNotesSyncableByDefault.isVisible = isNextcloud || isWebDav || isSmb || isSyncHub
                 binding.settingTrustSelfSignedCertificate.isVisible = isNextcloud
                 binding.settingSyncProvider.subText = getString(cloudService.nameResource)
                 binding.settingSyncMode.subText = getString(syncMode.nameResource)
@@ -290,6 +299,19 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
             }
         }
         webDavModel.testState.collect(viewLifecycleOwner) { showTestDialogIfOpen("webdav", it) }
+        syncHubModel.baseUrl.collect(viewLifecycleOwner) { u ->
+            syncHubBaseUrl = u
+            binding.settingSyncHubUrl.subText =
+                u.ifEmpty { getString(R.string.preferences_sync_hub_set_url) }
+        }
+        syncHubModel.token.collect(viewLifecycleOwner) { t ->
+            binding.settingSyncHubToken.subText = if (t.isNotEmpty()) {
+                getString(R.string.preferences_sync_hub_token_is_set)
+            } else {
+                getString(R.string.preferences_sync_hub_set_token)
+            }
+        }
+        syncHubModel.testState.collect(viewLifecycleOwner) { showTestDialogIfOpen("sync_hub", it) }
         smbModel.homeUrl.collect(viewLifecycleOwner) {
             smbHomeUrl = it
             refreshSmbUrlRow()
@@ -474,6 +496,15 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
         }
         binding.settingSmbClearCredentials.setOnClickListener {
             smbModel.clear()
+        }
+        binding.settingSyncHubUrl.setOnClickListener {
+            SyncHubUrlDialog.build(syncHubBaseUrl).show(childFragmentManager, null)
+        }
+        binding.settingSyncHubToken.setOnClickListener {
+            SyncHubTokenDialog().show(childFragmentManager, null)
+        }
+        binding.settingSyncHubTest.setOnClickListener {
+            startTest("sync_hub", R.string.preferences_test_connection) { syncHubModel.testConnection() }
         }
     }
 }

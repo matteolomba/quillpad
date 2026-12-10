@@ -47,6 +47,12 @@ interface NoteDao {
     @Query("SELECT * FROM notes WHERE id = :noteId")
     fun getById(noteId: Long): Flow<Note?>
 
+    @Query("SELECT * FROM notes WHERE uid = :uid LIMIT 1")
+    suspend fun getEntityByUid(uid: String): NoteEntity?
+
+    @Query("SELECT * FROM notes")
+    suspend fun getAllEntities(): List<NoteEntity>
+
     @Query(
         """
         UPDATE notes SET isDeleted = 1 WHERE id IN (

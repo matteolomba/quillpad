@@ -29,6 +29,12 @@ data class Reminder(
     val date: Long,
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0L,
+    /** UUID identity for the sync-hub backend; empty until first hub sync. */
+    @ColumnInfo(defaultValue = "''")
+    val uid: String = "",
+    @ColumnInfo(defaultValue = "0")
+    val modifiedAt: Long = 0L,
+    val deletedAt: Long? = null,
 ) : Parcelable {
 
     fun hasExpired(): Boolean {
