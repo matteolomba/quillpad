@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>backend-sync-unico · piano</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --surface-2: #f8faff;
+    --ink: #182238;
+    --muted: #5d6b82;
+    --line: #dbe2ee;
+    --accent: #2f5fe0;
+    --accent-soft: #e8efff;
+    --good: #0f7a4d;
+    --good-soft: #e4f6ed;
+    --warn: #a4500b;
+    --warn-soft: #fdf0e3;
+    --bad: #b42318;
+    --bad-soft: #fdecea;
+    --shadow: 0 1px 2px rgba(24,34,56,.05), 0 8px 24px rgba(24,34,56,.06);
+    --radius: 14px;
+    --nav-h: 60px;
+    --side-w: 248px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: calc(var(--nav-h) + 16px); scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .chev { transition: none; } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px; padding: 0 4px; }
+  a { color: var(--accent); }
+  .icon { width: 16px; height: 16px; flex: 0 0 auto; }
+
+  /* top bar */
+  .topbar { position: sticky; top: 0; z-index: 20; height: var(--nav-h); display: flex; align-items: center; gap: 18px; padding: 0 20px; background: rgba(255,255,255,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; flex-direction: column; min-width: 0; }
+  .brand .eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+  .brand .eyebrow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand strong { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .progress { flex: 1 1 260px; max-width: 360px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+  .bar { flex: 1; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--good); border-radius: 99px; }
+  .topchips { display: flex; gap: 8px; margin-left: auto; }
+  .tchip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; background: var(--surface); white-space: nowrap; }
+  .tchip b { color: var(--ink); }
+  .tchip.warn { border-color: #f1c9a3; background: var(--warn-soft); color: var(--warn); }
+  .tchip.warn b { color: var(--warn); }
+  .btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--accent); border: 1px solid var(--line); border-radius: 9px; padding: 6px 12px; background: var(--surface); }
+  .btn:hover { background: var(--accent-soft); }
+  .btn:focus-visible, .tab:focus-visible, .slice > button:focus-visible, .side a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .menu-toggle { display: none; }
+
+  /* layout */
+  .layout { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); gap: 28px; max-width: 1320px; margin: 0 auto; padding: 24px 24px 72px; }
+  .side { position: sticky; top: calc(var(--nav-h) + 20px); align-self: start; max-height: calc(100vh - var(--nav-h) - 40px); overflow: auto; }
+  .side nav { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 10px; }
+  .side h2 { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 6px 8px 8px; border: 0; padding: 0; }
+  .side ol { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  .side li a { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border-radius: 9px; text-decoration: none; color: var(--ink); font-size: 13.5px; }
+  .side li a:hover { background: var(--surface-2); }
+  .side li a.active { background: var(--accent-soft); color: var(--accent); font-weight: 650; }
+  .side .count { margin-left: auto; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 9px; background: var(--good); }
+  .dot.todo { background: #9aa8bd; }
+  .dot.warn { background: var(--warn); }
+  .dot.bad { background: var(--bad); }
+  .dot.na { background: transparent; border: 1.5px solid #9aa8bd; }
+  .legend { display: grid; gap: 4px; padding: 10px 9px 4px; margin-top: 8px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); }
+  .legend span { display: flex; align-items: center; gap: 7px; }
+
+  /* content */
+  main { min-width: 0; }
+  section { margin-bottom: 34px; }
+  section > h2 { display: flex; align-items: center; gap: 10px; font-size: 19px; margin: 0 0 14px; padding-bottom: 9px; border-bottom: 1px solid var(--line); }
+  section > h2 .n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; }
+  .lead { color: var(--muted); max-width: 75ch; margin: 0 0 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .card > header { display: flex; align-items: center; gap: 8px; padding: 11px 16px; background: var(--surface-2); border-bottom: 1px solid var(--line); font-weight: 650; font-size: 13px; }
+  .card .body { padding: 14px 16px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .na-box { color: var(--muted); font-size: 13.5px; padding: 14px 16px; border: 1px dashed var(--line); border-radius: var(--radius); background: var(--surface); }
+
+  /* summary */
+  .hero { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px 24px; }
+  .hero h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -.02em; }
+  .hero p { margin: 0; color: var(--muted); max-width: 80ch; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 18px; }
+  .stat { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--surface-2); }
+  .stat .k { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .stat .v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* badges */
+  .badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 9px; white-space: nowrap; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+  .badge.done { background: var(--good-soft); color: var(--good); border-color: transparent; }
+  .badge.doing { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .badge.wait { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+  .badge.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+  .badge.new { background: var(--good-soft); color: var(--good); border-color: transparent; }
+  .badge.mod { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .badge.del { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+
+  /* decisions */
+  .decision { display: grid; gap: 10px; }
+  .decision .q { font-weight: 650; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .opt { border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; font-size: 13px; color: var(--muted); background: var(--surface); }
+  .opt b { color: var(--ink); display: block; margin-bottom: 3px; }
+  .opt.chosen { border-color: var(--good); background: var(--good-soft); }
+  .opt.reco { border-color: var(--accent); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12.5px; color: var(--muted); }
+  .meta b { color: var(--ink); font-weight: 600; }
+  details.taken { border-top: 1px solid var(--line); }
+  details.taken summary { cursor: pointer; padding: 11px 16px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  details.taken ul { margin: 0; padding: 0 16px 14px 34px; font-size: 13px; color: var(--muted); }
+  details.taken li { margin: 5px 0; }
+
+  /* tabs */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tab { all: unset; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); padding: 7px 13px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); }
+  .tab[aria-selected="true"] { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+  [role="tabpanel"][hidden] { display: none; }
+  .diagram { display: block; width: 100%; height: auto; padding: 10px 8px 4px; }
+  .lbl { font: 12px system-ui, sans-serif; fill: var(--ink); }
+  .lbl.small { font-size: 11px; fill: var(--muted); }
+  .flow { stroke: #8a99b0; stroke-width: 1.7; fill: none; }
+  .flow-head { fill: #8a99b0; }
+  .note { padding: 0 16px 14px; color: var(--muted); font-size: 12.5px; }
+
+  .intro { margin: 0 0 14px; max-width: 90ch; }
+  .stack { display: grid; gap: 16px; }
+  @media (min-width: 1200px) { .stack { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+  a.gl { color: inherit; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; position: relative; cursor: help; }
+  a.gl:hover, a.gl:focus-visible { text-decoration-color: var(--accent); }
+  a.gl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  /* one tooltip for the page, fixed to the viewport: a card or a table that clips its overflow cannot cut it */
+  .gl-tip { position: fixed; z-index: 1000; max-width: min(320px, calc(100vw - 16px)); padding: 8px 10px; border-radius: 8px; background: var(--ink); color: #fff; font: 400 12.5px/1.45 system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.18); pointer-events: none; }
+  .gl-tip[hidden] { display: none; }
+  @media print { .gl-tip { display: none; } }
+  td[id^="gl-"] { scroll-margin-top: 80px; }
+  tr:has(> td:target) { background: var(--accent-soft); }
+  .passo-n { font: 700 11px system-ui, sans-serif; fill: #fff; text-anchor: middle; dominant-baseline: central; }
+  .passi { list-style: none; margin: 0; padding: 4px 16px 14px; display: grid; gap: 8px; }
+  .passi li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; font-size: 13.5px; }
+  .passi small, .steps small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .pn { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; }
+  .cambia { border-top: 1px solid var(--line); }
+  .cambia h3 { font-size: 13px; margin: 12px 16px 0; }
+  .why { color: var(--muted); }
+
+  /* pipeline */
+  .steps { list-style: none; margin: 0; padding: 12px 16px 16px; display: grid; gap: 8px; counter-reset: st; }
+  .steps li { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: start; font-size: 13.5px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .steps li p { margin: 4px 0 0; color: var(--ink); font-size: 13px; }
+  .steps .step-name { font-weight: 600; }
+  .steps li small { display: block; color: var(--muted); font-size: 12px; }
+  .steps li.new { border-color: #9fd8bd; background: #f5fcf8; }
+  .steps li.mod { border-color: #b9cbf8; background: #f7f9ff; }
+  .steps li.del { border-style: dashed; color: var(--muted); }
+  .steps li.del .step-name { text-decoration: line-through; }
+
+  /* slices */
+  .slices { display: grid; gap: 10px; }
+  .group { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin: 10px 2px 0; }
+  .slice { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
+  .slice > button { all: unset; display: flex; width: 100%; box-sizing: border-box; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; }
+  .slice > button:hover { background: var(--surface-2); }
+  .num { display: grid; place-items: center; min-width: 36px; height: 28px; padding: 0 6px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 12.5px; }
+  .slice .title { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+  .slice h3 { margin: 0; font-size: 14.5px; font-weight: 600; }
+  .slice .desc { font-size: 13px; color: var(--muted); }
+  .chev { color: var(--muted); font-size: 12px; transition: transform .15s; }
+  .slice.open .chev { transform: rotate(90deg); }
+  .detail { display: none; border-top: 1px solid var(--line); padding: 12px 16px 14px 62px; color: var(--muted); font-size: 13px; }
+  .slice.open .detail { display: block; }
+  .detail dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; }
+  .detail dt { color: var(--ink); font-weight: 600; }
+  .detail dd { margin: 0; }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--surface-2); font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+  td.muted, .muted { color: var(--muted); }
+  .list { margin: 0; padding: 12px 16px 14px 34px; color: var(--muted); font-size: 13.5px; }
+  .list li { margin: 6px 0; }
+  .list li b { color: var(--ink); }
+  .table-wrap { overflow-x: auto; }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: minmax(0, 1fr); padding: 16px 14px 56px; }
+    .side { position: static; max-height: none; display: none; }
+    .side.show { display: block; }
+    .menu-toggle { display: inline-flex; }
+    .progress { display: none; }
+    .topchips .tchip:not(.warn) { display: none; }
+  }
+  @media (max-width: 560px) {
+    .topbar { padding: 0 12px; gap: 10px; }
+    .hero h1 { font-size: 22px; }
+    .detail { padding-left: 16px; }
+    .print-btn { display: none; }
+  }
+  @media print {
+    :root { --shadow: none; }
+    body { background: #fff; font-size: 12px; }
+    .topbar { position: static; }
+    body .topchips, body .menu-toggle, body .print-btn, body .side, body .tabs { display: none; }
+    .layout { display: block; padding: 0; }
+    body [role="tabpanel"][hidden] { display: block; }
+    [role="tabpanel"]::before { content: attr(data-title); display: block; font-weight: 700; margin: 10px 0 6px; }
+    body .slice .detail { display: block; }
+    .chev { display: none; }
+    section, .card, .slice, .hero { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10.3 3.9-8.1 14A2 2 0 0 0 3.9 21h16.2a2 2 0 0 0 1.7-3.1l-8.1-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="node-old" viewBox="0 0 150 50"><rect x="1" y="1" width="148" height="48" rx="9" fill="#f7f9fd" stroke="#8fa2c4" stroke-width="1.5"/></symbol>
+    <symbol id="node-new" viewBox="0 0 150 50"><rect x="1" y="1" width="148" height="48" rx="9" fill="#e4f6ed" stroke="#0f7a4d" stroke-width="2"/></symbol>
+    <symbol id="node-accent" viewBox="0 0 150 50"><rect x="1" y="1" width="148" height="48" rx="9" fill="#e8efff" stroke="#2f5fe0" stroke-width="2"/></symbol>
+    <symbol id="arrow" viewBox="0 0 34 12"><path class="flow" d="M1 6 H27"/><path class="flow-head" d="M26 2 L31 6 L26 10 Z"/></symbol>
+    <symbol id="passo" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9.5" fill="#2f5fe0"/></symbol>
+    <symbol id="arrow-down" viewBox="0 0 12 30"><path class="flow" d="M6 1 V23"/><path class="flow-head" d="M2 22 L6 28 L10 22 Z"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <button class="btn menu-toggle" type="button" aria-expanded="false" aria-controls="side"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>Sezioni</button>
+  <div class="brand">
+    <span class="eyebrow">OpenSpec · grande · piano</span>
+    <strong>backend-sync-unico</strong>
+  </div>
+  <div class="progress" title="Fette fatte su totali, da tasks.md">
+    <span>Fette</span><div class="bar" role="progressbar" aria-label="Fette fatte" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0"><span style="width:0.0%"></span></div><b>0/16</b>
+  </div>
+  <div class="topchips">
+    <span class="tchip">Da decidere <b>0</b></span>
+    <span class="tchip">Aggiornato <b>2026-12-10</b></span>
+  </div>
+  <button class="btn print-btn" type="button" id="print"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>Stampa</button>
+</header>
+
+<div class="layout">
+  <aside class="side" id="side">
+    <nav aria-label="Sezioni del piano">
+      <h2>Sezioni</h2>
+      <ol>
+        <li><a href="#riepilogo"><span class="dot" aria-hidden="true"></span><span class="sr">a posto: </span>Riepilogo</a></li>
+        <li><a href="#decisioni"><span class="dot" aria-hidden="true"></span><span class="sr">a posto: </span>Da decidere<span class="count">0 aperte</span></a></li>
+        <li><a href="#flussi"><span class="dot" aria-hidden="true"></span><span class="sr">a posto: </span>Flussi<span class="count">1</span></a></li>
+        <li><a href="#pipeline"><span class="dot" aria-hidden="true"></span><span class="sr">a posto: </span>Pipeline<span class="count">1</span></a></li>
+        <li><a href="#fasi"><span class="dot todo" aria-hidden="true"></span><span class="sr">da fare: </span>Fasi<span class="count">0/16</span></a></li>
+        <li><a href="#componenti"><span class="dot" aria-hidden="true"></span><span class="sr">a posto: </span>File e componenti<span class="count">5</span></a></li>
+        <li><a href="#criteri"><span class="dot todo" aria-hidden="true"></span><span class="sr">da fare: </span>Criteri<span class="count">0/5</span></a></li>
+        <li><a href="#migrazione"><span class="dot" aria-hidden="true"></span><span class="sr">a posto: </span>Cosa sparisce</a></li>
+        <li><a href="#dopo"><span class="dot todo" aria-hidden="true"></span><span class="sr">da fare: </span>Dopo il merge<span class="count">2</span></a></li>
+        <li><a href="#rischi"><span class="dot" aria-hidden="true"></span><span class="sr">a posto: </span>Rischi e fuori ambito</a></li>
+        <li><a href="#registro"><span class="dot na" aria-hidden="true"></span><span class="sr">non si applica: </span>Decisioni del registro</a></li>
+        <li><a href="#glossario"><span class="dot" aria-hidden="true"></span><span class="sr">a posto: </span>Glossario<span class="count">7</span></a></li>
+      </ol>
+      <div class="legend" aria-label="Legenda">
+        <span><span class="dot"></span>a posto</span>
+        <span><span class="dot todo"></span>da fare o da provare</span>
+        <span><span class="dot warn"></span>da decidere</span>
+        <span><span class="dot bad"></span>bloccato o fallito</span>
+        <span><span class="dot na"></span>non si applica</span>
+      </div>
+    </nav>
+  </aside>
+
+  <main>
+    <section id="riepilogo">
+      <div class="hero">
+        <h1>Client Quillpad per sync-hub</h1>
+        <p>Quillpad sincronizza al 100% dei dati con il backend unico sync-hub: note complete, reminder, tag, notebook, allegati e impostazioni come documenti revisionati, con <a class="gl" href="#gl-outbox" data-def="Tabella locale delle scritture da inviare al server: sopravvive al kill dell&#x27;app e viene svuotata solo a conferma avvenuta.">outbox<span class="sr"> (Tabella locale delle scritture da inviare al server: sopravvive al kill dell'app e viene svuotata solo a conferma avvenuta.)</span></a> persistente e conflitti espliciti.</p>
+        <div class="stats"><div class="stat"><div class="k">Schema</div><div class="v">grande</div></div><div class="stat"><div class="k">Fette fatte</div><div class="v">0 / 16</div></div><div class="stat"><div class="k">Da decidere</div><div class="v">0</div></div><div class="stat"><div class="k">Criteri passati</div><div class="v">0 / 5</div></div><div class="stat"><div class="k">Rischi</div><div class="v">2</div></div></div>
+      </div>
+    </section>
+
+    <section id="decisioni">
+      <h2><span class="n">1</span>Da decidere</h2>
+      <p class="lead">Le scelte che bloccano qualcosa, e quelle già prese con la data.</p>
+      <div class="decision" style="gap:12px">
+      <div class="card">
+        <div class="na-box" style="border:0;border-radius:0">Nessuna decisione aperta.</div>
+        <details class="taken" open>
+          <summary>Prese (4)</summary>
+          <ul>
+            <li><b>D1 · Come si autentica questo client al backend?</b>: Token device personale <span class="muted">(2026-12-10)</span></li>
+            <li><b>D2 · I documenti viaggiano cifrati end-to-end?</b>: Solo TLS, <a class="gl" href="#gl-payload" data-def="JSON completo di una nota o entità collegata, versionato con schemaVersion e inviato al backend.">payload<span class="sr"> (JSON completo di una nota o entità collegata, versionato con schemaVersion e inviato al backend.)</span></a> in chiaro sul server <span class="muted">(2026-12-10)</span></li>
+            <li><b>D3 · Unità di sync e risoluzione conflitti in Quillpad?</b>: Documento intero con revisioni server <span class="muted">(2026-12-10)</span></li>
+            <li><b>D4 · Perimetro dei dati sincronizzati?</b>: Tutti i dati utente <span class="muted">(2026-12-10)</span></li>
+          </ul>
+        </details>
+      </div>
+      </div>
+    </section>
+
+    <section id="flussi">
+      <h2><span class="n">2</span>Flussi prima e dopo</h2>
+      <p class="lead">Un flusso per scheda: a cosa serve, poi oggi e dopo, con i passi numerati come nel diagramma.</p>
+      <div class="tabs" role="tablist" aria-label="Flussi">
+        <button class="tab" role="tab" id="t-f1" aria-controls="p-f1" aria-selected="true">Sync di una nota con allegato</button>
+      </div>
+      <div role="tabpanel" id="p-f1" aria-labelledby="t-f1" data-title="Sync di una nota con allegato">
+        <p class="intro">Quando l'utente modifica una nota, crea un reminder o attacca un file, la modifica deve diventare un documento sul backend e arrivare completa sugli altri dispositivi. Il flusso mostra il percorso WebDAV attuale, limitato al testo, e il nuovo percorso hub con outbox e revisioni.</p>
+        <div class="stack">
+          <div class="card">
+            <header><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg> Oggi</header>
+            <svg viewBox="0 0 720 150" class="diagram" role="img" aria-label="Oggi la nota viaggia come file Markdown su WebDAV: reminder, tag, allegati e metadati non sono inclusi."><rect x="10" y="20" width="170" height="50" fill="#ddd" /><text class="lbl" x="24" y="42">Nota locale</text><text class="lbl small" x="24" y="60">Room, titolo+contenuto</text><use href="#arrow" x="184" y="34" width="34" height="12" /><use href="#passo" x="191" y="24" width="20" height="20" /><text class="passo-n" x="191" y="24">1</text><rect x="222" y="20" width="180" height="50" fill="#ddd" /><text class="lbl" x="236" y="42">File .md su WebDAV</text><text class="lbl small" x="236" y="60">id nel frontmatter</text><use href="#arrow" x="406" y="34" width="34" height="12" /><use href="#passo" x="413" y="24" width="20" height="20" /><text class="passo-n" x="413" y="24">2</text><rect x="450" y="20" width="180" height="50" fill="#ddd" /><text class="lbl" x="464" y="42">Altro device</text><text class="lbl small" x="464" y="60">campi extra persi</text></svg>
+            <ol class="passi" aria-label="Passi">
+              <li><span class="pn" aria-hidden="true">1</span><div>La modifica locale viene caricata come file Markdown il cui nome è il titolo sanitizzato della nota.<small><code>data/sync/webdav/WebDavBackend.kt</code></small></div></li>
+              <li><span class="pn" aria-hidden="true">2</span><div>L'altro device rilegge l'elenco dei file e ricostruisce la nota da titolo e contenuto, perdendo i campi non scritti nel file.<small><code>data/sync/core/SynchronizeNotes.kt</code></small></div></li>
+            </ol>
+            <p class="note">Il confronto conflitti usa mtime del file e hash del contenuto.</p>
+          </div>
+          <div class="card">
+            <header><svg class="icon" aria-hidden="true" style="color:var(--good)"><use href="#i-check"/></svg> Dopo</header>
+            <svg viewBox="0 0 720 150" class="diagram" role="img" aria-label="Dopo: la modifica entra in outbox persistente, il documento e i blob vanno su sync-hub, gli altri device applicano il delta con revisioni."><rect x="10" y="20" width="160" height="50" fill="#cfe8cf" /><text class="lbl" x="24" y="42">Nota + allegati</text><text class="lbl small" x="24" y="60">Room v10, outbox</text><use href="#arrow" x="174" y="34" width="34" height="12" /><use href="#passo" x="181" y="24" width="20" height="20" /><text class="passo-n" x="181" y="24">1</text><rect x="212" y="20" width="180" height="50" fill="#cfe8cf" /><text class="lbl" x="226" y="42">PUT documento/blobs</text><text class="lbl small" x="226" y="60">sync-hub /v1/quillpad</text><use href="#arrow" x="396" y="34" width="34" height="12" /><use href="#passo" x="403" y="24" width="20" height="20" /><text class="passo-n" x="403" y="24">2</text><rect x="436" y="20" width="190" height="50" fill="#cfe8cf" /><text class="lbl" x="450" y="42">Pull delta altro device</text><text class="lbl small" x="450" y="60">changes?since=seq</text><use href="#passo" x="632" y="20" width="20" height="20" /><text class="passo-n" x="632" y="20">3</text></svg>
+            <ol class="passi" aria-label="Passi">
+              <li><span class="pn" aria-hidden="true">1</span><div>Ogni mutazione del repository scrive la riga corrispondente in sync_outbox prima di tornare al chiamante, così il kill non perde scritture.<small><code>data/repo/NoteRepositoryImpl.kt (hook esistenti)</code></small></div></li>
+              <li><span class="pn" aria-hidden="true">2</span><div>Il backend carica i <a class="gl" href="#gl-blob" data-def="File allegato archiviato sul server con chiave sha256 dei suoi byte e riferito dal documento nota.">blob<span class="sr"> (File allegato archiviato sul server con chiave sha256 dei suoi byte e riferito dal documento nota.)</span></a> allegato mancanti e poi il documento nota completo con <a class="gl" href="#gl-baserevision" data-def="revisione di base: Revisione del server che il client aveva letto prima di scrivere: se è stale, il server risponde 409.">baseRevision<span class="sr"> (revisione di base: Revisione del server che il client aveva letto prima di scrivere: se è stale, il server risponde 409.)</span></a>; su 409 salva lo <a class="gl" href="#gl-snapshot" data-def="Elenco completo dei documenti vivi restituito dal server quando il cursore delta del client è scaduto (410).">snapshot<span class="sr"> (Elenco completo dei documenti vivi restituito dal server quando il cursore delta del client è scaduto (410).)</span></a> e propone la risoluzione.<small><code>data/sync/hub/SyncHubBackend.kt (nuovo)</code></small></div></li>
+              <li><span class="pn" aria-hidden="true">3</span><div>Gli altri device scaricano il delta dal cursore salvato, verificano gli sha256 dei blob e applicano note, reminder, tag e <a class="gl" href="#gl-tombstone" data-def="Segnaposto server di un documento cancellato, propagato nel delta finché non scade la retention.">tombstone<span class="sr"> (Segnaposto server di un documento cancellato, propagato nel delta finché non scade la retention.)</span></a> in ordine di seq.<small><code>data/sync/hub/SyncHubBackend.kt (nuovo), pull</code></small></div></li>
+            </ol>
+            <div class="cambia"><h3>Cosa cambia e perché</h3>
+            <ul class="list">
+              <li><b><a class="gl" href="#gl-payload" data-def="JSON completo di una nota o entità collegata, versionato con schemaVersion e inviato al backend.">payload<span class="sr"> (JSON completo di una nota o entità collegata, versionato con schemaVersion e inviato al backend.)</span></a> completo invece del solo testo</b>: flag, date, notebook, reminder, tag e allegati oggi si perdono tra device</li>
+              <li><b>conflitto 409 del server invece del confronto mtime</b>: gli orologi dei device non sono una base affidabile per decidere quale modifica tenere</li>
+              <li><b><a class="gl" href="#gl-outbox" data-def="Tabella locale delle scritture da inviare al server: sopravvive al kill dell&#x27;app e viene svuotata solo a conferma avvenuta.">outbox<span class="sr"> (Tabella locale delle scritture da inviare al server: sopravvive al kill dell'app e viene svuotata solo a conferma avvenuta.)</span></a> persistente invece della coda in memoria</b>: un kill durante l'upload oggi perde la scrittura finché non arriva il full sync</li>
+            </ul></div>
+            <p class="note">Su 410 il client riparte dallo snapshot senza cancellare le scritture in outbox.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pipeline">
+      <h2><span class="n">3</span>Pipeline toccate</h2>
+      <p class="lead">Chi la lancia e quando, poi i passi di oggi e di dopo: nuovi, cambiati e tolti con il perché.</p>
+      <div class="tabs" role="tablist" aria-label="Pipeline">
+        <button class="tab" role="tab" id="t-p1" aria-controls="p-p1" aria-selected="true">Build e test del fork</button>
+      </div>
+      <div role="tabpanel" id="p-p1" aria-labelledby="t-p1" data-title="Build e test del fork">
+        <p class="intro">A ogni fetta la persona o la CI eseguono i test unitari Android del modulo sync e la build debug: sono la prova che migrazione, backend e outbox funzionano senza un server reale, prima di qualsiasi prova sul campo.</p>
+        <div class="stack">
+          <div class="card">
+            <header><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg> Oggi</header>
+            <svg viewBox="0 0 720 130" class="diagram" role="img" aria-label="Oggi la pipeline è test unitari Gradle più build debug dell'APK."><rect x="10" y="40" width="180" height="50" fill="#ddd" /><text class="lbl" x="24" y="62">testDebugUnitTest</text><text class="lbl small" x="24" y="80">sync WebDAV esistente</text><use href="#passo" x="196" y="40" width="20" height="20" /><text class="passo-n" x="196" y="40">1</text><use href="#arrow" x="194" y="54" width="34" height="12" /><rect x="232" y="40" width="160" height="50" fill="#ddd" /><text class="lbl" x="246" y="62">assembleDebug</text><text class="lbl small" x="246" y="80">APK di sviluppo</text><use href="#passo" x="398" y="40" width="20" height="20" /><text class="passo-n" x="398" y="40">2</text></svg>
+            <ol class="steps">
+              <li><span class="pn" aria-hidden="true">1</span><div><span class="step-name">testDebugUnitTest</span><small>app/src/test, moduli sync e repository</small><p>Esegue i test JVM esistenti su motore di sync, backend WebDAV, migrazioni e repository, senza emulatore.</p></div><span></span></li>
+              <li><span class="pn" aria-hidden="true">2</span><div><span class="step-name">assembleDebug</span><small>app/build.gradle.kts</small><p>Compila l'APK debug con Room e le nuove entità: fallisce se migrazioni o riferimenti sono incoerenti.</p></div><span></span></li>
+            </ol>
+          </div>
+          <div class="card">
+            <header><svg class="icon" aria-hidden="true" style="color:var(--good)"><use href="#i-check"/></svg> Dopo</header>
+            <svg viewBox="0 0 720 130" class="diagram" role="img" aria-label="Dopo: stessa pipeline, con i nuovi test del backend hub e della migrazione Room."><rect x="10" y="40" width="180" height="50" fill="#cfe8cf" /><text class="lbl" x="24" y="62">testDebugUnitTest</text><text class="lbl small" x="24" y="80">+ SyncHub, migrazione</text><use href="#passo" x="196" y="40" width="20" height="20" /><text class="passo-n" x="196" y="40">1</text><use href="#arrow" x="194" y="54" width="34" height="12" /><rect x="232" y="40" width="160" height="50" fill="#ddd" /><text class="lbl" x="246" y="62">assembleDebug</text><text class="lbl small" x="246" y="80">APK di sviluppo</text><use href="#passo" x="398" y="40" width="20" height="20" /><text class="passo-n" x="398" y="40">2</text></svg>
+            <ol class="steps">
+              <li class="mod"><span class="pn" aria-hidden="true">1</span><div><span class="step-name">testDebugUnitTest</span><small>app/src/test, nuovi test SyncHub</small><p>Ora copre anche backend hub contro server finto, migrazione 9→10, outbox dopo restart e ViewModel di configurazione.</p><p class="why"><b>Perché</b>: le nuove parti (<a class="gl" href="#gl-payload" data-def="JSON completo di una nota o entità collegata, versionato con schemaVersion e inviato al backend.">payload<span class="sr"> (JSON completo di una nota o entità collegata, versionato con schemaVersion e inviato al backend.)</span></a> completo, <a class="gl" href="#gl-blob" data-def="File allegato archiviato sul server con chiave sha256 dei suoi byte e riferito dal documento nota.">blob<span class="sr"> (File allegato archiviato sul server con chiave sha256 dei suoi byte e riferito dal documento nota.)</span></a>, <a class="gl" href="#gl-outbox" data-def="Tabella locale delle scritture da inviare al server: sopravvive al kill dell&#x27;app e viene svuotata solo a conferma avvenuta.">outbox<span class="sr"> (Tabella locale delle scritture da inviare al server: sopravvive al kill dell'app e viene svuotata solo a conferma avvenuta.)</span></a>) devono avere prove automatiche come il backend WebDAV</p></div><span class="badge mod">cambiato</span></li>
+              <li><span class="pn" aria-hidden="true">2</span><div><span class="step-name">assembleDebug</span><small>app/build.gradle.kts</small><p>Compila l'APK debug con Room v10 e il provider nuovo, invariato rispetto a oggi.</p></div><span class="badge">uguale</span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="fasi">
+      <h2><span class="n">4</span>Fasi</h2>
+      <p class="lead">Le fette di <code>tasks.md</code>; aprile per file, verifica, dipendenze ed esito.</p>
+      <div class="slices">
+        <div class="group">1 · Schema Room e identità</div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">1.1</span><span class="title"><h3>Migrazione Room 9→10</h3><span class="desc">uid, modifiedAt e deletedAt su note, reminder, tag, notebook con backfill.</span></span><span class="badge">da fare</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/data/AppDatabase.kt</code></dd><dt>Verifica</dt><dd>test migrazione verde e dati della fixture intatti dopo l'upgrade</dd><dt>Dipende da</dt><dd>D4</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">1.2</span><span class="title"><h3>Tabella sync_outbox</h3><span class="desc">Coda persistente delle scritture hub con DAO dedicato.</span></span><span class="badge">da fare</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/data/model/SyncOutboxEntry.kt</code></dd><dt>Verifica</dt><dd>unit test del DAO con inserimento, drain simulato e rimozione</dd><dt>Dipende da</dt><dd>1.1</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="group">2 · Client HTTP e backend note</div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">2.1</span><span class="title"><h3>Configurazione hub</h3><span class="desc">SyncHubConfig da preferenze cifrate e provider HTTP con timeout.</span></span><span class="badge">da fare</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/data/sync/hub/SyncHubConfig.kt</code></dd><dt>Verifica</dt><dd>test di costruzione config e redazione del token in <code>toString</code></dd><dt>Dipende da</dt><dd>D1</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">2.2</span><span class="title"><h3>Backend documenti nota</h3><span class="desc">SyncHubBackend su ISyncBackend con payload completo e mapping revisioni.</span></span><span class="badge">da fare</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/data/sync/hub/SyncHubBackend.kt</code></dd><dt>Verifica</dt><dd>test contro server finto per create/update/delete e conflitto 409</dd><dt>Dipende da</dt><dd>D2, D3, 2.1</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="group">3 · Push con <a class="gl" href="#gl-outbox" data-def="Tabella locale delle scritture da inviare al server: sopravvive al kill dell&#x27;app e viene svuotata solo a conferma avvenuta.">outbox<span class="sr"> (Tabella locale delle scritture da inviare al server: sopravvive al kill dell'app e viene svuotata solo a conferma avvenuta.)</span></a> e conflitti</div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">3.1</span><span class="title"><h3>Hook outbox nel repository</h3><span class="desc">Mutazioni locali accodate in sync_outbox e drenate con idempotenza.</span></span><span class="badge">da fare</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/data/repo/NoteRepositoryImpl.kt</code></dd><dt>Verifica</dt><dd>test di restart simulato, la scrittura accodata viene inviata una sola volta dopo il riavvio</dd><dt>Dipende da</dt><dd>1.2, 2.2</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">3.2</span><span class="title"><h3>Conflitti 409</h3><span class="desc">Snapshot NoteVersion e dialogo KEEP_LOCAL/KEEP_REMOTE sui conflitti hub.</span></span><span class="badge">da fare</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/data/sync/core/SynchronizeNotes.kt</code></dd><dt>Verifica</dt><dd>test del percorso di conflitto con server finto che risponde 409</dd><dt>Dipende da</dt><dd>2.2</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="group">4 · Pull delta e <a class="gl" href="#gl-tombstone" data-def="Segnaposto server di un documento cancellato, propagato nel delta finché non scade la retention.">tombstone<span class="sr"> (Segnaposto server di un documento cancellato, propagato nel delta finché non scade la retention.)</span></a></div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">4.1</span><span class="title"><h3>Pull delta</h3><span class="desc">changes?since paginato applicato in ordine, cursore salvato a batch completo.</span></span><span class="badge">da fare</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/data/sync/hub/SyncHubBackend.kt</code></dd><dt>Verifica</dt><dd>test con delta misto e tombstone che diventa soft-delete/rimozione corretta</dd><dt>Dipende da</dt><dd>2.2</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">4.2</span><span class="title"><h3>Rientro da snapshot</h3><span class="desc">Su 410 si sostituiscono i mapping senza cancellare outbox pendenti né note local-only.</span></span><span class="badge">da fare</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/data/sync/hub/SyncHubBackend.kt</code></dd><dt>Verifica</dt><dd>test di <a class="gl" href="#gl-snapshot" data-def="Elenco completo dei documenti vivi restituito dal server quando il cursore delta del client è scaduto (410).">snapshot<span class="sr"> (Elenco completo dei documenti vivi restituito dal server quando il cursore delta del client è scaduto (410).)</span></a> con outbox piena e nota locale-only presente</dd><dt>Dipende da</dt><dd>4.1</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="group">5 · Entità extra e impostazioni</div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">5.1</span><span class="title"><h3>Reminder, tag e notebook</h3><span class="desc">Documenti propri per le tre entità, notebook per uid mai per nome.</span></span><span class="badge">da fare</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/data/sync/hub/HubEntitySync.kt</code></dd><dt>Verifica</dt><dd>test round-trip nota con reminder/tag/notebook su server finto, nessun duplicato al secondo pull</dd><dt>Dipende da</dt><dd>D4, 1.1, 4.1</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">5.2</span><span class="title"><h3>Impostazioni come documento</h3><span class="desc">Documento settings dall'export esistente, mai segreti inclusi.</span></span><span class="badge">da fare</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/data/sync/core/SyncSettingsIo.kt</code></dd><dt>Verifica</dt><dd>test che il <a class="gl" href="#gl-payload" data-def="JSON completo di una nota o entità collegata, versionato con schemaVersion e inviato al backend.">payload<span class="sr"> (JSON completo di una nota o entità collegata, versionato con schemaVersion e inviato al backend.)</span></a> non contiene chiavi segrete e che le chiavi locali correnti sopravvivono al pull</dd><dt>Dipende da</dt><dd>4.1</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="group">6 · Blob allegati</div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">6.1</span><span class="title"><h3>Upload blob allegati</h3><span class="desc">Sha256 in streaming, HEAD preventivo, upload dei soli blob mancanti.</span></span><span class="badge">da fare</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/data/sync/hub/HubBlobTransfer.kt</code></dd><dt>Verifica</dt><dd>test con server finto, secondo push della stessa nota senza ricaricare <a class="gl" href="#gl-blob" data-def="File allegato archiviato sul server con chiave sha256 dei suoi byte e riferito dal documento nota.">blob<span class="sr"> (File allegato archiviato sul server con chiave sha256 dei suoi byte e riferito dal documento nota.)</span></a> già presenti</dd><dt>Dipende da</dt><dd>D4, 2.2</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">6.2</span><span class="title"><h3>Download blob allegati</h3><span class="desc">Scarico verificato in file temporaneo e sostituzione atomica, retry su errore.</span></span><span class="badge">da fare</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/data/sync/hub/HubBlobTransfer.kt</code></dd><dt>Verifica</dt><dd>test di download corrotto/fallito con file locale precedente intatto</dd><dt>Dipende da</dt><dd>6.1</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="group">7 · UI e primo sync</div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">7.1</span><span class="title"><h3>UI di configurazione</h3><span class="desc">CloudService SYNC_HUB e schermata speculare a WebDAV con test di connessione.</span></span><span class="badge">da fare</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/ui/sync/hub/HubViewModel.kt</code></dd><dt>Verifica</dt><dd>test del ViewModel su URL/token invalidi e salvataggio su successo</dd><dt>Dipende da</dt><dd>D1, 2.1</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">7.2</span><span class="title"><h3>Primo sync di migrazione</h3><span class="desc">Caricamento dei dati esistenti come documenti nuovi, senza deduzioni per titolo.</span></span><span class="badge">da fare</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/data/repo/NoteRepositoryImpl.kt</code></dd><dt>Verifica</dt><dd>test con database popolato, numero documenti creati atteso e nessun duplicato al secondo sync</dd><dt>Dipende da</dt><dd>3.1, 5.1, 6.1</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="group">8 · Verifica e documentazione</div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">8.1</span><span class="title"><h3>Suite e build del fork</h3><span class="desc">Test unitari toccati più assembleDebug verdi.</span></span><span class="badge">da fare</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/test/java/org/qosp/notes/data/sync</code></dd><dt>Verifica</dt><dd><code>./gradlew :app:testDebugUnitTest :app:assembleDebug</code> verdi</dd><dt>Dipende da</dt><dd>7.2</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">8.2</span><span class="title"><h3>Documentazione del fork</h3><span class="desc">docs/FLOWS.md e CHANGELOG.md aggiornati al flusso hub.</span></span><span class="badge">da fare</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>docs/FLOWS.md</code>, <code>CHANGELOG.md</code></dd><dt>Verifica</dt><dd>rilettura dei due documenti contro il comportamento implementato, nessun riferimento a comportamenti non presenti</dd><dt>Dipende da</dt><dd>8.1</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+      </div>
+    </section>
+
+    <section id="componenti">
+      <h2><span class="n">5</span>File e componenti toccati</h2>
+      <div class="card table-wrap" tabindex="0" role="region" aria-label="File e componenti toccati">
+        <table>
+          <thead><tr><th>Percorso</th><th>Impatto</th><th>Cosa cambia</th><th>Chi lo usa</th></tr></thead>
+          <tbody>
+            <tr><td><code>app/src/main/java/org/qosp/notes/data/AppDatabase.kt</code></td><td><span class="badge mod">modificato</span></td><td>migrazione Room 9→10 con <a class="gl" href="#gl-uid" data-def="universal identifier: UUID stabile che identifica un&#x27;entità su tutti i device, al posto dell&#x27;id locale o del nome del file.">uid<span class="sr"> (universal identifier: UUID stabile che identifica un'entità su tutti i device, al posto dell'id locale o del nome del file.)</span></a>/modifiedAt/deletedAt</td><td class="muted">persistenza locale dell'app</td></tr>
+            <tr><td><code>app/src/main/java/org/qosp/notes/data/sync/hub/SyncHubBackend.kt</code></td><td><span class="badge new">nuovo</span></td><td>backend <code>ISyncBackend</code> su API /v1/quillpad</td><td class="muted">motore SynchronizeNotes esistente</td></tr>
+            <tr><td><code>app/src/main/java/org/qosp/notes/data/sync/hub/HubBlobTransfer.kt</code></td><td><span class="badge new">nuovo</span></td><td>upload/download allegati per sha256</td><td class="muted">SyncHubBackend in push e pull</td></tr>
+            <tr><td><code>app/src/main/java/org/qosp/notes/data/repo/NoteRepositoryImpl.kt</code></td><td><span class="badge mod">modificato</span></td><td>hook <a class="gl" href="#gl-outbox" data-def="Tabella locale delle scritture da inviare al server: sopravvive al kill dell&#x27;app e viene svuotata solo a conferma avvenuta.">outbox<span class="sr"> (Tabella locale delle scritture da inviare al server: sopravvive al kill dell'app e viene svuotata solo a conferma avvenuta.)</span></a> sulle mutazioni locali</td><td class="muted">UI di modifica note e SyncWorker</td></tr>
+            <tr><td><code>app/src/main/java/org/qosp/notes/ui/sync/hub/HubViewModel.kt</code></td><td><span class="badge new">nuovo</span></td><td>configurazione URL/token e test di connessione</td><td class="muted">impostazioni di sync</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="criteri">
+      <h2><span class="n">6</span>Criteri di accettazione</h2>
+      <div class="card table-wrap" tabindex="0" role="region" aria-label="Criteri di accettazione">
+        <table>
+          <thead><tr><th>Criterio</th><th>Prova</th><th>Esito</th></tr></thead>
+          <tbody>
+            <tr><td>Una nota con reminder, tag, notebook e allegato arriva identica su un secondo device via sync-hub</td><td class="muted">test round-trip del backend contro server finto e prova manuale con due installazioni</td><td><span class="badge">da provare</span></td></tr>
+            <tr><td>La migrazione 9→10 conserva tutti i dati della fixture e assegna <a class="gl" href="#gl-uid" data-def="universal identifier: UUID stabile che identifica un&#x27;entità su tutti i device, al posto dell&#x27;id locale o del nome del file.">uid<span class="sr"> (universal identifier: UUID stabile che identifica un'entità su tutti i device, al posto dell'id locale o del nome del file.)</span></a> stabili senza duplicati al primo sync</td><td class="muted">test di migrazione Room su fixture v9 reale</td><td><span class="badge">da provare</span></td></tr>
+            <tr><td>Un kill durante l'upload non perde la scrittura: <a class="gl" href="#gl-outbox" data-def="Tabella locale delle scritture da inviare al server: sopravvive al kill dell&#x27;app e viene svuotata solo a conferma avvenuta.">outbox<span class="sr"> (Tabella locale delle scritture da inviare al server: sopravvive al kill dell'app e viene svuotata solo a conferma avvenuta.)</span></a> e Idempotency-Key la completano una sola volta</td><td class="muted">test di restart simulato su NoteRepositoryImpl e outbox</td><td><span class="badge">da provare</span></td></tr>
+            <tr><td>Su 409 la versione locale è salvata come <a class="gl" href="#gl-snapshot" data-def="Elenco completo dei documenti vivi restituito dal server quando il cursore delta del client è scaduto (410).">snapshot<span class="sr"> (Elenco completo dei documenti vivi restituito dal server quando il cursore delta del client è scaduto (410).)</span></a> e l'utente sceglie senza perdere nessuna delle due</td><td class="muted">test del percorso di conflitto con server finto che risponde 409</td><td><span class="badge">da provare</span></td></tr>
+            <tr><td>Un download allegato fallito lascia intatto il file locale e ritenta al sync successivo</td><td class="muted">test HubBlobTransfer con server finto che tronca la risposta</td><td><span class="badge">da provare</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="migrazione">
+      <h2><span class="n">7</span>Cosa sparisce e migrazione</h2>
+      <div class="card table-wrap" tabindex="0" role="region" aria-label="Cosa sparisce e migrazione">
+        <table>
+          <thead><tr><th>Va via</th><th>Al suo posto</th><th>Chi aggiorna</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge del">tolto</span> schema Room v9 senza <a class="gl" href="#gl-uid" data-def="universal identifier: UUID stabile che identifica un&#x27;entità su tutti i device, al posto dell&#x27;id locale o del nome del file.">uid<span class="sr"> (universal identifier: UUID stabile che identifica un'entità su tutti i device, al posto dell'id locale o del nome del file.)</span></a> su reminder, tag, notebook</td><td>schema v10 con uid UUID, modifiedAt e deletedAt, backfill casuale</td><td class="muted">aggiornamento automatico dell'app al primo avvio, testato su fixture</td></tr>
+            <tr><td><span class="badge del">tolto</span> note sincronizzate solo via file WebDAV nominati per titolo</td><td>documenti hub con <a class="gl" href="#gl-payload" data-def="JSON completo di una nota o entità collegata, versionato con schemaVersion e inviato al backend.">payload<span class="sr"> (JSON completo di una nota o entità collegata, versionato con schemaVersion e inviato al backend.)</span></a> completo; WebDAV resta provider alternativo</td><td class="muted">la persona collega sync-hub e lancia il primo sync: i file WebDAV non vengono toccati</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="dopo">
+      <h2><span class="n">8</span>Dopo il merge</h2>
+      <div class="card">
+        <ul class="list">
+          <li><b>Prova su due telefoni reali con il backend sync-hub in homelab</b>: nota con allegato, reminder e tag creata su un device e modificata in conflitto sull'altro <span class="badge">da fare</span></li>
+          <li><b>Verifica del primo sync su database grande</b>: app con centinaia di note e allegati: conteggio documenti sul server e assenza di duplicati <span class="badge">da fare</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="rischi">
+      <h2><span class="n">9</span>Rischi e fuori ambito</h2>
+      <div class="grid2">
+        <div class="card"><header><svg class="icon" aria-hidden="true" style="color:var(--warn)"><use href="#i-alert"/></svg> Rischi</header>
+          <ul class="list">
+            <li><b>Backfill <a class="gl" href="#gl-uid" data-def="universal identifier: UUID stabile che identifica un&#x27;entità su tutti i device, al posto dell&#x27;id locale o del nome del file.">uid<span class="sr"> (universal identifier: UUID stabile che identifica un'entità su tutti i device, al posto dell'id locale o del nome del file.)</span></a> errato alla migrazione v10 duplica le note al primo sync hub</b>: test di migrazione su fixture reale e caricamento iniziale solo tramite mapping espliciti, mai per titolo</li>
+            <li><b>Conflitti silenziosi KEEP_LOCAL su reminder e tag tra due device</b>: compromesso dichiarato nel design: le note critiche usano il dialogo, le entità piccole vengono registrate nel log di sync</li>
+          </ul>
+        </div>
+        <div class="card"><header><svg class="icon" aria-hidden="true"><use href="#i-ban"/></svg> Fuori ambito</header>
+          <ul class="list">
+            <li>Rimozione del provider WebDAV esistente.</li>
+            <li>Cifratura end-to-end dei documenti.</li>
+            <li>Merge per-campo del contenuto delle note.</li>
+            <li>Sincronizzazione di password, token e URL del provider.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="registro">
+      <h2><span class="n">10</span>Decisioni del registro</h2>
+      <div class="na-box">Non si applica: repo fork senza registro decisioni dedicato: le decisioni stanno in plan.json e nel design.md della change</div>
+    </section>
+
+    <section id="glossario">
+      <h2><span class="n">11</span>Glossario</h2>
+      <p class="lead">Sigle e termini del piano. Nel testo la prima volta che compaiono in una sezione sono sottolineati: passaci sopra o raggiungili con Tab per la spiegazione.</p>
+      <div class="card table-wrap" tabindex="0" role="region" aria-label="Glossario">
+        <table>
+          <thead><tr><th>Termine</th><th>Per esteso</th><th>Cosa vuol dire</th></tr></thead>
+          <tbody>
+            <tr><td id="gl-baserevision"><b>baseRevision</b></td><td class="muted">revisione di base</td><td>Revisione del server che il client aveva letto prima di scrivere: se è stale, il server risponde 409.</td></tr>
+            <tr><td id="gl-blob"><b>blob</b></td><td class="muted">—</td><td>File allegato archiviato sul server con chiave sha256 dei suoi byte e riferito dal documento nota.</td></tr>
+            <tr><td id="gl-outbox"><b>outbox</b></td><td class="muted">—</td><td>Tabella locale delle scritture da inviare al server: sopravvive al kill dell'app e viene svuotata solo a conferma avvenuta.</td></tr>
+            <tr><td id="gl-payload"><b>payload</b></td><td class="muted">—</td><td>JSON completo di una nota o entità collegata, versionato con schemaVersion e inviato al backend.</td></tr>
+            <tr><td id="gl-snapshot"><b>snapshot</b></td><td class="muted">—</td><td>Elenco completo dei documenti vivi restituito dal server quando il cursore delta del client è scaduto (410).</td></tr>
+            <tr><td id="gl-tombstone"><b>tombstone</b></td><td class="muted">—</td><td>Segnaposto server di un documento cancellato, propagato nel delta finché non scade la retention.</td></tr>
+            <tr><td id="gl-uid"><b>uid</b></td><td class="muted">universal identifier</td><td>UUID stabile che identifica un'entità su tutti i device, al posto dell'id locale o del nome del file.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  // tabs: arrow keys move between tabs of one list
+  document.querySelectorAll('[role="tablist"]').forEach(function (list) {
+    var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+    function select(tab) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { select(tab); });
+      tab.addEventListener('keydown', function (e) {
+        var next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
+        if (next === null) return;
+        var t = tabs[(next + tabs.length) % tabs.length];
+        select(t); t.focus(); e.preventDefault();
+      });
+    });
+  });
+  // slices: expand on click
+  document.querySelectorAll('.slice > button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var card = btn.parentElement;
+      var open = card.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+  // side menu on narrow screens
+  var toggle = document.querySelector('.menu-toggle');
+  var side = document.getElementById('side');
+  toggle.addEventListener('click', function () {
+    var show = side.classList.toggle('show');
+    toggle.setAttribute('aria-expanded', show ? 'true' : 'false');
+  });
+  side.addEventListener('click', function (e) {
+    if (e.target.closest('a') && window.matchMedia('(max-width: 960px)').matches) {
+      side.classList.remove('show'); toggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+  // highlight the section in view
+  var links = {};
+  document.querySelectorAll('.side a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        Object.keys(links).forEach(function (k) { links[k].classList.toggle('active', k === en.target.id); });
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    document.querySelectorAll('main section').forEach(function (s) { io.observe(s); });
+  }
+  document.getElementById('print').addEventListener('click', function () { window.print(); });
+
+  // glossary: the explanation of a term, below it or above when there is no room, always inside the window
+  var tip = document.createElement('div');
+  tip.className = 'gl-tip';
+  tip.setAttribute('role', 'tooltip');
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  var GAP = 6, MARGIN = 8, current = null;
+  function show(a) {
+    current = a;
+    tip.textContent = a.getAttribute('data-def');
+    tip.hidden = false;
+    var r = a.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    var top = r.bottom + GAP;
+    if (top + h > window.innerHeight - MARGIN && r.top - GAP - h >= MARGIN) top = r.top - GAP - h;
+    var left = Math.max(MARGIN, Math.min(r.left, window.innerWidth - w - MARGIN));
+    tip.style.top = Math.max(MARGIN, top) + 'px';
+    tip.style.left = left + 'px';
+  }
+  function hide() { tip.hidden = true; current = null; }
+  // while the page scrolls the tooltip follows its term; it closes only when the term leaves the window
+  function follow() {
+    if (!current) return;
+    var r = current.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) hide(); else show(current);
+  }
+  function term(e) { return e.target.closest ? e.target.closest('a.gl') : null; }
+  document.addEventListener('mouseover', function (e) { var a = term(e); if (a) show(a); });
+  document.addEventListener('mouseout', function (e) { var a = term(e); if (a && !a.contains(e.relatedTarget)) hide(); });
+  document.addEventListener('focusin', function (e) { var a = term(e); if (a) show(a); });
+  document.addEventListener('focusout', function (e) { if (term(e)) hide(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+  window.addEventListener('scroll', follow, { passive: true, capture: true });
+  window.addEventListener('resize', follow);
+})();
+</script>
+</body>
+</html>

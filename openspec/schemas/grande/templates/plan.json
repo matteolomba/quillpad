@@ -1,0 +1,146 @@
+{
+  "versione": 3,
+  "titolo": "<titolo leggibile della change>",
+  "sintesi": "<una o due frasi: problema di oggi ed esito atteso; `codice` fra apici inversi>",
+  "aggiornato": "<AAAA-MM-GG>",
+  "decisioni": [
+    {
+      "id": "D1",
+      "domanda": "<scelta aperta o presa>",
+      "opzioni": [
+        {
+          "nome": "<A>",
+          "descrizione": "<pro e contro>"
+        },
+        {
+          "nome": "<B>",
+          "descrizione": "<pro e contro>"
+        }
+      ],
+      "consigliata": "<A>",
+      "chi_decide": "la persona",
+      "blocca": [
+        "<N.M>"
+      ],
+      "stato": "aperta"
+    }
+  ],
+  "flussi": [
+    {
+      "nome": "<flusso toccato>",
+      "introduzione": "<a cosa serve, chi lo avvia, quando: almeno 80 caratteri>",
+      "oggi": {
+        "svg": "<svg viewBox=\"0 0 720 130\">… riquadri #node-*, frecce #arrow, #passo con <text class=\"passo-n\">1</text> …</svg>",
+        "alt": "<cosa mostra il diagramma>",
+        "passi": [
+          {
+            "testo": "<chi fa cosa, quale dato passa: almeno 40 caratteri>",
+            "dove": "<file, funzione o comando>"
+          }
+        ],
+        "nota": ""
+      },
+      "dopo": {
+        "svg": "<svg viewBox=\"0 0 720 130\">… riquadri #node-*, frecce #arrow, #passo con <text class=\"passo-n\">1</text> …</svg>",
+        "alt": "<cosa mostra il diagramma>",
+        "passi": [
+          {
+            "testo": "<chi fa cosa, quale dato passa: almeno 40 caratteri>",
+            "dove": "<file, funzione o comando>"
+          }
+        ],
+        "nota": "",
+        "cambia": [
+          {
+            "cosa": "<differenza rispetto a oggi>",
+            "perche": "<perché: almeno 30 caratteri>"
+          }
+        ]
+      }
+    }
+  ],
+  "pipeline": [
+    {
+      "nome": "<CI, build, rilascio, installazione o migrazione>",
+      "introduzione": "<chi la lancia, quando, con quali permessi: almeno 80 caratteri>",
+      "oggi": {
+        "svg": "<svg viewBox=\"0 0 720 130\">… riquadri #node-*, frecce #arrow, #passo con <text class=\"passo-n\">1</text> …</svg>",
+        "alt": "<cosa mostra>",
+        "passi": [
+          {
+            "passo": "<nome>",
+            "dettaglio": "<comando o file>",
+            "spiegazione": "<cosa fa, cosa produce, quando fallisce: almeno 60 caratteri>"
+          }
+        ]
+      },
+      "dopo": {
+        "svg": "<svg viewBox=\"0 0 720 130\">… riquadri #node-*, frecce #arrow, #passo con <text class=\"passo-n\">1</text> …</svg>",
+        "alt": "<cosa mostra>",
+        "passi": [
+          {
+            "passo": "<nome>",
+            "dettaglio": "<comando o file>",
+            "spiegazione": "<cosa fa, cosa produce, quando fallisce: almeno 60 caratteri>",
+            "cambio": "nuovo",
+            "perche": "<perché cambia: almeno 30 caratteri; solo se il passo non è uguale>"
+          }
+        ]
+      }
+    }
+  ],
+  "fette": {
+    "<N.M>": {
+      "titolo": "<breve>",
+      "descrizione": "<una riga: cosa fa>",
+      "file": [
+        "<percorso>"
+      ],
+      "dipende_da": []
+    }
+  },
+  "componenti": [
+    {
+      "percorso": "<file o modulo>",
+      "impatto": "nuovo",
+      "cosa": "<cosa cambia>",
+      "usato_da": "<chi lo usa>"
+    }
+  ],
+  "criteri": [
+    {
+      "criterio": "<criterio di accettazione>",
+      "prova": "<test, Playwright, a mano>",
+      "esito": "da provare"
+    }
+  ],
+  "migrazione": {
+    "non_si_applica": "<perché niente sparisce, oppure un elenco>"
+  },
+  "dopo_il_merge": [
+    {
+      "cosa": "<prova manuale o follow-up>",
+      "dettaglio": "",
+      "stato": "da fare"
+    }
+  ],
+  "rischi": [
+    {
+      "rischio": "<cosa può rompersi>",
+      "mitigazione": "<come si limita>"
+    }
+  ],
+  "fuori_ambito": [
+    "<cosa resta fuori>"
+  ],
+  "registro": {
+    "non_si_applica": "<perché nessuna decisione NNNN, oppure un elenco>"
+  },
+  "glossario": [
+    {
+      "termine": "<sigla o termine come scritto nel piano>",
+      "esteso": "<nome per esteso, o \"\">",
+      "definizione": "<cosa vuol dire qui, almeno 20 caratteri>"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+name: proposta
+version: 1
+description: Fascia media - proposta breve, fette verticali e piano visivo, senza spec né design
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: Proposta breve - perché, cosa cambia, criteri di accettazione
+    template: proposal.md
+    instruction: |
+      Write a short proposal, at most one page, that the person reviews before any code.
+
+      Sections:
+      - **Why**: the problem in 2-4 lines (at least 50 characters): what is wrong, for whom,
+        why now.
+      - **What Changes**: the concrete changes, one line each; the last line says what stays
+        out of scope.
+      - **Acceptance Criteria**: verifiable conditions as checkboxes, each one a test, a
+        command or an observable behaviour. "It works" or "it is clean" is not a criterion.
+
+      This schema has no specs and no design: the change declares no spec-level behaviour
+      (`skip_specs: true` is already set). If the work turns out to need a choice between
+      alternatives, or a behaviour contract that other work relies on, stop and tell the
+      person: it is large work for the default schema, not a medium one.
+
+      Read the code the change touches before writing, and ground every line in what you found.
+    requires: []
+
+  - id: tasks
+    generates: tasks.md
+    description: Fette verticali, ognuna con la sua verifica
+    template: tasks.md
+    instruction: |
+      Break the work into vertical slices: each group is one complete behaviour, from the
+      interface to the data, that can be verified and committed on its own. Never one group
+      per layer (all the models, then all the endpoints, then all the UI).
+
+      - One `## N. <slice>` heading per slice; each tracked task is a checkbox
+        `- [ ] N.M <task>; verifica: <test, command or observable behaviour>`.
+      - Each slice lands its own tests and docs: no final "tests" or "docs" group.
+      - Order the slices by dependency; the first is the thinnest end-to-end path.
+      - Only a box holding `x` counts as done; any other marker reads as unfinished.
+      - Open with a `Vincoli globali` block: the constraints every slice obeys (project rules,
+        verification commands, forbidden things), copied verbatim from the proposal, the design
+        or the project's DESIGN.md. The executor must not have to decide them.
+      - A slice that touches the interface starts with a `Componenti ammessi:` line listing the
+        entries of the kit catalog (`kit.catalog.json`) it may use; nothing outside the list.
+      - Every verification names the command and the result that means success.
+    requires:
+      - proposal
+
+  - id: plan
+    generates: plan.html
+    description: Piano visivo - un file HTML per far capire il lavoro allo sviluppatore
+    template: plan.json
+    instruction: |
+      Write `plan.json` in the change folder (the template above is its shape; the full format, every
+      field and an example: `references/piano.md` of the skill `openspec-workflow`), then generate the
+      page with the generator of that skill:
+
+          python3 <skill openspec-workflow>/scripts/piano.py genera <change folder>
+          python3 <skill openspec-workflow>/scripts/piano.py controlla <change folder>
+
+      `<skill openspec-workflow>` is the folder Claude Code shows as that skill's «Base directory»
+      (installed: `~/.claude/skills/openspec-workflow`; in this repo:
+      `shared/skills/_core/openspec-workflow`).
+      Never write `plan.html` by hand: `controlla` regenerates it and fails on any difference.
+      Text in Italian; the only markup is `code` between backticks.
+
+      Fill every section from the proposal, the tasks and the code the change touches; a section that
+      does not apply is `{"non_si_applica": "<why>"}`. In particular:
+      - **decisioni**: every choice still open (options, the recommended one, what it blocks) and the
+        ones already taken, with the date (`non_si_applica` when there was nothing to choose);
+      - **flussi** and **pipeline** are the core of the plan: explain them fully, as references/piano.md
+        asks. Each has an introduction (what it is for, who starts it, when), and for "oggi" and
+        "dopo" a complete hand-drawn SVG (one box per component the code touches, with its real
+        name; the data on the arrows; new parts green, changed blue) whose step numbers
+        (`#passo` + `<text class="passo-n">N</text>`) match the numbered `passi` written below it
+        (who does what, `dove` in the code). A flow's "dopo" lists what changes and why; a
+        pipeline step has its full `spiegazione`, and a new, changed or removed one its `perche`;
+      - **fette**: one entry per slice of tasks.md, with a short title and a one-line description;
+      - **criteri**, **migrazione**, **dopo_il_merge**, **rischi**, **fuori_ambito**, **registro**.
+      - **glossario**: every acronym and technical term of the plan (`SA`, `kid`, `RLS`…) with its
+        full name and what it means here; the page explains its first occurrence on hover.
+      Open the generated page in a browser before handing it over (no console error, nothing cut
+      off); if you have no browser, say so.
+      The plan shows the proposal, it never adds scope: if drawing it exposes a gap, fix the
+      proposal first.
+    requires:
+      - proposal
+      - tasks
+
+apply:
+  requires: [tasks, plan]
+  tracks: tasks.md
+  instruction: |
+    Read the proposal, the tasks and the plan. Work one slice at a time: code, its tests, its checks
+    green, its boxes ticked, its commit. Stop on a blocker, or when the work outgrows the
+    proposal: update the proposal first, with the person, then go on.
+    When every box is ticked, review the whole diff against the acceptance criteria with a
+    fresh context, for correctness only (skip style), before archiving.
+    The plan lives until the archive: after each slice, in the slice's own commit, tick the box,
+    set in plan.json the slice's `esito`, the decisions taken, the criteria results and
+    `aggiornato` (a slice's `commit` hash goes in with the next update), then run
+    `piano.py genera` and `piano.py controlla`. Before archiving, `controlla` must pass.
