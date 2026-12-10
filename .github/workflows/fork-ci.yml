@@ -2,9 +2,8 @@ name: Fork CI (Sync Hub)
 
 # Manual-only on purpose: builds run on demand from the Actions tab
 # ("Run workflow"), the WSL runner stays idle otherwise.
-# Runs on the personal WSL runner (label "wsl"), not on GitHub-hosted machines.
-# Upstream workflows are gated on github.repository == 'quillpad/quillpad'
-# and stay inert on this fork; this workflow is the fork's own gate.
+# Self-contained: every tool is verified/downloaded by the job into the
+# runner tool cache (`$RUNNER_TOOL_CACHE`), never assumed preinstalled.
 
 on:
   workflow_dispatch:
@@ -27,28 +26,55 @@ jobs:
           tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
           /tmp/gitleaks detect --source . --config .gitleaks.toml --no-banner --redact
 
-      - name: Verifica prerequisiti runner
-        run: |
-          test -d "$HOME/android-sdk" || {
-            echo "::error::Android SDK atteso in ~/android-sdk sulla macchina WSL runner"
-            exit 1
-          }
-          echo "ANDROID_HOME=$HOME/android-sdk" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$HOME/android-sdk" >> "$GITHUB_ENV"
-
-      - name: JDK 21
+      - name: JDK 21 (scaricato nel tool cache del runner)
         uses: actions/setup-java@v4
         with:
           java-version: '21'
           distribution: 'temurin'
+
+      - name: Android SDK (scaricato nel tool cache del runner)
+        run: |
+          SDK_ROOT="${RUNNER_TOOL_CACHE:-$HOME/ci-tools}/android-sdk"
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          if [ ! -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            curl -fsSLo /tmp/cmdtools.zip \
+              https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip
+            rm -rf /tmp/cmdtools-extract
+            unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools-extract
+            mv /tmp/cmdtools-extract/cmdline-tools "$SDK_ROOT/cmdline-tools/latest"
+          fi
+          export ANDROID_HOME="$SDK_ROOT"
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" "platforms;android-37.0" "build-tools;36.0.0"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
 
       - name: Unit test e APK debug
         run: |
           chmod +x gradlew
           ./gradlew :app:testDebugUnitTest :app:assembleDebug --console=plain
 
+      - name: Keystore effimero per la release di verifica
+        run: |
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/ci-release.jks" -alias ci \
+            -keyalg RSA -keysize 2048 -validity 3650 \
+            -storepass ci-temporary -keypass ci-temporary \
+            -dname "CN=Sync Hub CI, O=Fork Personale, L=Home, ST=Home, C=IT" >/dev/null 2>&1
+          echo "CI_KEYSTORE=$RUNNER_TEMP/ci-release.jks" >> "$GITHUB_ENV"
+
+      - name: APK release (firmata con la chiave CI effimera)
+        run: |
+          ./gradlew :app:assembleRelease \
+            -Pkeystore="$CI_KEYSTORE" -Pstorepass=ci-temporary \
+            -Pkeyalias=ci -Pkeypass=ci-temporary --console=plain
+
       - uses: actions/upload-artifact@v4
         with:
-          name: quillpad-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: quillpad-apks
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/release/*.apk
           if-no-files-found: error
