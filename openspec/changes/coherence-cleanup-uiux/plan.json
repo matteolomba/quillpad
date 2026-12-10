@@ -1,0 +1,346 @@
+{
+  "versione": 3,
+  "titolo": "Coerenza UI, deduplica e pulizia fork",
+  "sintesi": "Il fork viene riportato coerente senza toccare il sync: ViewModel condivisi tra schermate e dialoghi, dialoghi credenziali in un componente solo, tema Welcome allineato a Miele, codice morto rimosso e verificato.",
+  "aggiornato": "2026-10-01",
+  "decisioni": [
+    {
+      "id": "D1",
+      "domanda": "La coda push diventa una tabella persistente?",
+      "opzioni": [
+        {
+          "nome": "Tabella outbox dedicata",
+          "descrizione": "Pro: intento esplicito. Contro: duplica lo stato già presente nel DB, nuova superficie di bug."
+        },
+        {
+          "nome": "Sync all'avvio come riconciliazione",
+          "descrizione": "Pro: il DB è già il record durevole. Contro: lavoro ripetuto al resume. Già implementato nel ramo precedente."
+        }
+      ],
+      "consigliata": "Sync all'avvio come riconciliazione",
+      "chi_decide": "la persona",
+      "blocca": [],
+      "stato": "presa",
+      "scelta": "Sync all'avvio come riconciliazione",
+      "data": "2026-10-01"
+    },
+    {
+      "id": "D2",
+      "domanda": "L'identità della nota va nel nome file o nel contenuto?",
+      "opzioni": [
+        {
+          "nome": "Id nel contenuto (frontmatter)",
+          "descrizione": "Pro: nome file leggibile invariato. Contro: parser necessario. Scelta già fatta dall'utente."
+        },
+        {
+          "nome": "Suffisso id nel nome file",
+          "descrizione": "Pro: semplice. Contro: sporca ogni nome per sempre."
+        }
+      ],
+      "consigliata": "Id nel contenuto (frontmatter)",
+      "chi_decide": "la persona",
+      "blocca": [],
+      "stato": "presa",
+      "scelta": "Id nel contenuto (frontmatter)",
+      "data": "2026-10-01"
+    }
+  ],
+  "flussi": [
+    {
+      "nome": "Salvataggio credenziali sync",
+      "introduzione": "L'utente apre un campo credenziali in Impostazioni sync, il dialog chiede il valore, il salvataggio aggiorna la schermata e fa partire il probe automatico quando la configurazione è completa.",
+      "oggi": {
+        "svg": "<svg viewBox=\"0 0 720 130\"><rect id=\"f0oggi-node-dialoghi\" x=\"10\" y=\"30\" width=\"160\" height=\"60\" rx=\"8\" fill=\"#B00\"/><text x=\"90\" y=\"65\" text-anchor=\"middle\">Dialoghi</text><rect id=\"f0oggi-node-vm1\" x=\"280\" y=\"30\" width=\"160\" height=\"60\" rx=\"8\" fill=\"#B00\"/><text x=\"360\" y=\"65\" text-anchor=\"middle\">VM dialoghi</text><rect id=\"f0oggi-node-vm2\" x=\"550\" y=\"30\" width=\"160\" height=\"60\" rx=\"8\" fill=\"#00B\"/><text x=\"630\" y=\"65\" text-anchor=\"middle\">VM schermata</text><path id=\"f0oggi-arrow-a\" d=\"M170 60 L280 60\" stroke=\"#000\"/><path id=\"f0oggi-arrow-b\" d=\"M440 60 L550 60\" stroke=\"#000\"/><g id=\"f0oggi-passo1\"><text class=\"passo-n\" x=\"225\" y=\"50\">1</text></g><g id=\"f0oggi-passo2\"><text class=\"passo-n\" x=\"495\" y=\"50\">2</text></g></svg>",
+        "alt": "Dialoghi e schermata usano istanze ViewModel diverse",
+        "passi": [
+          {
+            "testo": "Il dialog salva il valore tramite la sua istanza activity-scoped del ViewModel",
+            "dove": "ui/sync/*/ *Dialog.kt"
+          },
+          {
+            "testo": "La schermata osserva la propria diversa istanza fragment-scoped e non vede il probe automatico",
+            "dove": "SyncSettingsFragment.kt"
+          }
+        ],
+        "nota": "Lo stato condiviso non arriva alla schermata."
+      },
+      "dopo": {
+        "svg": "<svg viewBox=\"0 0 720 130\"><rect id=\"f0dopo-node-dialoghi\" x=\"10\" y=\"30\" width=\"160\" height=\"60\" rx=\"8\" fill=\"#00B\"/><text x=\"90\" y=\"65\" text-anchor=\"middle\">Dialoghi</text><rect id=\"f0dopo-node-vm\" x=\"280\" y=\"30\" width=\"160\" height=\"60\" rx=\"8\" fill=\"#0B0\"/><text x=\"360\" y=\"65\" text-anchor=\"middle\">VM activity</text><rect id=\"f0dopo-node-schermata\" x=\"550\" y=\"30\" width=\"160\" height=\"60\" rx=\"8\" fill=\"#00B\"/><text x=\"630\" y=\"65\" text-anchor=\"middle\">Schermata sync</text><path id=\"f0dopo-arrow-a\" d=\"M170 60 L280 60\" stroke=\"#000\"/><path id=\"f0dopo-arrow-b\" d=\"M440 60 L550 60\" stroke=\"#000\"/><g id=\"f0dopo-passo1\"><text class=\"passo-n\" x=\"225\" y=\"50\">1</text></g><g id=\"f0dopo-passo2\"><text class=\"passo-n\" x=\"495\" y=\"50\">2</text></g></svg>",
+        "alt": "Dialoghi e schermata condividono la stessa istanza activity-scoped",
+        "passi": [
+          {
+            "testo": "Il dialog salva il valore tramite l'unica istanza activity-scoped condivisa",
+            "dove": "TextValueDialog.kt"
+          },
+          {
+            "testo": "La schermata osserva la stessa istanza e riceve probe automatico e stato aggiornato",
+            "dove": "SyncSettingsFragment.kt"
+          }
+        ],
+        "nota": "Una sola istanza per ViewModel condivisi.",
+        "cambia": [
+          {
+            "cosa": "Scope ViewModel unificato a activity per fragment e dialoghi",
+            "perche": "Elimina istanze duplicate e stati invisibili tra schermata e dialoghi"
+          },
+          {
+            "cosa": "Un componente solo per username e password",
+            "perche": "Quattro classi quasi identiche diventano parametri di una"
+          }
+        ]
+      }
+    }
+  ],
+  "pipeline": [
+    {
+      "nome": "Verifica locale",
+      "introduzione": "Lo sviluppatore lancia build e test locali prima di ogni commit su questo ramo, con lo stesso comando che gira in CI fork.",
+      "oggi": {
+        "svg": "<svg viewBox=\"0 0 720 130\"><rect id=\"p0oggi-node-gradle\" x=\"10\" y=\"30\" width=\"160\" height=\"60\" rx=\"8\" fill=\"#00B\"/><text x=\"90\" y=\"65\" text-anchor=\"middle\">Gradle</text><rect id=\"p0oggi-node-test\" x=\"280\" y=\"30\" width=\"160\" height=\"60\" rx=\"8\" fill=\"#00B\"/><text x=\"360\" y=\"65\" text-anchor=\"middle\">Unit test</text><rect id=\"p0oggi-node-apk\" x=\"550\" y=\"30\" width=\"160\" height=\"60\" rx=\"8\" fill=\"#00B\"/><text x=\"630\" y=\"65\" text-anchor=\"middle\">APK debug</text><path id=\"p0oggi-arrow-a\" d=\"M170 60 L280 60\" stroke=\"#000\"/><path id=\"p0oggi-arrow-b\" d=\"M440 60 L550 60\" stroke=\"#000\"/><g id=\"p0oggi-passo1\"><text class=\"passo-n\" x=\"225\" y=\"50\">1</text></g><g id=\"p0oggi-passo2\"><text class=\"passo-n\" x=\"495\" y=\"50\">2</text></g></svg>",
+        "alt": "Compilazione, test unitari e APK debug",
+        "passi": [
+          {
+            "passo": "Test unitari",
+            "dettaglio": "./gradlew :app:testDebugUnitTest --offline",
+            "spiegazione": "Esegue la suite JVM; fallisce se una regressione rompe sync, conversioni o UI state."
+          },
+          {
+            "passo": "APK debug",
+            "dettaglio": "./gradlew :app:assembleDebug --offline",
+            "spiegazione": "Compila risorse e codice producendo l'APK da provare; fallisce su risorse o riferimenti rotti."
+          }
+        ]
+      },
+      "dopo": {
+        "svg": "<svg viewBox=\"0 0 720 130\"><rect id=\"p0dopo-node-audit\" x=\"10\" y=\"30\" width=\"160\" height=\"60\" rx=\"8\" fill=\"#0B0\"/><text x=\"90\" y=\"65\" text-anchor=\"middle\">Audit</text><rect id=\"p0dopo-node-test\" x=\"280\" y=\"30\" width=\"160\" height=\"60\" rx=\"8\" fill=\"#00B\"/><text x=\"360\" y=\"65\" text-anchor=\"middle\">Unit test</text><rect id=\"p0dopo-node-apk\" x=\"550\" y=\"30\" width=\"160\" height=\"60\" rx=\"8\" fill=\"#00B\"/><text x=\"630\" y=\"65\" text-anchor=\"middle\">APK debug</text><path id=\"p0dopo-arrow-a\" d=\"M170 60 L280 60\" stroke=\"#000\"/><path id=\"p0dopo-arrow-b\" d=\"M440 60 L550 60\" stroke=\"#000\"/><g id=\"p0dopo-passo1\"><text class=\"passo-n\" x=\"225\" y=\"50\">1</text></g><g id=\"p0dopo-passo2\"><text class=\"passo-n\" x=\"495\" y=\"50\">2</text></g></svg>",
+        "alt": "Audit statico, test unitari e APK debug",
+        "passi": [
+          {
+            "passo": "Audit statico",
+            "dettaglio": "script grep su scope, emoji, stringhe morte",
+            "spiegazione": "Verifica le invarianti di questa change prima della suite: niente scope mismatch, emoji o morti residui.",
+            "cambio": "nuovo",
+            "perche": "Senza audit ripetibile la pulizia regredisce al prossimo fork"
+          },
+          {
+            "passo": "APK debug",
+            "dettaglio": "./gradlew :app:assembleDebug --offline",
+            "spiegazione": "Stesso passo di prima: conferma che risorse e codice compilino insieme dopo la deduplica.",
+            "cambio": "uguale"
+          }
+        ]
+      }
+    }
+  ],
+  "fette": {
+    "1.1": {
+      "titolo": "Scope ViewModel unico",
+      "descrizione": "Fragment e dialoghi condividono le istanze activity dei ViewModel di sync.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/ui/settings/SettingsFragment.kt",
+        "app/src/main/java/org/qosp/notes/ui/sync/SyncSettingsFragment.kt"
+      ],
+      "dipende_da": []
+    },
+    "1.2": {
+      "titolo": "Test scope",
+      "descrizione": "Regressione che fragment e dialog condividono l'istanza.",
+      "file": [
+        "app/src/test/java/org/qosp/notes/ui/sync/ViewModelScopeTest.kt"
+      ],
+      "dipende_da": [
+        "1.1"
+      ]
+    },
+    "2.1": {
+      "titolo": "Dialog singolo campo",
+      "descrizione": "Un componente parametrizzato sostituisce i dialog username/password duplicati.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/ui/sync/TextValueDialog.kt"
+      ],
+      "dipende_da": [
+        "1.1"
+      ]
+    },
+    "2.2": {
+      "titolo": "Migrazione dialoghi",
+      "descrizione": "SMB e WebDAV passano al componente unico.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/ui/sync/SyncSettingsFragment.kt"
+      ],
+      "dipende_da": [
+        "2.1"
+      ]
+    },
+    "3.1": {
+      "titolo": "Tema Compose Miele",
+      "descrizione": "Welcome allineata ai token Miele, rimossi schemi morti e dynamic color.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/ui/theme/Theme.kt",
+        "app/src/main/java/org/qosp/notes/ui/launcher/WelcomeScreen.kt"
+      ],
+      "dipende_da": []
+    },
+    "3.2": {
+      "titolo": "Welcome senza emoji",
+      "descrizione": "Indicatore vettoriale DS al posto dell'emoji.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/ui/launcher/WelcomeScreen.kt"
+      ],
+      "dipende_da": [
+        "3.1"
+      ]
+    },
+    "4.1": {
+      "titolo": "Titoli di sezione token",
+      "descrizione": "Uno stile unico per i titoli di sezione in impostazioni e sync.",
+      "file": [
+        "app/src/main/res/values/styles.xml"
+      ],
+      "dipende_da": []
+    },
+    "4.2": {
+      "titolo": "Applica stile titoli",
+      "descrizione": "Titoli sezione impostazioni e sync allo stile token.",
+      "file": [
+        "app/src/main/res/layout/fragment_settings.xml",
+        "app/src/main/res/layout/fragment_sync_settings.xml"
+      ],
+      "dipende_da": [
+        "4.1"
+      ]
+    },
+    "5.1": {
+      "titolo": "Morto rimosso",
+      "descrizione": "Ds vuoto, stringhe e varianti senza riferimenti rimossi dopo verifica.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/ui/ds/",
+        "app/src/main/res/values/strings.xml"
+      ],
+      "dipende_da": []
+    },
+    "5.2": {
+      "titolo": "Varianti BaseResult",
+      "descrizione": "Rimozione solo se nessun when esaustivo le richiede.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/data/sync/core/BaseResult.kt"
+      ],
+      "dipende_da": [
+        "5.1"
+      ]
+    },
+    "6.1": {
+      "titolo": "Validazione OpenSpec",
+      "descrizione": "openspec validate verde su tutte le spec.",
+      "file": [
+        "openspec/specs/"
+      ],
+      "dipende_da": []
+    },
+    "6.2": {
+      "titolo": "Suite completa",
+      "descrizione": "Test forzati e APK debug verdi.",
+      "file": [
+        "CHANGELOG.md"
+      ],
+      "dipende_da": []
+    },
+    "6.3": {
+      "titolo": "Audit finale",
+      "descrizione": "Riesecuzione audit con esiti nel report.",
+      "file": [
+        "CHANGELOG.md"
+      ],
+      "dipende_da": [
+        "6.2"
+      ]
+    }
+  },
+  "componenti": [
+    {
+      "percorso": "app/src/main/java/org/qosp/notes/ui/sync/TextValueDialog.kt",
+      "impatto": "nuovo",
+      "cosa": "Dialog singolo campo parametrizzato per username e password",
+      "usato_da": "SyncSettingsFragment"
+    },
+    {
+      "percorso": "app/src/main/java/org/qosp/notes/ui/theme/Theme.kt",
+      "impatto": "modificato",
+      "cosa": "Palette Miele statica, via schemi morti e dynamic color",
+      "usato_da": "WelcomeScreen"
+    },
+    {
+      "percorso": "app/src/main/java/org/qosp/notes/ui/ds/Ds.kt",
+      "impatto": "rimosso",
+      "cosa": "Oggetto vuoto senza riferimenti",
+      "usato_da": "nessuno"
+    }
+  ],
+  "criteri": [
+    {
+      "criterio": "Nessun mismatch di scope tra fragment e dialoghi sync",
+      "prova": "grep audit: zero by viewModel() residui in settings e sync",
+      "esito": "da provare"
+    },
+    {
+      "criterio": "Suite unitaria verde senza nuovi fallimenti",
+      "prova": "./gradlew :app:testDebugUnitTest --rerun-tasks",
+      "esito": "da provare"
+    },
+    {
+      "criterio": "APK debug compilato",
+      "prova": "./gradlew :app:assembleDebug --offline",
+      "esito": "da provare"
+    },
+    {
+      "criterio": "Nessuna emoji nelle schermate, stringhe morte a zero",
+      "prova": "script audit dedicato",
+      "esito": "da provare"
+    }
+  ],
+  "migrazione": {
+    "non_si_applica": "Nessun cambio a schema DB, nomi file sync, frontmatter o chiavi preferenze; le note esistenti non vengono toccate."
+  },
+  "dopo_il_merge": [
+    {
+      "cosa": "Smoke test manuale su device",
+      "dettaglio": "Aprire impostazioni sync, salvare un campo da dialog, confermare probe e subText aggiornati",
+      "stato": "da fare"
+    },
+    {
+      "cosa": "Archiviare backend-sync-unico",
+      "dettaglio": "La change è completa ma non archiviata; operazione separata",
+      "stato": "da fare"
+    }
+  ],
+  "rischi": [
+    {
+      "rischio": "Dialog generico cambia il comportamento password",
+      "mitigazione": "Test sul callback e campo mai precompilato, stessa pulizia in onDestroyView"
+    },
+    {
+      "rischio": "Rimozione stringhe rompe un riferimento dinamico",
+      "mitigazione": "Verifica grep esaustivo per ciascuna stringa prima della rimozione, build come rete"
+    }
+  ],
+  "fuori_ambito": [
+    "Archiviazione di backend-sync-unico (follow-up)",
+    "Migrazione Compose completa dell'app",
+    "Correzione etichette ColorScheme upstream"
+  ],
+  "registro": {
+    "non_si_applica": "Nessuna decisione durevole nuova: le scelte sono già nelle spec m3 esistenti."
+  },
+  "glossario": [
+    {
+      "termine": "syncId",
+      "esteso": "stable sync identity",
+      "definizione": "Id casuale per nota che viaggia nel frontmatter del file"
+    },
+    {
+      "termine": "DS",
+      "esteso": "design system",
+      "definizione": "Token di colore, forma e tipografia condivisi tra schermate"
+    }
+  ]
+}
