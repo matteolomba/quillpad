@@ -405,6 +405,7 @@
     <string name="message_test_incomplete_smb">Fill in SMB URL, username and password first.</string>
     <string name="message_test_incomplete_webdav">Fill in URL, username and password first.</string>
     <string name="message_test_incomplete_nextcloud">Fill in server URL, username and password first.</string>
+    <string name="preferences_experimental_warning">WebDAV and SMB are experimental: they were not fully validated in every scenario. Sync Hub is the recommended backend.</string>
     <string name="message_storage_not_accessible">Storage location not accessible — reselect the folder.</string>
     <string name="preferences_sync_ssids">Allowed Wi-Fi networks</string>
     <string name="preferences_sync_ssids_any">Any Wi-Fi network</string>

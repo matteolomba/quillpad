@@ -44,6 +44,18 @@
                     android:layout_height="wrap_content"
                     app:text="@string/preferences_cloud_service"
                     app:iconSrc="@drawable/ic_sync_settings"/>
+
+                <TextView
+                    android:id="@+id/text_experimental_warning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="8dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="8dp"
+                    android:text="@string/preferences_experimental_warning"
+                    android:textColor="?attr/colorError"
+                    android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
+                    android:visibility="gone"/>
                 </LinearLayout>
 
                 <LinearLayout

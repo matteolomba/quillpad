@@ -8,6 +8,7 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 ## [Unreleased]
 
 ### Added
+- WebDAV e SMB marcati "sperimentale" nella scelta provider e con avviso nella pagina sync (funzionamento invariato); Sync Hub indicato come backend consigliato
 - Chiusura spec: change `backend-sync-unico` verificata (16/16 task, test hub e migration verdi) e archiviata, spec `sync-hub-client` promossa nelle principali. Corrette tre derive tra spec M3 e codice: label dock (spec diceva 10px, codice 12sp via `ds_label_dock`), scala shape (spec diceva sheet 32/input 16, codice usa i token `ds_dimens`: dock 32dp, dialoghi 28dp, card 20dp, input 4dp), rimozione `BottomAppBar` (il menu `main_bottom.xml` non esiste più). Nessuna change attiva residua. Le 31 stringhe morte sono rimosse anche da tutte le traduzioni (210 occorrenze), altrimenti `lintVitalRelease` le rifiutava come `ExtraTranslation`
 - Provider di sincronizzazione Sync Hub (`CloudService.SYNC_HUB`): backend personale unico (`sync-hub`) con documenti versionati per nota, reminder, tag, taccuini, allegati (blob) e impostazioni; token per dispositivo, conflitti espliciti con snapshot locale, migrazione database v10 con identità stabili (uid) e coda outbox persistente
 - Sincronizzazione in pagina dedicata a card (`SyncSettingsFragment` + `fragment_sync_settings`): Servizio, Rete e pausa, Opzioni e backup, card per provider con titoli; Impostazioni resta una riga con riepilogo

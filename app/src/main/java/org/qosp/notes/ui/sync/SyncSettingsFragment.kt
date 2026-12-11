@@ -231,6 +231,7 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
                 binding.settingNotesSyncableByDefault.isVisible = isNextcloud || isWebDav || isSmb || isSyncHub
                 binding.settingTrustSelfSignedCertificate.isVisible = isNextcloud
                 binding.settingSyncProvider.subText = getString(cloudService.nameResource)
+                binding.textExperimentalWarning.isVisible = cloudService in EXPERIMENTAL_SERVICES
                 binding.settingSyncMode.subText = getString(syncMode.nameResource)
                 binding.settingSyncTimeout.subText = getString(syncTimeout.nameResource)
                 binding.settingBackgroundSync.subText = getString(backgroundSync.nameResource)
@@ -380,7 +381,16 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
 
     private fun setupSyncSection() {
         binding.settingSyncProvider.setOnClickListener {
-            showPreferenceDialog(R.string.preferences_cloud_service, appPreferences.cloudService) { selected ->
+            // Mark the experimental providers in the picker itself.
+            val items = CloudService.entries.map {
+                val name = getString(it.nameResource)
+                if (it in EXPERIMENTAL_SERVICES) "$name ($EXPERIMENTAL_SUFFIX)" else name
+            }.toTypedArray()
+            showPreferenceDialog(
+                R.string.preferences_cloud_service,
+                appPreferences.cloudService,
+                items = items,
+            ) { selected ->
                 model.setPreference(selected)
             }
         }
@@ -538,6 +548,9 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
     }
 
     companion object {
+        /** Providers kept for compatibility but not fully proven: shown with a warning. */
+        private val EXPERIMENTAL_SERVICES = setOf(CloudService.WEBDAV, CloudService.SMB)
+        private const val EXPERIMENTAL_SUFFIX = "sperimentale"
         private const val KEY_WEBDAV_USERNAME = "webdav_username"
         private const val KEY_WEBDAV_PASSWORD = "webdav_password"
         private const val KEY_SMB_USERNAME = "smb_username"

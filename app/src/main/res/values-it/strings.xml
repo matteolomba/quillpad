@@ -337,6 +337,7 @@
     <string name="preferences_sync_ssids_empty">Nessuna rete — la sync parte su qualsiasi Wi-Fi.</string>
     <string name="message_ssid_current_unknown">Rete Wi-Fi attuale sconosciuta — controlla permesso e posizione.</string>
     <string name="preferences_sync_timeout">Timeout connessione</string>
+    <string name="preferences_experimental_warning">WebDAV e SMB sono sperimentali: non sono stati validati completamente in ogni scenario. Sync Hub è il backend consigliato.</string>
     <string name="preferences_sync_timeout_short">Breve (5s connessione / 10s operazioni)</string>
     <string name="preferences_sync_timeout_normal">Normale (15s connessione / 30s operazioni)</string>
     <string name="preferences_sync_timeout_long">Lungo (30s connessione / 60s operazioni)</string>
