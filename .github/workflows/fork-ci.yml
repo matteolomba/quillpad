@@ -57,19 +57,28 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:testDebugUnitTest :app:assembleDebug --console=plain
 
-      - name: Keystore effimero per la release di verifica
+      # Persistent signing key from the fork secrets: same key every run, so a
+      # new release installs over the previous one instead of requiring an
+      # uninstall. The keystore is decoded only into the runner temp dir.
+      - name: Keystore release (secret del fork)
         run: |
-          keytool -genkeypair -v -keystore "$RUNNER_TEMP/ci-release.jks" -alias ci \
-            -keyalg RSA -keysize 2048 -validity 3650 \
-            -storepass ci-temporary -keypass ci-temporary \
-            -dname "CN=Sync Hub CI, O=Fork Personale, L=Home, ST=Home, C=IT" >/dev/null 2>&1
-          echo "CI_KEYSTORE=$RUNNER_TEMP/ci-release.jks" >> "$GITHUB_ENV"
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "CI_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
-      - name: APK release (firmata con la chiave CI effimera)
+      - name: APK release firmata
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           ./gradlew :app:assembleRelease \
-            -Pkeystore="$CI_KEYSTORE" -Pstorepass=ci-temporary \
-            -Pkeyalias=ci -Pkeypass=ci-temporary --console=plain
+            -Pkeystore="$CI_KEYSTORE" -Pstorepass="$KEYSTORE_PASSWORD" \
+            -Pkeyalias="$KEY_ALIAS" -Pkeypass="$KEY_PASSWORD" \
+            -PversionCodeOverride=$((1000 + ${{ github.run_number }})) --console=plain
+
+      - name: Rimuovi il keystore dal runner
+        if: always()
+        run: rm -f "$CI_KEYSTORE"
 
       - uses: actions/upload-artifact@v4
         with:

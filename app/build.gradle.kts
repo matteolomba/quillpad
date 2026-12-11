@@ -20,7 +20,9 @@ android {
         applicationId = "io.github.quillpad"
         minSdk = 24
         targetSdk = 37
-        versionCode = 59
+        // CI passes -PversionCodeOverride so every release has a higher code and
+        // installs as an update over the previous one.
+        versionCode = project.findProperty("versionCodeOverride")?.toString()?.toIntOrNull() ?: 59
         versionName = "1.5.16"
 
         testInstrumentationRunner = "org.qosp.notes.TestRunner"

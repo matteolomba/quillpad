@@ -27,3 +27,9 @@ buildSrc/build/
 
 # GitHub App credentials
 gha-creds-*.json
+
+# Signing material: never commit a keystore or its passwords
+*.jks
+*.keystore
+keystore.properties
+*.env
