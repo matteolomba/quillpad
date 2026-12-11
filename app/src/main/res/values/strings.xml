@@ -6,12 +6,9 @@
     <string name="nav_settings">Settings</string>
     <string name="nav_about">About</string>
     <string name="nav_tags">Tags</string>
+    <string name="nav_all_notes">All Notes</string>
     <string name="nav_notebooks">Notebooks</string>
     <string name="nav_your_notebooks">Your Notebooks</string>
-    <string name="dock_notes">Notes</string>
-    <string name="dock_notebooks">Notebooks</string>
-    <string name="dock_tags">Tags</string>
-    <string name="dock_new">New</string>
 
     <!-- Preferences -->
     <!-- Preferences / General -->
@@ -37,7 +34,6 @@
     <string name="preferences_color_scheme_cyan">Cyan</string>
     <string name="preferences_color_scheme_brown">Brown</string>
     <string name="preferences_color_scheme_gray">Gray</string>
-    <string name="preferences_color_scheme_honey">Honey</string>
     <string name="preferences_color_scheme_system">Follow system</string>
 
     <!-- Preferences / View -->
@@ -116,13 +112,16 @@
     <string name="preferences_header_syncing">Syncing</string>
     <string name="preferences_go_to_sync_settings">Go to sync settings</string>
     <string name="preferences_currently_syncing_with">Currently syncing with %s</string>
+    <string name="preferences_currently_not_syncing">Currently not syncing</string>
     <string name="preferences_cloud_service">Syncing service</string>
     <string name="preferences_cloud_service_disabled">Disabled</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>
+    <string name="preferences_nextcloud_limited_features">Keep in mind Nextcloud Notes does not support features such as tags, attachments, reminders and more. Nextcloud Notes need to be installed on the Nextcloud Server or the Login will fail with "Something went wrong"!</string>
     <string name="preferences_nextcloud_account">Nextcloud account</string>
     <string name="preferences_nextcloud_instance_url">Nextcloud instance URL</string>
     <string name="preferences_nextcloud_set_your_credentials">Set your credentials</string>
     <string name="preferences_nextcloud_set_server_url">Set the server\'s URL</string>
+    <string name="preferences_file_storage_info">Select a folder from local storage or from a cloud provider. All notes will be stored as Markdown files.</string>
     <string name="preferences_file_storage_location">Storage location</string>
     <string name="preferences_file_storage_select">Select Storage location</string>
     <string name="preferences_sync_on_wifi">Wi-Fi</string>
@@ -197,6 +196,7 @@
 
     <!-- Notebooks -->
     <string name="default_notebook">Other</string>
+    <string name="notebooks_new_notebook">New notebook</string>
     <string name="notebooks_hint_name">Notebook name</string>
     <string name="notebooks_unassigned">No Notebook</string>
     <string name="indicator_notebook_empty">You have no notebooks.</string>
@@ -212,17 +212,15 @@
 
     <!-- Deleted -->
     <string name="action_empty_bin">Empty bin</string>
-    <string name="action_recover_versions">Recover deleted versions</string>
-    <string name="nav_deleted_versions">Recoverable versions</string>
-    <string name="indicator_deleted_versions_empty">Snapshots of permanently deleted notes stay here 30 days. Tap one to preview and restore it as a new note.</string>
-    <string name="indicator_deleted_note_cannot_be_edited">Notes inside the bin cannot be edited.</string>
-    <string name="indicator_deleted_empty">Your deleted notes will appear here for %1$d days.</string>
     <string name="empty_bin_warning_title">Are you sure?</string>
     <string name="empty_bin_warning_text">All deleted notes will be lost.</string>
+    <string name="indicator_deleted_note_cannot_be_edited">Notes inside the bin cannot be edited.</string>
+    <string name="indicator_deleted_empty">Your deleted notes will appear here for %1$d days.</string>
     <string name="indicator_bin_disabled">Notes are set to be deleted instantly.\nYou can change this at Settings.</string>
     <string name="indicator_bin_forever">Notes are set to never be deleted.\nYou can change this at Settings.</string>
     <string name="indicator_deleted_notes_permanently">Deleted notes permanently.</string>
     <string name="indicator_deleted_note_permanently">Deleted note permanently.</string>
+
 
     <!-- Reminders -->
     <string name="reminders">Reminders</string>
@@ -234,12 +232,14 @@
     <string name="notification_reminder_fired">You have a reminder.</string>
     <string name="indicator_cannot_set_past_reminder">Cannot set a reminder for a past date</string>
 
+
     <!-- Tags -->
     <string name="action_new_tag">New tag</string>
     <string name="tags_hint_name">Tag name</string>
     <string name="indicator_tags_empty">You have no tags.</string>
     <string name="action_rename_tag">Rename tag</string>
     <string name="indicator_tag_already_exists">Tag with name %1$s already exists.</string>
+
 
     <!-- Search -->
     <string name="search_hint">Search…</string>
@@ -270,6 +270,8 @@
     <string name="action_uncheck_all_tasks">Uncheck all items</string>
     <string name="action_remove_all_checked_tasks">Remove all checked tasks</string>
     <string name="indicator_note_date">Created at %1$s\nLast modified at %2$s</string>
+    <string name="indicator_restored_notes">Restored notes</string>
+    <string name="indicator_restored_note">Restored note</string>
     <string name="indicator_archived_notes">Archived notes</string>
     <string name="indicator_archive_note">Archived note</string>
     <string name="indicator_moved_notes_to_bin">Moved notes to bin</string>
@@ -306,7 +308,11 @@
     <string name="message_not_valid_https">This is not a valid HTTPS url.</string>
     <string name="indicator_nextcloud_currently_logged_in_as">You are currently logged in as <b>%s</b>.</string>
     <string name="indicator_nextcloud_currently_not_logged_in">You are currently not logged in.</string>
+    <string name="action_nextcloud_authenticate">Authenticate</string>
+    <string name="indicator_offline_account">Offline account</string>
     <string name="indicator_connecting">Connecting…</string>
+    <string name="message_something_went_wrong">Something went wrong.</string>
+    <string name="message_server_connection_failed">Could not connect to the server. Please check the server address and your network connection.</string>
     <string name="message_invalid_credentials">Could not authenticate with server due to invalid credentials.</string>
     <string
         name="message_certificates_invalid">Certificate error. Please enable \"Trust self-signed certificate\" to continue..
@@ -314,6 +320,7 @@
     <string name="message_logged_in_successfully">Logged in successfully!</string>
     <string name="message_notes_not_installed">Notes app is not installed in your Nextcloud.</string>
     <string name="message_server_not_compatible">Server version is not compatible with this app.</string>
+    <string name="message_internet_not_available">Internet connection is not available.</string>
     <string name="message_credentials_cannot_be_blank">Credentials cannot be blank.</string>
     <string name="preference_nextcloud_clear_credentials">Clear credentials and server URL</string>
     <string name="notification_media_play_pause">Play / Pause</string>
@@ -349,108 +356,118 @@
         <item quantity="other">Selected %d tags</item>
     </plurals>
     <string name="preferences_cloud_service_files">File Storage</string>
-    <string name="preferences_cloud_service_webdav">WebDAV</string>
-    <string name="preferences_webdav_username">WebDAV username</string>
-    <string name="preferences_webdav_password">WebDAV password</string>
-    <string name="preferences_webdav_remote_path">Remote folder</string>
-    <string name="preferences_webdav_trust_mode">Certificate mode</string>
-    <string name="preferences_webdav_trust_system">System (secure)</string>
-    <string name="preferences_webdav_trust_all">Ignore (self-signed)</string>
-    <string name="preferences_webdav_trust_pinned">Pinned (SHA-256)</string>
-    <string name="preferences_webdav_pinned_cert">Certificate fingerprint (SHA-256)</string>
-    <string name="preferences_webdav_set_url_away">Set away WebDAV URL</string>
-    <string name="preferences_webdav_set_detection_host">Set detection host (e.g. 192.168.1.10)</string>
-    <string name="preferences_webdav_set_username">Set WebDAV username</string>
-    <string name="preferences_webdav_set_password">Set WebDAV password</string>
-    <string name="preferences_webdav_password_is_set">Password set (tap to change)</string>
-    <string name="preferences_webdav_set_remote_path">Set folder (default /notes/)</string>
-    <string name="preferences_webdav_set_pinned_cert">Set fingerprint (hex or sha256/...)</string>
-    <string name="preference_webdav_clear_credentials">Clear WebDAV credentials</string>
-    <string name="preferences_cloud_service_smb">SMB</string>
-    <string name="preferences_cloud_service_sync_hub">Sync Hub</string>
-    <string name="preferences_sync_hub_base_url">Sync Hub server URL</string>
-    <string name="preferences_sync_hub_token">Device token</string>
-    <string name="preferences_sync_hub_set_url">Set Sync Hub URL (e.g. https://sync.example.com)</string>
-    <string name="preferences_sync_hub_set_token">Set device token</string>
-    <string name="preferences_sync_hub_info">Sync Hub keeps every note, reminder, tag, notebook, attachment and setting on your own server with per-device tokens.</string>
-    <string name="message_test_incomplete_sync_hub">Set the Sync Hub URL and device token first</string>
-    <string name="message_sync_hub_token_rejected">Sync Hub rejected the token: create a new one with the sync-hub CLI</string>
-    <string name="preferences_sync_hub_token_is_set">Token set (tap to change)</string>
-    <string name="preferences_smb_username">SMB username</string>
-    <string name="preferences_smb_password">SMB password</string>
-    <string name="preferences_smb_set_url_home">Set home SMB URL (e.g. smb://nas.local/notes)</string>
-    <string name="preferences_smb_set_url_away">Set away SMB URL (optional)</string>
-    <string name="preferences_smb_set_detection_host">Set detection host (e.g. 192.168.1.10)</string>
-    <string name="preferences_smb_url_invalid">Invalid SMB URL (expected smb://host/share/...)</string>
-    <string name="preferences_smb_set_username">Set SMB username</string>
-    <string name="preferences_smb_set_password">Set SMB password</string>
-    <string name="preferences_smb_password_is_set">Password set (tap to change)</string>
-    <string name="preferences_test_connection">Test connection</string>
-    <string name="preferences_test_connection_hint">Try the current settings now</string>
-    <string name="preferences_test_connection_testing">Testing…</string>
-    <string name="preferences_test_connection_success">Connection successful</string>
-    <string name="preferences_test_connection_failed">Connection failed</string>
-    <string name="preferences_sync_section_service">Service</string>
-    <string name="preferences_sync_section_network">Network and pause</string>
-    <string name="preferences_sync_section_options">Options and backup</string>
-    <string name="preference_smb_clear_credentials">Clear SMB credentials</string>
-    <string name="preferences_smb_url">SMB URL</string>
-    <string name="preferences_smb_set_url">Set SMB URL (home + away in one dialog)</string>
-    <string name="preferences_smb_away_toggle">Different URL outside home</string>
-    <string name="preferences_webdav_url">WebDAV URL</string>
-    <string name="preferences_webdav_set_url">Set WebDAV URL (home + away in one dialog)</string>
-    <string name="preferences_webdav_away_toggle">Different URL outside home</string>
-    <string name="message_field_required">This field cannot be empty.</string>
-    <string name="message_url_must_be_http">URL must start with http:// or https://.</string>
-    <string name="message_test_incomplete_smb">Fill in SMB URL, username and password first.</string>
-    <string name="message_test_incomplete_webdav">Fill in URL, username and password first.</string>
-    <string name="message_test_incomplete_nextcloud">Fill in server URL, username and password first.</string>
-    <string name="preferences_experimental_warning">WebDAV and SMB are experimental: they were not fully validated in every scenario. Sync Hub is the recommended backend.</string>
-    <string name="message_storage_not_accessible">Storage location not accessible — reselect the folder.</string>
-    <string name="preferences_sync_ssids">Allowed Wi-Fi networks</string>
-    <string name="preferences_sync_ssids_any">Any Wi-Fi network</string>
-    <string name="preferences_sync_ssids_set">Allowed networks (empty = any)</string>
-    <string name="preferences_sync_ssids_add">Add network</string>
-    <string name="preferences_sync_ssids_add_current">Add current network</string>
-    <string name="preferences_sync_ssids_empty">No networks yet — sync runs on any Wi-Fi.</string>
-    <string name="message_ssid_current_unknown">Current Wi-Fi network unknown — check permission and location.</string>
-    <string name="preferences_sync_timeout">Connection timeout</string>
-    <string name="preferences_sync_timeout_short">Short (5s connect / 10s operations)</string>
-    <string name="preferences_sync_timeout_normal">Normal (15s connect / 30s operations)</string>
-    <string name="preferences_sync_timeout_long">Long (30s connect / 60s operations)</string>
-    <string name="preferences_sync_export">Export sync settings</string>
-    <string name="preferences_sync_export_hint">Save to a JSON file (no passwords)</string>
-    <string name="preferences_sync_import">Import sync settings</string>
-    <string name="preferences_sync_import_hint">Load from a JSON file</string>
-    <string name="message_sync_imported">Settings imported (%1$d values). Re-enter passwords.</string>
-    <string name="message_sync_import_failed">Import failed: %1$s</string>
-    <string name="preferences_sync_paused">Pause syncing</string>
-    <string name="preferences_sync_resume">Resume syncing</string>
-    <string name="preferences_sync_paused_status">Sync paused</string>
-    <string name="preferences_sync_status_errors">%d notes failed to sync</string>
-    <string name="preferences_sync_status_conflicts">%d sync conflicts — tap a note to resolve</string>
-    <string name="preferences_sync_status_pending">Syncing %d notes…</string>
-    <string name="preferences_sync_status_pending_simple">Sync pending</string>
-    <string name="preferences_sync_status_last_failed">Last sync failed</string>
-    <string name="preferences_sync_status_ok">Last sync completed</string>
-    <string name="preferences_sync_note_title">Sync status — note %1$d</string>
-    <string name="preferences_sync_note_unmapped">Not linked to any remote file yet</string>
-    <string name="preferences_sync_note_versions">%1$d local versions kept</string>
-    <string name="preferences_sync_retry">Retry now</string>
-    <string name="preferences_sync_conflict_title">Sync conflict — both sides changed</string>
-    <string name="preferences_sync_conflict_remote">Remote “%1$s” (%2$s):\n%3$s</string>
-    <string name="preferences_sync_conflict_keep_local">Keep my version</string>
-    <string name="preferences_sync_conflict_keep_remote">Use remote version</string>
-    <string name="preferences_sync_conflict_keep_both">Keep both (duplicate mine)</string>
-    <string name="preferences_sync_conflict_copy_suffix">(copy)</string>
-    <string name="preferences_sync_conflict_resolved">Conflict resolved</string>
-    <string name="preferences_sync_conflict_failed">Action failed</string>
-    <string name="preferences_sync_version_restore_title">Restore version from %1$s?</string>
-    <string name="preferences_sync_version_restore">Restore</string>
-    <string name="preferences_sync_version_restored">Version restored</string>
     <string name="error_report_email" translatable="false">sixface@msn.com</string>
     <!-- Widget Strings -->
     <string name="widget_description">Show your recent notes on home screen</string>
     <string name="action_new_note">New Note</string>
+    <string name="note_untitled">Untitled</string>
+    <string name="tasks">tasks</string>
     <string name="widget_no_pinned_notes">No pinned notes yet. Pin a note to see it here.</string>
+    <string name="action_recover_versions">Recover deleted versions</string>
+    <string name="dock_new">New</string>
+    <string name="dock_notebooks">Notebooks</string>
+    <string name="dock_notes">Notes</string>
+    <string name="dock_tags">Tags</string>
+    <string name="indicator_deleted_versions_empty">Snapshots of permanently deleted notes stay here 30 days. Tap one to preview and restore it as a new note.</string>
+    <string name="message_field_required">This field cannot be empty.</string>
+    <string name="message_ssid_current_unknown">Current Wi-Fi network unknown — check permission and location.</string>
+    <string name="message_storage_not_accessible">Storage location not accessible — reselect the folder.</string>
+    <string name="message_sync_hub_token_rejected">Sync Hub rejected the token: create a new one with the sync-hub CLI</string>
+    <string name="message_sync_import_failed">Import failed: %1$s</string>
+    <string name="message_sync_imported">Settings imported (%1$d values). Re-enter passwords.</string>
+    <string name="message_test_incomplete_nextcloud">Fill in server URL, username and password first.</string>
+    <string name="message_test_incomplete_smb">Fill in SMB URL, username and password first.</string>
+    <string name="message_test_incomplete_sync_hub">Set the Sync Hub URL and device token first</string>
+    <string name="message_test_incomplete_webdav">Fill in URL, username and password first.</string>
+    <string name="message_url_must_be_http">URL must start with http:// or https://.</string>
+    <string name="nav_deleted_versions">Recoverable versions</string>
+    <string name="preference_smb_clear_credentials">Clear SMB credentials</string>
+    <string name="preference_webdav_clear_credentials">Clear WebDAV credentials</string>
+    <string name="preferences_cloud_service_smb">SMB</string>
+    <string name="preferences_cloud_service_sync_hub">Sync Hub</string>
+    <string name="preferences_cloud_service_webdav">WebDAV</string>
+    <string name="preferences_color_scheme_honey">Honey</string>
+    <string name="preferences_experimental_warning">WebDAV and SMB are experimental: they were not fully validated in every scenario. Sync Hub is the recommended backend.</string>
+    <string name="preferences_smb_away_toggle">Different URL outside home</string>
+    <string name="preferences_smb_password">SMB password</string>
+    <string name="preferences_smb_password_is_set">Password set (tap to change)</string>
+    <string name="preferences_smb_set_detection_host">Set detection host (e.g. 192.168.1.10)</string>
+    <string name="preferences_smb_set_password">Set SMB password</string>
+    <string name="preferences_smb_set_url">Set SMB URL (home + away in one dialog)</string>
+    <string name="preferences_smb_set_url_away">Set away SMB URL (optional)</string>
+    <string name="preferences_smb_set_url_home">Set home SMB URL (e.g. smb://nas.local/notes)</string>
+    <string name="preferences_smb_set_username">Set SMB username</string>
+    <string name="preferences_smb_url">SMB URL</string>
+    <string name="preferences_smb_url_invalid">Invalid SMB URL (expected smb://host/share/...)</string>
+    <string name="preferences_smb_username">SMB username</string>
+    <string name="preferences_sync_conflict_copy_suffix">(copy)</string>
+    <string name="preferences_sync_conflict_failed">Action failed</string>
+    <string name="preferences_sync_conflict_keep_both">Keep both (duplicate mine)</string>
+    <string name="preferences_sync_conflict_keep_local">Keep my version</string>
+    <string name="preferences_sync_conflict_keep_remote">Use remote version</string>
+    <string name="preferences_sync_conflict_remote">Remote “%1$s” (%2$s):\n%3$s</string>
+    <string name="preferences_sync_conflict_resolved">Conflict resolved</string>
+    <string name="preferences_sync_conflict_title">Sync conflict — both sides changed</string>
+    <string name="preferences_sync_export">Export sync settings</string>
+    <string name="preferences_sync_export_hint">Save to a JSON file (no passwords)</string>
+    <string name="preferences_sync_hub_base_url">Sync Hub server URL</string>
+    <string name="preferences_sync_hub_info">Sync Hub keeps every note, reminder, tag, notebook, attachment and setting on your own server with per-device tokens.</string>
+    <string name="preferences_sync_hub_set_token">Set device token</string>
+    <string name="preferences_sync_hub_set_url">Set Sync Hub URL (e.g. https://sync.example.com)</string>
+    <string name="preferences_sync_hub_token">Device token</string>
+    <string name="preferences_sync_hub_token_is_set">Token set (tap to change)</string>
+    <string name="preferences_sync_import">Import sync settings</string>
+    <string name="preferences_sync_import_hint">Load from a JSON file</string>
+    <string name="preferences_sync_note_title">Sync status — note %1$d</string>
+    <string name="preferences_sync_note_unmapped">Not linked to any remote file yet</string>
+    <string name="preferences_sync_note_versions">%1$d local versions kept</string>
+    <string name="preferences_sync_paused">Pause syncing</string>
+    <string name="preferences_sync_paused_status">Sync paused</string>
+    <string name="preferences_sync_resume">Resume syncing</string>
+    <string name="preferences_sync_retry">Retry now</string>
+    <string name="preferences_sync_section_network">Network and pause</string>
+    <string name="preferences_sync_section_options">Options and backup</string>
+    <string name="preferences_sync_section_service">Service</string>
+    <string name="preferences_sync_ssids">Allowed Wi-Fi networks</string>
+    <string name="preferences_sync_ssids_add">Add network</string>
+    <string name="preferences_sync_ssids_add_current">Add current network</string>
+    <string name="preferences_sync_ssids_any">Any Wi-Fi network</string>
+    <string name="preferences_sync_ssids_empty">No networks yet — sync runs on any Wi-Fi.</string>
+    <string name="preferences_sync_ssids_set">Allowed networks (empty = any)</string>
+    <string name="preferences_sync_status_conflicts">%d sync conflicts — tap a note to resolve</string>
+    <string name="preferences_sync_status_errors">%d notes failed to sync</string>
+    <string name="preferences_sync_status_last_failed">Last sync failed</string>
+    <string name="preferences_sync_status_ok">Last sync completed</string>
+    <string name="preferences_sync_status_pending">Syncing %d notes…</string>
+    <string name="preferences_sync_status_pending_simple">Sync pending</string>
+    <string name="preferences_sync_timeout">Connection timeout</string>
+    <string name="preferences_sync_timeout_long">Long (30s connect / 60s operations)</string>
+    <string name="preferences_sync_timeout_normal">Normal (15s connect / 30s operations)</string>
+    <string name="preferences_sync_timeout_short">Short (5s connect / 10s operations)</string>
+    <string name="preferences_sync_version_restore">Restore</string>
+    <string name="preferences_sync_version_restore_title">Restore version from %1$s?</string>
+    <string name="preferences_sync_version_restored">Version restored</string>
+    <string name="preferences_test_connection">Test connection</string>
+    <string name="preferences_test_connection_failed">Connection failed</string>
+    <string name="preferences_test_connection_hint">Try the current settings now</string>
+    <string name="preferences_test_connection_success">Connection successful</string>
+    <string name="preferences_test_connection_testing">Testing…</string>
+    <string name="preferences_webdav_away_toggle">Different URL outside home</string>
+    <string name="preferences_webdav_password">WebDAV password</string>
+    <string name="preferences_webdav_password_is_set">Password set (tap to change)</string>
+    <string name="preferences_webdav_pinned_cert">Certificate fingerprint (SHA-256)</string>
+    <string name="preferences_webdav_remote_path">Remote folder</string>
+    <string name="preferences_webdav_set_detection_host">Set detection host (e.g. 192.168.1.10)</string>
+    <string name="preferences_webdav_set_password">Set WebDAV password</string>
+    <string name="preferences_webdav_set_pinned_cert">Set fingerprint (hex or sha256/...)</string>
+    <string name="preferences_webdav_set_remote_path">Set folder (default /notes/)</string>
+    <string name="preferences_webdav_set_url">Set WebDAV URL (home + away in one dialog)</string>
+    <string name="preferences_webdav_set_url_away">Set away WebDAV URL</string>
+    <string name="preferences_webdav_set_username">Set WebDAV username</string>
+    <string name="preferences_webdav_trust_all">Ignore (self-signed)</string>
+    <string name="preferences_webdav_trust_mode">Certificate mode</string>
+    <string name="preferences_webdav_trust_pinned">Pinned (SHA-256)</string>
+    <string name="preferences_webdav_trust_system">System (secure)</string>
+    <string name="preferences_webdav_url">WebDAV URL</string>
+    <string name="preferences_webdav_username">WebDAV username</string>
 </resources>

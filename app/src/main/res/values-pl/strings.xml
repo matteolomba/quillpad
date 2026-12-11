@@ -7,6 +7,7 @@
     <string name="nav_settings">Ustawienia</string>
     <string name="nav_about">O aplikacji</string>
     <string name="nav_tags">Znaczniki</string>
+    <string name="nav_all_notes">Wszystkie Notatki</string>
     <string name="nav_notebooks">Notatniki</string>
     <string name="nav_your_notebooks">Twoje Notatniki</string>
     <!-- Preferences -->
@@ -60,9 +61,11 @@
     <string name="preferences_header_syncing">Synchronizacja</string>
     <string name="preferences_go_to_sync_settings">Przejdź do ustawień synchronizacji</string>
     <string name="preferences_currently_syncing_with">Aktualnie synchronizuje z %s</string>
+    <string name="preferences_currently_not_syncing">Aktualnie nie synchronizuje</string>
     <string name="preferences_cloud_service">Usługa synchronizacji</string>
     <string name="preferences_cloud_service_disabled">Wyłączona</string>
     <string name="preferences_cloud_service_nextcloud">Nextchmury</string>
+    <string name="preferences_nextcloud_limited_features">Pamiętaj, że aplikacja Nextcloud Notes nie obsługuje takich funkcji jak tagi, załączniki, przypomnienia i inne. Nextcloud Notes musi być zainstalowane na serwerze Nextcloud, w przeciwnym razie logowanie zakończy się błędem: „Coś poszło nie tak!</string>
     <string name="preferences_nextcloud_account">Konto Nextcloud</string>
     <string name="preferences_nextcloud_instance_url">Adres URL instancji Nextcloud</string>
     <string name="preferences_nextcloud_set_your_credentials">Ustaw dane logowania</string>
@@ -128,6 +131,7 @@
     <string name="indicator_recorded_clip">Nagranie</string>
     <!-- Notebooks -->
     <string name="default_notebook">Inne</string>
+    <string name="notebooks_new_notebook">Nowy notatnik</string>
     <string name="notebooks_hint_name">Nazwa notatnika</string>
     <string name="notebooks_unassigned">Brak Notatnika</string>
     <string name="indicator_notebook_empty">Nie masz notatników.</string>
@@ -186,6 +190,8 @@
     <string name="action_insert_code">Wstaw kod</string>
     <string name="action_remove_all_checked_tasks">Fjern alle avmerkede oppgaver</string>
     <string name="indicator_note_date">Utworzono %1$s\nZmodyfikowano %2$s</string>
+    <string name="indicator_restored_notes">Przywrócono notatki</string>
+    <string name="indicator_restored_note">Przywrócono notatkę</string>
     <string name="indicator_archived_notes">Zarchiwizowano notatki</string>
     <string name="indicator_archive_note">Zarchiwizowano notatkę</string>
     <string name="indicator_moved_notes_to_bin">Przeniesiono notatki do kosza</string>
@@ -218,10 +224,15 @@
     <string name="message_not_valid_https">To nie jest poprawny adres HTTPS.</string>
     <string name="indicator_nextcloud_currently_logged_in_as">Jesteś zalogowany jako <b>%s</b>.</string>
     <string name="indicator_nextcloud_currently_not_logged_in">Nie jesteś zalogowany.</string>
+    <string name="action_nextcloud_authenticate">Autoryzuj</string>
+    <string name="indicator_offline_account">Konto lokalne</string>
     <string name="indicator_connecting">Łączenie…</string>
+    <string name="message_something_went_wrong">Coś poszło nie tak.</string>
+    <string name="message_server_connection_failed">Nie można połączyć się z serwerem. Sprawdź adres serwera i połączenie sieciowe.</string>
     <string name="message_invalid_credentials">Niepoprawne dane logowania.</string>
     <string name="message_logged_in_successfully">Zalogowano pomyślnie!</string>
     <string name="message_server_not_compatible">Wersja serwera nie jest kompatybilna z tą aplikacją.</string>
+    <string name="message_internet_not_available">Połączenie internetowe nie jest dostępne.</string>
     <string name="message_credentials_cannot_be_blank">Dane nie mogą być puste.</string>
     <string name="preference_nextcloud_clear_credentials">Wyczyść dane logowania i adres serwera</string>
     <string name="notification_media_play_pause">Play / Pauza</string>
@@ -255,6 +266,9 @@
         <item quantity="other">Zaznaczono %d znaczników</item>
     </plurals>
     <string name="preferences_cloud_service_files">Nośnik danych</string>
+    <string name="preferences_file_storage_info">Wybierz folder z pamięci lokalnej lub od dostawcy usług w chmurze.
+    Wszystkie notatki będą przechowywane jako pliki Markdown.
+  </string>
     <string name="preferences_file_storage_location">Miejsce przechowywania</string>
     <string name="preferences_file_storage_select">Wybierz lokalizację przechowywania</string>
     <string name="preferences_color_scheme_teal">Turkusowy</string>
@@ -289,5 +303,7 @@
     <string name="message_notes_not_installed">Aplikacja Notes nie jest zainstalowana w Twoim Nextcloud.</string>
     <string name="widget_description">Pokaż Twoje ostatnie notatki na ekranie głównym</string>
     <string name="action_new_note">Nowa notatka</string>
+    <string name="note_untitled">Bez tytułu</string>
+    <string name="tasks">zadania</string>
     <string name="widget_no_pinned_notes">Brak przypiętych notatek. Przypnij notatkę, aby zobaczyć ją w tym miejscu.</string>
 </resources>

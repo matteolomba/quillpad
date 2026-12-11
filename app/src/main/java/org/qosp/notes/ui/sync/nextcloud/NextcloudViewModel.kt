@@ -61,6 +61,12 @@ class NextcloudViewModel(
             BackendValidationResult.NotesNotInstalled -> AvailabilityStatus.Unavailable(
                 applicationContext.getString(R.string.message_notes_not_installed)
             )
+            BackendValidationResult.ConnectionError -> AvailabilityStatus.Unavailable(
+                applicationContext.getString(R.string.message_internet_not_available)
+            )
+            BackendValidationResult.UnexpectedError -> AvailabilityStatus.Unavailable(
+                applicationContext.getString(R.string.message_something_went_wrong)
+            )
         }
     }
     fun setURL(url: String) = viewModelScope.launch {

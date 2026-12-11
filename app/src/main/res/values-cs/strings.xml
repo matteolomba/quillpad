@@ -7,6 +7,7 @@
     <string name="nav_settings">Nastavení</string>
     <string name="nav_about">O aplikaci</string>
     <string name="nav_tags">Štítky</string>
+    <string name="nav_all_notes">Všechny poznámky</string>
     <string name="nav_notebooks">Zápisníky</string>
     <string name="nav_your_notebooks">Vaše Zápisníky</string>
     <!-- Preferences -->
@@ -79,9 +80,11 @@
 	<string name="preferences_header_syncing">Synchronizace</string>
     <string name="preferences_go_to_sync_settings">Nastavení synchronizace</string>
     <string name="preferences_currently_syncing_with">Aktuálně synchronizováno s %s</string>
+    <string name="preferences_currently_not_syncing">Aktuálně není synchronizováno</string>
     <string name="preferences_cloud_service">Služba pro synchronizaci</string>
     <string name="preferences_cloud_service_disabled">Vypnuto</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>
+    <string name="preferences_nextcloud_limited_features">Nezapomeňte, že Nextcloud Notes nepodporuje funkce jako štítky, přílohy, připomínky a další.</string>
     <string name="preferences_nextcloud_account">Účet Nextcloud</string>
     <string name="preferences_nextcloud_instance_url">Odkaz na Nextcloud</string>
     <string name="preferences_nextcloud_set_your_credentials">Zadej své přihlašovací údaje.</string>
@@ -145,6 +148,7 @@
     <string name="indicator_recorded_clip">Zvukové nahrávky</string>
     <!-- Notebooks -->
 	<string name="default_notebook">Ostatní</string>
+    <string name="notebooks_new_notebook">Nový zápisník</string>
     <string name="notebooks_hint_name">Jméno zápisníku</string>
     <string name="notebooks_unassigned">Žádný zápisník</string>
     <string name="indicator_notebook_empty">Nemáte žádný zápisník.</string>
@@ -203,6 +207,8 @@
     <string name="action_insert_code">Zdrojový kód</string>
     <string name="action_remove_all_checked_tasks">Odstranit vybrané úkoly</string>
     <string name="indicator_note_date">Vytvořeno %1$s\nNaposledy upraveno %2$s</string>
+    <string name="indicator_restored_notes">Obnovené poznámky</string>
+    <string name="indicator_restored_note">Obnovená poznámka</string>
     <string name="indicator_archived_notes">Poznámky archivovány</string>
     <string name="indicator_archive_note">Poznámka archivována</string>
     <string name="indicator_moved_notes_to_bin">Poznámky přesunuty do koše</string>
@@ -235,10 +241,15 @@
 	<string name="message_not_valid_https">Tohle není platná HTTPS adresa.</string>
     <string name="indicator_nextcloud_currently_logged_in_as">Jste přihlášeni jako <b>%s</b>.</string>
     <string name="indicator_nextcloud_currently_not_logged_in">Nejste přihlášeni.</string>
+    <string name="action_nextcloud_authenticate">Ověřit se</string>
+    <string name="indicator_offline_account">Offline účet</string>
     <string name="indicator_connecting">Připojování…</string>
+    <string name="message_something_went_wrong">Něco se nepovedlo.</string>
+    <string name="message_server_connection_failed">Nelze se připojit k serveru. Zkontrolujte adresu serveru a připojení k síti.</string>
     <string name="message_invalid_credentials">Nelze se ověřit u serveru z důvodu chybných přihlašovacích údajů.</string>
     <string name="message_logged_in_successfully">Přihlášení úspěšné!</string>
     <string name="message_server_not_compatible">Verze serveru není kompatibilní s touto aplikací.</string>
+    <string name="message_internet_not_available">Připojení k internetu není k dispozici.</string>
     <string name="message_credentials_cannot_be_blank">Přihlašovací údaje musí být vyplněné.</string>
     <string name="preference_nextcloud_clear_credentials">Vymazat přihlašovací údaje a URL</string>
     <string name="notification_media_play_pause">Přehrát / Pozastavit</string>

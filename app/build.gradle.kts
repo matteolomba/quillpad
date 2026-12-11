@@ -20,8 +20,8 @@ android {
         applicationId = "io.github.quillpad"
         minSdk = 24
         targetSdk = 37
-        versionCode = 55
-        versionName = "1.5.13"
+        versionCode = 59
+        versionName = "1.5.16"
 
         testInstrumentationRunner = "org.qosp.notes.TestRunner"
 
@@ -81,13 +81,13 @@ android {
             buildConfigField("boolean", "TESTLAB_BUILD", testLabBuild)
         }
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            optimization {
+                enable = true
+            }
             isCrunchPngs = false
             if (project.hasProperty("keystore")) {
                 signingConfig = signingConfigs.getByName("release")
             }
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             ndk {
                 debugSymbolLevel = "FULL"
             }
@@ -162,6 +162,7 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockk.android)
     testImplementation(libs.mockk.agent)
+    testImplementation(libs.robolectric)
     testImplementation(libs.roomTesting)
     testImplementation(libs.koin.test)
     testImplementation(libs.koin.test.junit4)
