@@ -13,11 +13,6 @@
                 android:icon="@drawable/ic_bin"
                 android:title="@string/nav_deleted"
                 android:orderInCategory="0"/>
-        <item
-                android:id="@+id/fragment_tags"
-                android:icon="@drawable/ic_tag"
-                android:title="@string/nav_tags"
-                android:orderInCategory="0"/>
     </group>
     <item
             android:id="@+id/menu_notebooks"
@@ -27,10 +22,6 @@
             <group
                     android:id="@+id/section_notebooks"
                     android:checkableBehavior="single">
-                <item
-                        android:id="@+id/fragment_manage_notebooks"
-                        android:icon="@drawable/ic_manage_notebooks"
-                        android:title="@string/nav_your_notebooks"/>
                 <item
                         android:id="@+id/nav_default_notebook"
                         android:icon="@drawable/ic_notebook"

@@ -119,6 +119,13 @@
                 app:iconSrc="@drawable/ic_pencil"/>
 
             <org.qosp.notes.ui.utils.views.PreferenceView
+                android:id="@+id/setting_dock_labels"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:text="@string/preferences_dock_labels"
+                app:iconSrc="@drawable/ic_notes"/>
+
+            <org.qosp.notes.ui.utils.views.PreferenceView
                 android:id="@+id/setting_default_editor_mode"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

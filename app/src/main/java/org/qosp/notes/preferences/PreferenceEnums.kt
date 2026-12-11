@@ -202,3 +202,8 @@ enum class TrustSelfSignedCertificate(override val nameResource: Int) : HasNameR
     },
     YES(R.string.yes),
 }
+
+enum class DockLabels(override val nameResource: Int) : HasNameResource, EnumPreference by key("dock_labels") {
+    YES(R.string.yes) { override val isDefault = true },
+    NO(R.string.no),
+}

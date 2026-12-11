@@ -8,6 +8,12 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 ## [Unreleased]
 
 ### Added
+- Navigazione unica: la dock (`layout_dock_nav.xml`) è ospitata da `MainActivity` e resta visibile su Note, taccuino, Taccuini, Tag, Archivio e Cestino, aggiornando la voce attiva a ogni cambio pagina; nascosta solo in editor, ricerca e selezione multipla. Il drawer contiene solo ciò che la dock non copre (Archivio, Cestino, singoli taccuini, Impostazioni, Informazioni)
+- Nuova opzione "Etichette nella barra di navigazione" (`DockLabels`): nasconde le etichette lasciando le icone centrate
+- L'azione Nuova della dock è ora unica in `MainActivity` e mantiene il contesto del taccuino corrente
+
+### Fixed
+- Cambio pagina dalla dock/drawer: `navigateTopLevel` con `popUpTo` e `singleTop`, niente back stack accumulato
 - WebDAV e SMB marcati "sperimentale" nella scelta provider e con avviso nella pagina sync (funzionamento invariato); Sync Hub indicato come backend consigliato
 - Chiusura spec: change `backend-sync-unico` verificata (16/16 task, test hub e migration verdi) e archiviata, spec `sync-hub-client` promossa nelle principali. Corrette tre derive tra spec M3 e codice: label dock (spec diceva 10px, codice 12sp via `ds_label_dock`), scala shape (spec diceva sheet 32/input 16, codice usa i token `ds_dimens`: dock 32dp, dialoghi 28dp, card 20dp, input 4dp), rimozione `BottomAppBar` (il menu `main_bottom.xml` non esiste più). Nessuna change attiva residua. Le 31 stringhe morte sono rimosse anche da tutte le traduzioni (210 occorrenze), altrimenti `lintVitalRelease` le rifiutava come `ExtraTranslation`
 - Provider di sincronizzazione Sync Hub (`CloudService.SYNC_HUB`): backend personale unico (`sync-hub`) con documenti versionati per nota, reminder, tag, taccuini, allegati (blob) e impostazioni; token per dispositivo, conflitti espliciti con snapshot locale, migrazione database v10 con identità stabili (uid) e coda outbox persistente

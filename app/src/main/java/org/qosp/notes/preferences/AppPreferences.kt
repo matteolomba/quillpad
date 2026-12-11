@@ -18,6 +18,7 @@ data class AppPreferences(
     val showDate: ShowDate = defaultOf(),
     val editorFontSize: FontSize = defaultOf(),
     val showFabChangeMode: ShowFabChangeMode = defaultOf(),
+    val dockLabels: DockLabels = defaultOf(),
     val groupNotesWithoutNotebook: GroupNotesWithoutNotebook = defaultOf(),
     val moveCheckedItems: MoveCheckedItems = defaultOf(),
     val defaultEditorMode: DefaultEditorMode = defaultOf(),

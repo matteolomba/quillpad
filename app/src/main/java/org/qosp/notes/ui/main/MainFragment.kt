@@ -1,25 +1,18 @@
 package org.qosp.notes.ui.main
 
-import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.isVisible
-import androidx.fragment.app.clearFragmentResult
-import androidx.fragment.app.setFragmentResultListener
-import androidx.lifecycle.lifecycleScope
-import androidx.navigation.NavController
 import androidx.navigation.NavDirections
 import androidx.navigation.fragment.FragmentNavigatorExtras
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.appbar.AppBarLayout
-import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.qosp.notes.R
 import org.qosp.notes.data.model.Attachment
@@ -27,17 +20,8 @@ import org.qosp.notes.databinding.FragmentMainBinding
 import org.qosp.notes.databinding.LayoutNoteBinding
 import org.qosp.notes.preferences.LayoutMode
 import org.qosp.notes.preferences.SortMethod
-import org.qosp.notes.ui.attachments.fromUri
 import org.qosp.notes.ui.common.AbstractNotesFragment
-import org.qosp.notes.ui.ds.DockNavHelper
-import org.qosp.notes.ui.recorder.RECORDED_ATTACHMENT
-import org.qosp.notes.ui.recorder.RECORD_CODE
-import org.qosp.notes.ui.recorder.RecordAudioDialog
-import org.qosp.notes.ui.utils.ChooseFilesContract
-import org.qosp.notes.ui.utils.TakePictureContract
-import org.qosp.notes.ui.utils.navigateTopLevel
 import org.qosp.notes.ui.utils.navigateSafely
-import org.qosp.notes.ui.utils.views.BottomSheet
 import org.qosp.notes.ui.utils.viewBinding
 
 open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
@@ -48,40 +32,16 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
 
     open val notebookId: Long? = null
 
-    private val chooseFileLauncher = registerForActivityResult(ChooseFilesContract) { uris ->
-        if (uris.isEmpty()) return@registerForActivityResult
 
-        val attachments = uris.map {
-            requireContext().contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            Attachment.fromUri(requireContext(), it)
-        }
-
-        goToEditor(
-            attachments = attachments,
-            sharedElement = binding.dockNewFab
-        )
-    }
-
-    private val takePhotoLauncher = registerForActivityResult(TakePictureContract) { saved ->
-        if (!saved) return@registerForActivityResult
-
-        activityModel.tempPhotoUri?.toString()?.let { path ->
-            goToEditor(
-                attachments = listOf(Attachment(Attachment.Type.IMAGE, path = path)),
-                sharedElement = binding.dockNewFab
-            )
-        }
-        activityModel.tempPhotoUri = null
-    }
 
     override val recyclerView: RecyclerView
         get() = binding.recyclerMain
     override val swipeRefreshLayout: SwipeRefreshLayout
         get() = binding.layoutSwipeRefresh
     override val snackbarLayout: View
-        get() = binding.dockNav
-    override val snackbarAnchor: View
-        get() = binding.dockNav
+        get() = binding.root
+    override val snackbarAnchor: View?
+        get() = (activity as? org.qosp.notes.ui.MainActivity)?.dockView
     override val emptyIndicator: View
         get() = binding.indicatorNotesEmpty
     override val appBarLayout: AppBarLayout
@@ -98,14 +58,7 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
         super.onViewCreated(view, savedInstanceState)
         model.initialize(notebookId)
 
-        setupDock()
-        setFragmentResultListener(RECORD_CODE) { s, bundle ->
-            val attachment = bundle.getParcelable<Attachment>(RECORDED_ATTACHMENT) ?: return@setFragmentResultListener
-            goToEditor(
-                attachments = listOf(attachment),
-                sharedElement = binding.dockNewFab
-            )
-        }
+
     }
 
     @Deprecated("Deprecated in Java")
@@ -162,7 +115,7 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
     override fun onSelectionChanged(selectedIds: List<Long>) {
         super.onSelectionChanged(selectedIds)
 
-        binding.dockNav.isVisible = selectedIds.isEmpty()
+        (activity as? org.qosp.notes.ui.MainActivity)?.setDockHiddenForSelection(selectedIds.isNotEmpty())
     }
 
     override fun onLayoutModeChanged() {
@@ -204,60 +157,6 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
         }
     }
 
-    private val destinationListener =
-        NavController.OnDestinationChangedListener { _, destination, _ -> updateDockSelection(destination.id) }
-
-    private fun setupDock() {
-        DockNavHelper.wire(
-            binding.dockNav,
-            onNotes = { goToDockDestination(R.id.fragment_main) },
-            onNotebooks = { goToDockDestination(R.id.fragment_manage_notebooks) },
-            onTags = { goToDockDestination(R.id.fragment_tags) },
-            onNew = { showCreateSheet() },
-        )
-        findNavController().addOnDestinationChangedListener(destinationListener)
-        updateDockSelection(findNavController().currentDestination?.id)
-    }
-
-    override fun onDestroyView() {
-        runCatching { findNavController().removeOnDestinationChangedListener(destinationListener) }
-        super.onDestroyView()
-    }
-
-    private fun goToDockDestination(destinationId: Int) {
-        if (findNavController().currentDestination?.id != destinationId) {
-            findNavController().navigateTopLevel(destinationId)
-        }
-    }
-
-    private fun updateDockSelection(destinationId: Int?) {
-        DockNavHelper.updateSelection(binding.dockNav, DockNavHelper.selectionFor(destinationId ?: 0))
-    }
-
-    private fun showCreateSheet() {
-        BottomSheet.show(getString(R.string.action_new_note), parentFragmentManager) {
-            action(R.string.action_new_note, R.drawable.ic_add) {
-                goToEditor(sharedElement = binding.dockNewFab)
-            }
-            action(R.string.action_create_list, R.drawable.ic_box_checked_outline) {
-                goToEditor(isList = true, sharedElement = binding.dockNewFab)
-            }
-            action(R.string.action_attach_files, R.drawable.ic_file) {
-                chooseFileLauncher.launch(null)
-            }
-            action(R.string.action_take_photo, R.drawable.ic_camera) {
-                lifecycleScope.launch {
-                    runCatching {
-                        takePhotoLauncher.launch(activityModel.createImageFile())
-                    }.getOrElse { Log.e(TAG, "Cannot launch camera app", it) }
-                }
-            }
-            action(R.string.action_record_audio, R.drawable.ic_microphone) {
-                clearFragmentResult(RECORD_CODE)
-                RecordAudioDialog().show(parentFragmentManager, null)
-            }
-        }
-    }
 
     private fun setLayoutChangeActionIcon() {
         mainMenu?.findItem(R.id.action_layout_mode)?.apply {

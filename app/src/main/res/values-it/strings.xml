@@ -265,6 +265,7 @@
     <string name="preferences_font_size">Dimensione carattere editor di testo/visualizzazione</string>
     <string name="preferences_font_size_default">Predefinito</string>
     <string name="preferences_show_fab_change_mode">Posizione del pulsante Modifica/Visualizza nota</string>
+    <string name="preferences_dock_labels">Etichette nella barra di navigazione</string>
     <string name="preferences_fab">Pulsante fluttuante</string>
     <string name="preferences_top_bar">Barra superiore</string>
     <string name="preferences_move_checked_items">Sposta gli elementi selezionati/non selezionati negli elenchi</string>

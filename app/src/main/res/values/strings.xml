@@ -69,6 +69,7 @@
     <string name="preferences_font_size_fifty" translatable="false">50</string>
 
     <string name="preferences_show_fab_change_mode">Edit/View note button position</string>
+    <string name="preferences_dock_labels">Labels in the navigation bar</string>
     <string name="preferences_fab">Floating button</string>
     <string name="preferences_top_bar">Top bar</string>
 

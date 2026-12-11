@@ -56,6 +56,7 @@ class PreferenceRepository(
                     syncPaused = prefs.getEnum(),
                     newNotesSyncable = prefs.getEnum(),
                     webDavTrustMode = prefs.getEnum(),
+                    dockLabels = prefs.getEnum(),
                 )
             }
     }

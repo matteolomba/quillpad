@@ -10,14 +10,28 @@
         android:fitsSystemWindows="true"
         tools:openDrawer="start">
 
-    <androidx.fragment.app.FragmentContainerView
-            android:id="@+id/nav_host_fragment"
-            android:name="androidx.navigation.fragment.NavHostFragment"
+    <!-- One navigation bar for every page: hosted here, never duplicated in
+         fragments. The nav host shrinks above it instead of hiding content. -->
+    <LinearLayout
+            android:id="@+id/root_content"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:fitsSystemWindows="true"
-            app:navGraph="@navigation/nav_graph"
-            app:defaultNavHost="true"/>
+            android:orientation="vertical">
+
+        <androidx.fragment.app.FragmentContainerView
+                android:id="@+id/nav_host_fragment"
+                android:name="androidx.navigation.fragment.NavHostFragment"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:fitsSystemWindows="true"
+                app:navGraph="@navigation/nav_graph"
+                app:defaultNavHost="true"/>
+
+        <include
+                android:id="@+id/dock_nav"
+                layout="@layout/layout_dock_nav"/>
+    </LinearLayout>
 
     <com.google.android.material.navigation.NavigationView
             android:id="@+id/navigation_view"

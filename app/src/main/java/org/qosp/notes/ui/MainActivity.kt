@@ -4,6 +4,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
+import android.view.ViewGroup
 import androidx.activity.addCallback
 import androidx.appcompat.widget.AppCompatImageButton
 import androidx.appcompat.widget.AppCompatTextView
@@ -15,12 +17,16 @@ import androidx.core.view.children
 import androidx.core.view.get
 import androidx.core.view.isVisible
 import androidx.core.view.size
+import androidx.core.view.updateLayoutParams
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.lifecycle.Lifecycle
+import androidx.fragment.app.clearFragmentResult
+import androidx.fragment.app.setFragmentResultListener
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavDeepLinkBuilder
+import androidx.navigation.fragment.FragmentNavigatorExtras
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.navigateUp
@@ -45,24 +51,60 @@ import org.qosp.notes.data.sync.fs.toFriendlyString
 import org.qosp.notes.data.sync.nextcloud.NextcloudConfig
 import org.qosp.notes.databinding.ActivityMainBinding
 import org.qosp.notes.preferences.CloudService
+import org.qosp.notes.preferences.DockLabels
 import org.qosp.notes.preferences.SortNavdrawerNotebooksMethod
 import org.qosp.notes.ui.attachments.fromUri
 import org.qosp.notes.ui.utils.closeAndThen
 import org.qosp.notes.ui.utils.collect
 import org.qosp.notes.ui.utils.hideKeyboard
+import org.qosp.notes.ui.ds.DockNavHelper
+import org.qosp.notes.ui.recorder.RECORD_CODE
+import org.qosp.notes.ui.recorder.RECORDED_ATTACHMENT
+import org.qosp.notes.ui.recorder.RecordAudioDialog
+import org.qosp.notes.ui.utils.ChooseFilesContract
+import org.qosp.notes.ui.utils.TakePictureContract
+import org.qosp.notes.ui.utils.views.BottomSheet
 import org.qosp.notes.ui.utils.navigateSafely
 import org.qosp.notes.ui.utils.navigateTopLevel
 import org.qosp.notes.ui.widget.WidgetUpdateHelper
 
 class MainActivity : BaseActivity() {
-
     lateinit var appBarConfiguration: AppBarConfiguration
     lateinit var navController: NavController
+
+    private val TAG = "MainActivity"
 
     private lateinit var binding: ActivityMainBinding
     private val activityModel: ActivityViewModel by viewModel()
     private val backendProvider by inject<BackendProvider>()
     private val syncStatusTracker by inject<SyncStatusTracker>()
+
+    /** Pages that show the dock: the six main sections, never editor/search. */
+    private val dockDestinations = setOf(
+        R.id.fragment_main,
+        R.id.fragment_notebook,
+        R.id.fragment_archive,
+        R.id.fragment_deleted,
+        R.id.fragment_tags,
+        R.id.fragment_manage_notebooks,
+    )
+
+    private val chooseFileLauncher = registerForActivityResult(ChooseFilesContract) { uris ->
+        if (uris.isEmpty()) return@registerForActivityResult
+        val attachments = uris.map {
+            contentResolver.takePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            Attachment.fromUri(this, it)
+        }
+        goToNewNoteEditor(attachments = attachments)
+    }
+
+    private val takePhotoLauncher = registerForActivityResult(TakePictureContract) { saved ->
+        if (!saved) return@registerForActivityResult
+        activityModel.tempPhotoUri?.toString()?.let { path ->
+            goToNewNoteEditor(attachments = listOf(Attachment(Attachment.Type.IMAGE, path = path)))
+        }
+        activityModel.tempPhotoUri = null
+    }
     private val topLevelMenu get() = binding.navigationView.menu
     private val notebooksMenu get() = topLevelMenu.findItem(R.id.menu_notebooks).subMenu
 
@@ -105,6 +147,8 @@ class MainActivity : BaseActivity() {
             insets
         }
 
+        setupDock()
+        setupDockInsets()
         setupDrawerHeader()
 
         WidgetUpdateHelper.updateAllWidgets(this)
@@ -119,6 +163,118 @@ class MainActivity : BaseActivity() {
                 moveTaskToBack(true)
             }
         }
+    }
+
+    /** The single navigation bar, hosted here so every page shares one instance. */
+    val dockView: android.view.View
+        get() = binding.dockNav.root
+
+    private var dockHiddenForSelection = false
+
+    private fun setupDock() {
+        DockNavHelper.wire(
+            dockView,
+            onNotes = { goToDockDestination(R.id.fragment_main) },
+            onNotebooks = { goToDockDestination(R.id.fragment_manage_notebooks) },
+            onTags = { goToDockDestination(R.id.fragment_tags) },
+            onNew = { showCreateSheet() },
+        )
+        supportFragmentManager.setFragmentResultListener(RECORD_CODE, this) { _, bundle ->
+            val attachment = bundle.getParcelable<Attachment>(RECORDED_ATTACHMENT)
+                ?: return@setFragmentResultListener
+            goToNewNoteEditor(attachments = listOf(attachment))
+        }
+        lifecycleScope.launch {
+            preferenceRepository.get<DockLabels>().collect { pref ->
+                val showLabels = pref == DockLabels.YES
+                binding.dockNav.dockLabelNotes.isVisible = showLabels
+                binding.dockNav.dockLabelNotebooks.isVisible = showLabels
+                binding.dockNav.dockLabelTags.isVisible = showLabels
+                binding.dockNav.dockLabelNew.isVisible = showLabels
+            }
+        }
+    }
+
+    /** Keep the pill above the system navigation bar (3-button nav is tall). */
+    private fun setupDockInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.rootContent) { _, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val marginPx = (16 * resources.displayMetrics.density).toInt() + bars.bottom
+            binding.dockNav.root.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                bottomMargin = marginPx
+            }
+            insets
+        }
+    }
+
+    private fun goToDockDestination(destinationId: Int) {
+        if (navController.currentDestination?.id != destinationId) {
+            navController.navigateTopLevel(destinationId)
+        }
+    }
+
+    private fun updateDock(destinationId: Int) {
+        binding.dockNav.root.isVisible = !dockHiddenForSelection && destinationId in dockDestinations
+        DockNavHelper.updateSelection(binding.dockNav.root, DockNavHelper.selectionFor(destinationId))
+    }
+
+    /** Selection mode (multi-select in the lists) hides the dock, as before. */
+    fun setDockHiddenForSelection(hidden: Boolean) {
+        dockHiddenForSelection = hidden
+        binding.dockNav.root.isVisible =
+            !hidden && navController.currentDestination?.id in dockDestinations
+    }
+
+    private fun showCreateSheet() {
+        BottomSheet.show(getString(R.string.action_new_note), supportFragmentManager) {
+            action(R.string.action_new_note, R.drawable.ic_add) {
+                goToNewNoteEditor()
+            }
+            action(R.string.action_create_list, R.drawable.ic_box_checked_outline) {
+                goToNewNoteEditor(isList = true)
+            }
+            action(R.string.action_attach_files, R.drawable.ic_file) {
+                chooseFileLauncher.launch(null)
+            }
+            action(R.string.action_take_photo, R.drawable.ic_camera) {
+                lifecycleScope.launch {
+                    runCatching {
+                        activityModel.createImageFile()?.let { takePhotoLauncher.launch(it) }
+                    }.getOrElse { Log.e(TAG, "Cannot launch camera app", it) }
+                }
+            }
+            action(R.string.action_record_audio, R.drawable.ic_microphone) {
+                clearFragmentResult(RECORD_CODE)
+                RecordAudioDialog().show(supportFragmentManager, null)
+            }
+        }
+    }
+
+    /**
+     * Opens the editor for a new note. The destination is reached by id (no
+     * per-page action), and the notebook context comes from the current entry,
+     * so creating from inside a notebook still files the note there.
+     */
+    private fun goToNewNoteEditor(
+        attachments: List<Attachment> = emptyList(),
+        isList: Boolean = false,
+    ) {
+        val notebookId = navController.currentBackStackEntry?.arguments?.getLong("notebookId", 0L) ?: 0L
+        val args = bundleOf(
+            "transitionName" to "editor_create",
+            "noteId" to 0L,
+            "newNoteIsList" to isList,
+            "newNoteNotebookId" to notebookId,
+            "newNoteAttachments" to attachments.toTypedArray(),
+        )
+        navController.navigate(
+            R.id.fragment_editor,
+            args,
+            null,
+            FragmentNavigatorExtras(dockView.findViewById<android.view.View>(R.id.dock_new_fab) to "editor_create"),
+        )
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -486,6 +642,7 @@ class MainActivity : BaseActivity() {
         navController.addOnDestinationChangedListener { controller, destination, arguments ->
             currentFocus?.hideKeyboard()
             selectCurrentDestinationMenuItem(destination.id, arguments)
+            updateDock(destination.id)
 
             setDrawerEnabled(destination.id != R.id.fragment_editor)
         }

@@ -49,21 +49,6 @@ Curvature, righe e colori SHALL vivere in token unici: `ds_dimens` (raggi card/d
 - **WHEN** si aggiunge un componente (card, riga, dialog, icona)
 - **THEN** riusa `ds_dimens` e ruoli M3 esistenti, icone outlined 1.8 con `colorControlNormal`
 
-### Requirement: M3 Single Navigation
-
-La navbar inferiore SHALL essere una sola (`DockNavHelper` nel dock) e SHALL essere una scorciatoia della home. Il drawer SHALL restare la navigazione completa: ogni destinazione di primo livello raggiungibile anche quando il dock non è visibile (Archivio, Cestino, Taccuini, Tag, Impostazioni, Informazioni). Report sync SHALL stare in fondo alla nota, mai in alto.
-
-#### Scenario: Navigazione coerente
-
-- **WHEN** si naviga tra Note, Taccuini, Tag e Impostazioni, e si apre il drawer da una pagina senza dock
-- **THEN** una sola evidenziazione attiva nel dock quando è visibile, nessuna destinazione irraggiungibile dal drawer, stato sync visibile in fondo alla nota
-
-
-#### Scenario: Credenziali e slider sync
-
-- **WHEN** si compilano URL/credenziali e si muove lo slider dimensione testo
-- **THEN** focus miele, errori terracotta con messaggio, valore slider sempre visibile, salvataggi invariati
-
 ### Requirement: Single Field Credential Dialog
 
 I dialoghi a singolo campo per credenziali e valori di sync (username, password e analoghi) SHALL passare da un unico componente parametrizzato (titolo, hint, valore iniziale, variante password, validazione, callback di salvataggio). La password SHALL non essere mai precompilata né restare nel campo dopo la chiusura. Nessuna classe duplicata per provider.

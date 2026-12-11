@@ -11,7 +11,6 @@ import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import org.qosp.notes.R
 import org.qosp.notes.databinding.FragmentSettingsBinding
 import org.qosp.notes.preferences.AppPreferences
-import org.qosp.notes.preferences.CloudService
 import org.qosp.notes.preferences.DarkThemeMode
 import org.qosp.notes.preferences.DateFormat
 import org.qosp.notes.preferences.LayoutMode
@@ -64,6 +63,7 @@ class SettingsFragment : BaseFragment(resId = R.layout.fragment_settings) {
         setupShowDateListener()
         setupShowFontSizeListener()
         setupShowFabChangeModeListener()
+        setupDockLabelsListener()
         setupDefaultEditorModeListener()
         setupDateFormatListener()
         setupTimeFormatListener()
@@ -105,6 +105,7 @@ class SettingsFragment : BaseFragment(resId = R.layout.fragment_settings) {
                 binding.settingShowDate.subText = getString(showDate.nameResource)
                 binding.settingFontSize.subText = getString(editorFontSize.nameResource)
                 binding.settingShowFab.subText = getString(showFabChangeMode.nameResource)
+                binding.settingDockLabels.subText = getString(dockLabels.nameResource)
                 binding.settingDefaultEditorMode.subText = getString(defaultEditorMode.nameResource)
                 with(DateTimeFormatter.ofPattern(getString(dateFormat.patternResource))) {
                     binding.settingDateFormat.subText = format(LocalDate.now())
@@ -232,6 +233,12 @@ class SettingsFragment : BaseFragment(resId = R.layout.fragment_settings) {
 
     private fun setupShowFabChangeModeListener() = binding.settingShowFab.setOnClickListener {
         showPreferenceDialog(R.string.preferences_show_fab_change_mode, appPreferences.showFabChangeMode) { selected ->
+            model.setPreference(selected)
+        }
+    }
+
+    private fun setupDockLabelsListener() = binding.settingDockLabels.setOnClickListener {
+        showPreferenceDialog(R.string.preferences_dock_labels, appPreferences.dockLabels) { selected ->
             model.setPreference(selected)
         }
     }
