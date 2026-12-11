@@ -8,6 +8,8 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 ## [Unreleased]
 
 ### Added
+- Navigazione SPA: tutte le pagine aperte da dock o drawer (Taccuini, Tag, Impostazioni, Informazioni inclusi) sono di primo livello, quindi l'app bar mostra il menu del drawer invece della freccia indietro; il tasto indietro su una pagina principale apre il drawer (sulla home esce)
+- Le impostazioni di sincronizzazione tornano dentro la pagina Impostazioni come sezione (`SyncSettingsFragment` in `fragment_sync_section.xml`): rimossi la pagina separata, la riga dedicata e il bottone sync nell'header del drawer
 - Navigazione unica: la dock (`layout_dock_nav.xml`) è ospitata da `MainActivity` e resta visibile su Note, taccuino, Taccuini, Tag, Archivio e Cestino, aggiornando la voce attiva a ogni cambio pagina; nascosta solo in editor, ricerca e selezione multipla. Il drawer contiene solo ciò che la dock non copre (Archivio, Cestino, singoli taccuini, Impostazioni, Informazioni)
 - Nuova opzione "Etichette nella barra di navigazione" (`DockLabels`): nasconde le etichette lasciando le icone centrate
 - L'azione Nuova della dock è ora unica in `MainActivity` e mantiene il contesto del taccuino corrente

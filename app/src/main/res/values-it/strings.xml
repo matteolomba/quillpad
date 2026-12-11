@@ -57,8 +57,6 @@
     <string name="preferences_backup_strategy_keep_info">Solo descrizione e percorso locale</string>
     <string name="preferences_backup_strategy_keep_nothing">Non eseguire il backup degli allegati</string>
     <string name="preferences_header_syncing">Sincronizzazione</string>
-    <string name="preferences_go_to_sync_settings">Vai alle impostazioni di sincronizzazione</string>
-    <string name="preferences_currently_syncing_with">Attualmente sincronizzato con %s</string>
     <string name="preferences_cloud_service">Servizio di sincronizzazione</string>
     <string name="preferences_cloud_service_disabled">Disabilitato</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>

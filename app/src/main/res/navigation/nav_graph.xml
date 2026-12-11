@@ -134,15 +134,7 @@
             android:id="@+id/fragment_settings"
             android:name="org.qosp.notes.ui.settings.SettingsFragment"
             android:layout="@layout/fragment_settings">
-        <action
-                android:id="@+id/action_settings_to_sync"
-                app:destination="@id/fragment_sync_settings"/>
     </fragment>
-
-    <fragment
-            android:id="@+id/fragment_sync_settings"
-            android:name="org.qosp.notes.ui.sync.SyncSettingsFragment"
-            android:layout="@layout/fragment_sync_settings"/>
 
     <fragment
             android:id="@+id/fragment_search"

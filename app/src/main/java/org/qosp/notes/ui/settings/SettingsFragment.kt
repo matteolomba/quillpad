@@ -5,7 +5,6 @@ import android.view.View
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.Toolbar
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.fragment.findNavController
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import org.qosp.notes.R
@@ -20,7 +19,6 @@ import org.qosp.notes.ui.MainActivity
 import org.qosp.notes.ui.common.BaseFragment
 import org.qosp.notes.ui.utils.RestoreNotesContract
 import org.qosp.notes.ui.utils.collect
-import org.qosp.notes.ui.utils.navigateSafely
 import org.qosp.notes.ui.utils.liftAppBarOnScroll
 import org.qosp.notes.ui.utils.viewBinding
 import java.time.LocalDate
@@ -67,7 +65,6 @@ class SettingsFragment : BaseFragment(resId = R.layout.fragment_settings) {
         setupDefaultEditorModeListener()
         setupDateFormatListener()
         setupTimeFormatListener()
-        setupGoToSyncListener()
 
         binding.scrollView.liftAppBarOnScroll(
             binding.layoutAppBar.appBar,
@@ -121,10 +118,6 @@ class SettingsFragment : BaseFragment(resId = R.layout.fragment_settings) {
 
             }
         }
-    }
-
-    private fun setupGoToSyncListener() = binding.settingGoToSyncSettings.setOnClickListener {
-        findNavController().navigateSafely(SettingsFragmentDirections.actionSettingsToSync())
     }
 
     private fun setupColorSchemeListener() = binding.settingColorScheme.setOnClickListener {

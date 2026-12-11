@@ -58,8 +58,6 @@
     <string name="preferences_backup_strategy_keep_info">Kopiuj jedynie opis i ścieżkę lokalną</string>
     <string name="preferences_backup_strategy_keep_nothing">Nie kopiuj załączników</string>
     <string name="preferences_header_syncing">Synchronizacja</string>
-    <string name="preferences_go_to_sync_settings">Przejdź do ustawień synchronizacji</string>
-    <string name="preferences_currently_syncing_with">Aktualnie synchronizuje z %s</string>
     <string name="preferences_cloud_service">Usługa synchronizacji</string>
     <string name="preferences_cloud_service_disabled">Wyłączona</string>
     <string name="preferences_cloud_service_nextcloud">Nextchmury</string>

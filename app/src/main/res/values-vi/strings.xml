@@ -77,8 +77,6 @@
     <string name="preferences_backup_strategy_keep_nothing">Không sao lưu tệp đính kèm</string>
     <!-- Preferences / Syncing -->
     <string name="preferences_header_syncing">Đang đồng bộ hóa</string>
-    <string name="preferences_go_to_sync_settings">Đi tới cài đặt đồng bộ hóa</string>
-    <string name="preferences_currently_syncing_with">Hiện đang đồng bộ hóa với %s</string>
     <string name="preferences_cloud_service">Dịch vụ đồng bộ hóa</string>
     <string name="preferences_cloud_service_disabled">Đã tắt</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>

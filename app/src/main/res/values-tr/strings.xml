@@ -88,8 +88,6 @@
     <string name="preferences_backup_strategy_keep_nothing">Ekleri yedekleme</string>
     <!-- Preferences / Syncing -->
     <string name="preferences_header_syncing">Senkronizasyon</string>
-    <string name="preferences_go_to_sync_settings">Senkronizasyon ayarlarına git</string>
-    <string name="preferences_currently_syncing_with">Şu anda %s ile senkronize ediliyor</string>
     <string name="preferences_cloud_service">Senkronizasyon servisi</string>
     <string name="preferences_cloud_service_disabled">Devre dışı</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>

@@ -77,8 +77,6 @@
     <string name="preferences_backup_strategy_keep_nothing">Nezálohovat přílohy</string>
     <!-- Preferences / Syncing -->
 	<string name="preferences_header_syncing">Synchronizace</string>
-    <string name="preferences_go_to_sync_settings">Nastavení synchronizace</string>
-    <string name="preferences_currently_syncing_with">Aktuálně synchronizováno s %s</string>
     <string name="preferences_cloud_service">Služba pro synchronizaci</string>
     <string name="preferences_cloud_service_disabled">Vypnuto</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>

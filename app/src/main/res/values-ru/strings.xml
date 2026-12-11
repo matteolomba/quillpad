@@ -60,8 +60,6 @@
     <string name="preferences_backup_strategy_keep_info">Только описание и путь для рез.копии</string>
     <string name="preferences_backup_strategy_keep_nothing">Не резервировать вложения</string>
     <string name="preferences_header_syncing">Синхронизация</string>
-    <string name="preferences_go_to_sync_settings">Настройки синхронизации</string>
-    <string name="preferences_currently_syncing_with">Синхронизируемся с %s</string>
     <string name="preferences_cloud_service">Служба синхронизации</string>
     <string name="preferences_cloud_service_disabled">Отключена</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>

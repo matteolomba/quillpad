@@ -61,8 +61,6 @@
     <string name="preferences_backup_strategy_keep_info">Sauvegarder la description et le chemin d\'accès local</string>
     <string name="preferences_backup_strategy_keep_nothing">Ne pas sauvegarder les pièces jointes</string>
     <string name="preferences_header_syncing">Synchronisation</string>
-    <string name="preferences_go_to_sync_settings">Paramètres de synchronisation</string>
-    <string name="preferences_currently_syncing_with">Synchronisation avec %s</string>
     <string name="preferences_cloud_service">Service de synchronisation</string>
     <string name="preferences_cloud_service_disabled">Désactivé</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>

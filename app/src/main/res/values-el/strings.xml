@@ -54,8 +54,6 @@
     <string name="preferences_backup_strategy_keep_info">Αποθήκευση μόνο της περιγραφής και της διεύθυνσης του αρχείου</string>
     <string name="preferences_backup_strategy_keep_nothing">Να μην αποθηκεύονται</string>
     <string name="preferences_header_syncing">Συγχρονισμός</string>
-    <string name="preferences_go_to_sync_settings">Πήγαινε στις ρυθμίσεις συγχρονισμού</string>
-    <string name="preferences_currently_syncing_with">Γίνεται συγχρονισμός με %s</string>
     <string name="preferences_cloud_service">Υπηρεσία συγχρονισμού</string>
     <string name="preferences_cloud_service_disabled">Απενεργοποιημένη</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>

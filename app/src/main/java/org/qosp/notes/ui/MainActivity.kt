@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.util.Log
 import android.view.ViewGroup
 import androidx.activity.addCallback
-import androidx.appcompat.widget.AppCompatImageButton
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.os.bundleOf
 import androidx.core.view.GravityCompat
@@ -64,7 +63,6 @@ import org.qosp.notes.ui.recorder.RecordAudioDialog
 import org.qosp.notes.ui.utils.ChooseFilesContract
 import org.qosp.notes.ui.utils.TakePictureContract
 import org.qosp.notes.ui.utils.views.BottomSheet
-import org.qosp.notes.ui.utils.navigateSafely
 import org.qosp.notes.ui.utils.navigateTopLevel
 import org.qosp.notes.ui.widget.WidgetUpdateHelper
 
@@ -108,20 +106,24 @@ class MainActivity : BaseActivity() {
     private val topLevelMenu get() = binding.navigationView.menu
     private val notebooksMenu get() = topLevelMenu.findItem(R.id.menu_notebooks).subMenu
 
+    /**
+     * Everything the dock or the drawer opens directly is top-level: the app bar
+     * shows the drawer indicator, never a `<` back arrow. Only the editor and
+     * the search screen are hierarchical details.
+     */
     private val primaryDestinations = setOf(
         R.id.fragment_main,
         R.id.fragment_archive,
         R.id.fragment_deleted,
-        R.id.fragment_notebook
+        R.id.fragment_notebook,
+        R.id.fragment_tags,
+        R.id.fragment_manage_notebooks,
+        R.id.fragment_settings,
+        R.id.fragment_about,
     )
     private val secondaryDestinations = setOf(
-        R.id.fragment_about,
         R.id.fragment_editor,
-        R.id.fragment_manage_notebooks,
         R.id.fragment_search,
-        R.id.fragment_settings,
-        R.id.fragment_sync_settings,
-        R.id.fragment_tags,
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -155,12 +157,17 @@ class MainActivity : BaseActivity() {
         if (intent != null) handleIntent(intent)
 
         onBackPressedDispatcher.addCallback(this) {
-            if (binding.drawer.isDrawerOpen(GravityCompat.START)) {
-                binding.drawer.closeDrawer(GravityCompat.START)
-            } else if (navController.previousBackStackEntry != null) {
-                navController.popBackStack()
-            } else {
-                moveTaskToBack(true)
+            when {
+                binding.drawer.isDrawerOpen(GravityCompat.START) ->
+                    binding.drawer.closeDrawer(GravityCompat.START)
+                // SPA behaviour: back on a main page reveals the navigation drawer,
+                // except on home where it would trap the user in an open/close loop.
+                navController.currentDestination?.id in primaryDestinations &&
+                    navController.currentDestination?.id != navController.graph.startDestinationId ->
+                    binding.drawer.openDrawer(GravityCompat.START)
+                navController.previousBackStackEntry != null ->
+                    navController.popBackStack()
+                else -> moveTaskToBack(true)
             }
         }
     }
@@ -415,8 +422,6 @@ class MainActivity : BaseActivity() {
 
     private fun setupDrawerHeader() {
         val header = binding.navigationView.getHeaderView(0)
-        val syncSettingsButton =
-            header.findViewById<AppCompatImageButton>(R.id.button_sync_settings)
         val textViewUsername = header.findViewById<AppCompatTextView>(R.id.text_view_username)
         val textViewProvider = header.findViewById<AppCompatTextView>(R.id.text_view_provider)
         val textViewSyncStatus = header.findViewById<AppCompatTextView>(R.id.text_view_sync_status)
@@ -426,11 +431,6 @@ class MainActivity : BaseActivity() {
             WindowInsetsCompat.CONSUMED
         }
 
-        syncSettingsButton.setOnClickListener {
-            binding.drawer.closeAndThen {
-                navController.navigateSafely(R.id.fragment_sync_settings)
-            }
-        }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 syncStatusTracker.overview.collect { overview ->
@@ -522,7 +522,6 @@ class MainActivity : BaseActivity() {
         val destinationId =
             when (val id = destinationId ?: navController.currentDestination?.id ?: return) {
                 R.id.fragment_search -> R.id.fragment_main
-                R.id.fragment_sync_settings -> R.id.fragment_settings
                 else -> id
             }
 

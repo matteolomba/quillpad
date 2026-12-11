@@ -57,8 +57,6 @@
     <string name="preferences_backup_strategy_keep_info">Guardar sólo la descripción y la ruta local</string>
     <string name="preferences_backup_strategy_keep_nothing">No guardar los adjuntos</string>
     <string name="preferences_header_syncing">Sincronización</string>
-    <string name="preferences_go_to_sync_settings">Ir a ajustes de sincronización</string>
-    <string name="preferences_currently_syncing_with">Sincronizando actualmente con %s</string>
     <string name="preferences_cloud_service">Servicio de sincronización</string>
     <string name="preferences_cloud_service_disabled">Deshabilitado</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>

@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
@@ -19,7 +18,7 @@ import org.qosp.notes.R
 import org.qosp.notes.data.sync.core.AvailabilityStatus
 import org.qosp.notes.data.sync.core.SyncSettingsIo
 import org.qosp.notes.data.sync.fs.toFriendlyString
-import org.qosp.notes.databinding.FragmentSyncSettingsBinding
+import org.qosp.notes.databinding.FragmentSyncSectionBinding
 import org.qosp.notes.preferences.AppPreferences
 import org.qosp.notes.preferences.BackgroundSync
 import org.qosp.notes.preferences.CloudService
@@ -47,11 +46,11 @@ import org.qosp.notes.ui.sync.hub.SyncHubViewModel
 import org.qosp.notes.ui.utils.ConnectionManager
 import org.qosp.notes.ui.utils.StorageLocationContract
 import org.qosp.notes.ui.utils.collect
-import org.qosp.notes.ui.utils.liftAppBarOnScroll
 import org.qosp.notes.ui.utils.viewBinding
 
-class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
-    private val binding by viewBinding(FragmentSyncSettingsBinding::bind)
+/** Sync section embedded at the bottom of the Settings page. */
+class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_section) {
+    private val binding by viewBinding(FragmentSyncSectionBinding::bind)
     private val model: SettingsViewModel by activityViewModel()
     private val nextcloudModel: NextcloudViewModel by activityViewModel()
     private val webDavModel: WebDavViewModel by activityViewModel()
@@ -75,10 +74,9 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
     private var syncSsids = ""
 
     override val hasMenu = false
-    override val toolbar: Toolbar
-        get() = binding.layoutAppBar.toolbar
-    override val toolbarTitle: String
-        get() = getString(R.string.preferences_header_syncing)
+
+    /** The host Settings page owns the app bar; this section only fills its body. */
+    override fun setupToolbar() = Unit
 
     private val ssidPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { openSsidDialog() }
@@ -186,10 +184,6 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_settings) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.scrollView.liftAppBarOnScroll(
-            binding.layoutAppBar.appBar,
-            requireContext().resources.getDimension(R.dimen.app_bar_elevation)
-        )
         setupPreferenceObservers()
         setupSyncSection()
     }

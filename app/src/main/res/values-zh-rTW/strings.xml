@@ -77,8 +77,6 @@
     <string name="preferences_backup_strategy_keep_nothing">不備份附件</string>
     <!-- Preferences / Syncing 偏好 / 同步-->
     <string name="preferences_header_syncing">同步</string>
-    <string name="preferences_go_to_sync_settings">移到同步設置</string>
-    <string name="preferences_currently_syncing_with">目前正在與 %s 同步</string>
     <string name="preferences_cloud_service">同步服務</string>
     <string name="preferences_cloud_service_disabled">停用</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>

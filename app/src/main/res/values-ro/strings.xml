@@ -110,8 +110,6 @@
 
     <!-- Preferences / Syncing -->
     <string name="preferences_header_syncing">Sincronizare</string>
-    <string name="preferences_go_to_sync_settings">Mergi la setările de sincronizare</string>
-    <string name="preferences_currently_syncing_with">Sincronizare curentă cu %s</string>
     <string name="preferences_cloud_service">Serviciu sincronizare</string>
     <string name="preferences_cloud_service_disabled">Dezactivat</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>

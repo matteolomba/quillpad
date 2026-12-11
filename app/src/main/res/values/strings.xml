@@ -110,8 +110,6 @@
 
     <!-- Preferences / Syncing -->
     <string name="preferences_header_syncing">Syncing</string>
-    <string name="preferences_go_to_sync_settings">Go to sync settings</string>
-    <string name="preferences_currently_syncing_with">Currently syncing with %s</string>
     <string name="preferences_cloud_service">Syncing service</string>
     <string name="preferences_cloud_service_disabled">Disabled</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>

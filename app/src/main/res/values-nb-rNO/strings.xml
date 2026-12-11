@@ -60,8 +60,6 @@
     <string name="preferences_backup_strategy_keep_info">Kun sikkerhetskopier beskrivelse og lokal sti</string>
     <string name="preferences_backup_strategy_keep_nothing">Ikke sikkerhetskopier vedlegg</string>
     <string name="preferences_header_syncing">Synkronisering</string>
-    <string name="preferences_go_to_sync_settings">Åpne synkroniseringsinnstillingene</string>
-    <string name="preferences_currently_syncing_with">Synkroniserer nå med %s</string>
     <string name="preferences_cloud_service">Synkroniseringstjeneste</string>
     <string name="preferences_cloud_service_disabled">Avskrudd</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>

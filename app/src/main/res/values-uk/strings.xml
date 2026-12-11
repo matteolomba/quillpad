@@ -60,8 +60,6 @@
     <string name="preferences_backup_strategy_keep_info">Резервувати тільки опис та локальне посилання на вкладення</string>
     <string name="preferences_backup_strategy_keep_nothing">Не резервувати вкладення</string>
     <string name="preferences_header_syncing">Синхронізація</string>
-    <string name="preferences_go_to_sync_settings">Перейти до налаштування синхронізації</string>
-    <string name="preferences_currently_syncing_with">Синхронізація з %s</string>
     <string name="preferences_cloud_service">Сервіс синхронізації</string>
     <string name="preferences_cloud_service_disabled">Вимкнений</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>

@@ -60,8 +60,6 @@
     <string name="preferences_backup_strategy_keep_info">Criar cópia apenas da descrição e do caminho</string>
     <string name="preferences_backup_strategy_keep_nothing">Não criar cópia dos anexos</string>
     <string name="preferences_header_syncing">Sincronização</string>
-    <string name="preferences_go_to_sync_settings">Ir para configurações de sincronização</string>
-    <string name="preferences_currently_syncing_with">Sincronizando atualmente com %s</string>
     <string name="preferences_cloud_service">Serviço de sincronia</string>
     <string name="preferences_cloud_service_disabled">Desabilitado</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>

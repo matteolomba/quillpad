@@ -73,8 +73,6 @@
     <string name="preferences_backup_strategy_keep_info">仅备份说明和本地路径</string>
     <string name="preferences_backup_strategy_keep_nothing">不备份附件</string>
     <string name="preferences_header_syncing">同步</string>
-    <string name="preferences_go_to_sync_settings">转到同步设置</string>
-    <string name="preferences_currently_syncing_with">当前正在与 %s 同步</string>
     <string name="preferences_cloud_service">同步服务</string>
     <string name="preferences_cloud_service_disabled">禁用</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud云服务</string>

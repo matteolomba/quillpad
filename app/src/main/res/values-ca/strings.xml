@@ -65,8 +65,6 @@
     <string name="preferences_backup_strategy_keep_info">Només fes còpia de la descripció i el camí local</string>
     <string name="preferences_backup_strategy_keep_nothing">No facis còpia dels adjunts</string>
     <string name="preferences_header_syncing">Sincronització</string>
-    <string name="preferences_go_to_sync_settings">Vés a la configuració de sincronització</string>
-    <string name="preferences_currently_syncing_with">S\'està sincronitzant amb %s</string>
     <string name="preferences_cloud_service">Servei de sincronització</string>
     <string name="preferences_cloud_service_disabled">Desactivat</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>

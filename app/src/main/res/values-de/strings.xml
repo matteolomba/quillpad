@@ -80,8 +80,6 @@
     <string name="preferences_backup_strategy_keep_nothing">Anhänge nicht sichern</string>
     <!-- Preferences / Syncing -->
     <string name="preferences_header_syncing">Synchronisierung</string>
-    <string name="preferences_go_to_sync_settings">Zu den Synchronisierungseinstellungen</string>
-    <string name="preferences_currently_syncing_with">Synchronisiere gerade mit %s</string>
     <string name="preferences_cloud_service">Synchronisierungsdienst</string>
     <string name="preferences_cloud_service_disabled">Deaktiviert</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>

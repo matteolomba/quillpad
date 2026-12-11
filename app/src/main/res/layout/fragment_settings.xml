@@ -267,14 +267,12 @@
                     android:layout_height="1dp"
                     android:background="?attr/colorOutline"/>
 
-            <!-- Syncing -->
-                <org.qosp.notes.ui.utils.views.PreferenceView
-                    android:id="@+id/setting_go_to_sync_settings"
+            <!-- Syncing: the section is embedded here, one page, no duplicate entry points. -->
+                <androidx.fragment.app.FragmentContainerView
+                    android:id="@+id/sync_section"
+                    android:name="org.qosp.notes.ui.sync.SyncSettingsFragment"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:text="@string/preferences_go_to_sync_settings"
-                    app:subText="@string/preferences_currently_syncing_with"
-                    app:iconSrc="@drawable/ic_sync_settings"/>
+                    android:layout_height="wrap_content"/>
             </LinearLayout>
         </ScrollView>
 

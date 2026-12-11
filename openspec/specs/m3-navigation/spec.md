@@ -45,6 +45,29 @@ Il drawer SHALL contenere solo ciò che la dock non copre: Archivio, Cestino, si
 - **WHEN** si apre il drawer dall'editor o dalla ricerca
 - **THEN** non compaiono voci duplicate della dock, e ogni voce presente naviga a una destinazione reale
 
+### Requirement: SPA App Bar And Back
+
+Ogni pagina aperta direttamente da dock o drawer (Note, taccuino, Taccuini, Tag, Archivio, Cestino, Impostazioni, Informazioni) SHALL essere una destinazione di primo livello: l'app bar mostra l'indicatore del drawer, mai la freccia `<`. Solo editor e ricerca SHALL mostrare il ritorno gerarchico. Il tasto indietro su una pagina principale SHALL aprire il drawer (tranne sulla home, dove esce per non intrappolare in un ciclo apri/chiudi); con drawer aperto SHALL chiuderlo.
+
+#### Scenario: Nessuna freccia su Taccuini
+
+- **WHEN** si apre Taccuini dalla dock
+- **THEN** l'app bar mostra il menu del drawer, non `<`, e il contenuto si cambia senza sensazione di pila
+
+#### Scenario: Indietro apre il drawer
+
+- **WHEN** si è su Tag e si preme indietro
+- **THEN** si apre il drawer; un altro indietro lo chiude; dalla home indietro esce dall'app
+
+### Requirement: Sync Section Inside Settings
+
+Le impostazioni di sincronizzazione SHALL stare dentro la pagina Impostazioni come sezione (fragment figlio `SyncSettingsFragment` con layout `fragment_sync_section.xml`), senza pagina né destinazione separata e senza un secondo ingresso. Il bottone sync nell'header del drawer e la riga "Sincronizzazione" SHALL essere rimossi.
+
+#### Scenario: Un solo posto per il sync
+
+- **WHEN** si cercano le impostazioni di sincronizzazione
+- **THEN** si trovano scorrendo Impostazioni, e non esistono altre voci o scorciatoie che aprano una pagina sync separata
+
 ### Requirement: Dock Labels Setting
 
 L'utente SHALL poter nascondere le etichette della dock da Impostazioni (`DockLabels`), lasciando le icone centrate.

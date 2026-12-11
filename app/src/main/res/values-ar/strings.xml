@@ -86,8 +86,6 @@
     <string name="preferences_backup_strategy_keep_nothing">عدم نسخ احتياطي للمرفقات</string>
     <!-- Preferences / Syncing -->
     <string name="preferences_header_syncing">المزامنة</string>
-    <string name="preferences_go_to_sync_settings">الانتقال إلى إعدادات المزامنة</string>
-    <string name="preferences_currently_syncing_with">المزامنة حالياً مع %s</string>
     <string name="preferences_cloud_service">خدمة المزامنة</string>
     <string name="preferences_cloud_service_disabled">معطلة</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>

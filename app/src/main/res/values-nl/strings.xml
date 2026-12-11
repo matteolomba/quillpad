@@ -80,8 +80,6 @@
     <string name="preferences_backup_strategy_keep_nothing">Maak geen back-up van bijlagen</string>
     <!-- Preferences / Syncing -->
     <string name="preferences_header_syncing">Synchroniseren</string>
-    <string name="preferences_go_to_sync_settings">Ga naar synchronisatie instellingen</string>
-    <string name="preferences_currently_syncing_with">Synchroniseert nu met %s</string>
     <string name="preferences_cloud_service">Synchronisatieservice</string>
     <string name="preferences_cloud_service_disabled">Uitgeschakeld</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>
