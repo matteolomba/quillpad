@@ -42,11 +42,11 @@ fun NavController.navigateSafely(
  * start destination plus `singleTop` keeps exactly one page above home, which
  * is what a bottom bar or a drawer is expected to do.
  */
-fun NavController.navigateTopLevel(@IdRes id: Int, args: Bundle? = null) {
+fun NavController.navigateTopLevel(@IdRes id: Int, args: Bundle? = null, singleTop: Boolean = true) {
     val start = graph.startDestinationId
     val options = NavOptions.Builder()
         .setPopUpTo(start, false)
-        .setLaunchSingleTop(true)
+        .setLaunchSingleTop(singleTop)
         .build()
     navigate(id, args, options)
 }

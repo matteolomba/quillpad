@@ -408,7 +408,8 @@ class MainActivity : BaseActivity() {
                     bundleOf(
                         "notebookId" to R.id.nav_default_notebook.toLong(),
                         "notebookName" to getString(R.string.default_notebook),
-                    )
+                    ),
+                    singleTop = false,
                 )
             }
             false // Returning true would cause the menu item to become checked.
@@ -459,7 +460,8 @@ class MainActivity : BaseActivity() {
                                     bundleOf(
                                         "notebookId" to notebook.id,
                                         "notebookName" to notebook.name,
-                                    )
+                                    ),
+                                    singleTop = false,
                                 )
                             }
                             false // Returning true would cause the menu item to become checked.
