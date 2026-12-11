@@ -12,6 +12,8 @@
     <!-- Stato sync editor. -->
     <dimen name="ds_status_dot">8dp</dimen>
     <dimen name="ds_label_dock">12sp</dimen>
+    <!-- Dock 68dp (6 padding + 56 item) + 16dp margine inferiore. -->
+    <dimen name="ds_dock_reserved_space">84dp</dimen>
     <!-- Spaziature. -->
     <dimen name="ds_space_16">16dp</dimen>
     <dimen name="ds_space_12">12dp</dimen>

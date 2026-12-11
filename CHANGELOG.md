@@ -48,6 +48,9 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 - Taccuini local-first: nomi normalizzati (trim, max 128, mai vuoti); il sync non rimuove mai assegnazioni locali, meta cancellato ricostruito dal locale
 
 ### Fixed
+- Navigazione: dock e drawer accumulavano il back stack (Note → Tag → Note lasciava Tag sotto Note, e il tasto indietro dalla home rientrava in Tag). Ora `navigateTopLevel` fa `popUpTo` sulla destinazione iniziale con `singleTop`: una sola pagina sopra la home
+- Ultima nota coperta dal dock: il padding della lista era 56dp contro gli 84dp occupati dal dock; ora token `ds_dock_reserved_space`
+- Icona sbagliata: "Dimensione carattere" usava `ic_search`, ora `ic_text_size` outlined 1.8
 - Mappature contese: se più note locali puntano allo stesso file remoto, la più vecchia lo tiene e le altre vengono trattate come non mappate (file nuovo) invece di combattersi — ripara le installazioni già corrotte
 - `ProcessRemoteActions.updateRemote` con mappatura assente non faceva nulla ma tornava successo: la nota non veniva mai spinta e risultava "sincronizzata". Ora crea la nota remota (caso: app chiusa durante il push, o nota creata a backend spento) — questo è il bug di "chiuso e riapro"
 - Stato "in sospeso" non più appeso a vita: se un'operazione viene abbandonata (pausa, backend irraggiungibile, backend disattivato) lo stato viene ripulito invece di restare "in attesa" per sempre

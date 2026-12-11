@@ -109,7 +109,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:text="@string/preferences_font_size"
-                app:iconSrc="@drawable/ic_search"/>
+                app:iconSrc="@drawable/ic_text_size"/>
 
             <org.qosp.notes.ui.utils.views.PreferenceView
                 android:id="@+id/setting_show_fab"

@@ -33,3 +33,20 @@ fun NavController.navigateSafely(
 ) {
     navigate(id, args, navOptions, navigatorExtras)
 }
+
+/**
+ * Navigate to a top-level destination without growing the back stack.
+ *
+ * Dock and drawer used plain [navigate], so Note → Tags → Note left Tags under
+ * Note: pressing back from the home screen re-entered Tags. Popping to the
+ * start destination plus `singleTop` keeps exactly one page above home, which
+ * is what a bottom bar or a drawer is expected to do.
+ */
+fun NavController.navigateTopLevel(@IdRes id: Int, args: Bundle? = null) {
+    val start = graph.startDestinationId
+    val options = NavOptions.Builder()
+        .setPopUpTo(start, false)
+        .setLaunchSingleTop(true)
+        .build()
+    navigate(id, args, options)
+}

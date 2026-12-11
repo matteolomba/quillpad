@@ -35,6 +35,7 @@ import org.qosp.notes.ui.recorder.RECORD_CODE
 import org.qosp.notes.ui.recorder.RecordAudioDialog
 import org.qosp.notes.ui.utils.ChooseFilesContract
 import org.qosp.notes.ui.utils.TakePictureContract
+import org.qosp.notes.ui.utils.navigateTopLevel
 import org.qosp.notes.ui.utils.navigateSafely
 import org.qosp.notes.ui.utils.views.BottomSheet
 import org.qosp.notes.ui.utils.viewBinding
@@ -225,7 +226,7 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
 
     private fun goToDockDestination(destinationId: Int) {
         if (findNavController().currentDestination?.id != destinationId) {
-            findNavController().navigateSafely(destinationId)
+            findNavController().navigateTopLevel(destinationId)
         }
     }
 

@@ -51,6 +51,7 @@ import org.qosp.notes.ui.utils.closeAndThen
 import org.qosp.notes.ui.utils.collect
 import org.qosp.notes.ui.utils.hideKeyboard
 import org.qosp.notes.ui.utils.navigateSafely
+import org.qosp.notes.ui.utils.navigateTopLevel
 import org.qosp.notes.ui.widget.WidgetUpdateHelper
 
 class MainActivity : BaseActivity() {
@@ -393,7 +394,7 @@ class MainActivity : BaseActivity() {
 
                 item.setOnMenuItemClickListener {
                     binding.drawer.closeAndThen {
-                        navController.navigateSafely(item.itemId)
+                        navController.navigateTopLevel(item.itemId)
                     }
                     false // Returning true would cause the menu item to become checked.
                     // We check the menu items only when the destination changes.
@@ -402,7 +403,7 @@ class MainActivity : BaseActivity() {
 
         notebooksMenu?.findItem(R.id.nav_default_notebook)?.setOnMenuItemClickListener {
             binding.drawer.closeAndThen {
-                navController.navigateSafely(
+                navController.navigateTopLevel(
                     R.id.fragment_notebook,
                     bundleOf(
                         "notebookId" to R.id.nav_default_notebook.toLong(),
@@ -453,7 +454,7 @@ class MainActivity : BaseActivity() {
                         ?.setCheckable(true)
                         ?.setOnMenuItemClickListener {
                             binding.drawer.closeAndThen {
-                                navController.navigateSafely(
+                                navController.navigateTopLevel(
                                     R.id.fragment_notebook,
                                     bundleOf(
                                         "notebookId" to notebook.id,

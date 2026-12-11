@@ -51,7 +51,7 @@
                 android:id="@+id/recycler_main"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:paddingBottom="?attr/actionBarSize"/>
+                android:paddingBottom="@dimen/ds_dock_reserved_space"/>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <LinearLayout
