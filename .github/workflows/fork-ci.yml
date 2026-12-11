@@ -27,7 +27,7 @@ jobs:
           /tmp/gitleaks detect --source . --config .gitleaks.toml --no-banner --redact
 
       - name: JDK 21 (scaricato nel tool cache del runner)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: 'temurin'
