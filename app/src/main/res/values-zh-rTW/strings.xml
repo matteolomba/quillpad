@@ -7,7 +7,6 @@
     <string name="nav_settings">設定</string>
     <string name="nav_about">關於</string>
     <string name="nav_tags">標籤</string>
-    <string name="nav_all_notes">所有筆記</string>
     <string name="nav_notebooks">筆記本</string>
     <string name="nav_your_notebooks">你的筆記本</string>
     <!-- Preferences 偏好 -->
@@ -80,11 +79,9 @@
     <string name="preferences_header_syncing">同步</string>
     <string name="preferences_go_to_sync_settings">移到同步設置</string>
     <string name="preferences_currently_syncing_with">目前正在與 %s 同步</string>
-    <string name="preferences_currently_not_syncing">目前未同步</string>
     <string name="preferences_cloud_service">同步服務</string>
     <string name="preferences_cloud_service_disabled">停用</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>
-    <string name="preferences_nextcloud_limited_features">請留意Nextcloud Notes 不支援標籤、附件、提醒等功能。</string>
     <string name="preferences_nextcloud_account">Nextcloud 帳戶</string>
     <string name="preferences_nextcloud_instance_url">Nextcloud 實例網址</string>
     <string name="preferences_nextcloud_set_your_credentials">設置您的認證</string>
@@ -148,7 +145,6 @@
     <string name="indicator_recorded_clip">已錄製的聲音片段</string>
     <!-- Notebooks筆記本 -->
     <string name="default_notebook">其他</string>
-    <string name="notebooks_new_notebook">新筆記本</string>
     <string name="notebooks_hint_name">筆記本名稱</string>
     <string name="notebooks_unassigned">無筆記本</string>
     <string name="indicator_notebook_empty">沒有筆記本。</string>
@@ -207,8 +203,6 @@
     <string name="action_insert_code">插入Markdown代碼</string>
     <string name="action_remove_all_checked_tasks">移除所有勾選的任務</string>
     <string name="indicator_note_date">製作於 %1$s\n上次修改時間 %2$s</string>
-    <string name="indicator_restored_notes">還原的筆記</string>
-    <string name="indicator_restored_note">還原的筆記</string>
     <string name="indicator_archived_notes">已歸檔的筆記</string>
     <string name="indicator_archive_note">已歸檔的筆記</string>
     <string name="indicator_moved_notes_to_bin">把筆記移至垃圾桶</string>
@@ -241,8 +235,6 @@
     <string name="message_not_valid_https">這不是有效的 HTTPS 網址。</string>
     <string name="indicator_nextcloud_currently_logged_in_as">您目前以 <b>%s</b> 身份登錄。</string>
     <string name="indicator_nextcloud_currently_not_logged_in">您目前尚未登錄。</string>
-    <string name="action_nextcloud_authenticate">身份驗證</string>
-    <string name="indicator_offline_account">離線帳戶</string>
     <string name="indicator_connecting">連接中…</string>
     <string name="message_something_went_wrong">出了點問題。</string>
     <string name="message_server_connection_failed">無法連線到伺服器。請檢查伺服器位址和網路連線。</string>

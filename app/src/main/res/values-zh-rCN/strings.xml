@@ -7,7 +7,6 @@
     <string name="nav_settings">设置</string>
     <string name="nav_about">关于</string>
     <string name="nav_tags">标签</string>
-    <string name="nav_all_notes">所有笔记</string>
     <string name="nav_notebooks">笔记本</string>
     <string name="nav_your_notebooks">您的笔记本</string>
     <!-- Preferences -->
@@ -76,11 +75,9 @@
     <string name="preferences_header_syncing">同步</string>
     <string name="preferences_go_to_sync_settings">转到同步设置</string>
     <string name="preferences_currently_syncing_with">当前正在与 %s 同步</string>
-    <string name="preferences_currently_not_syncing">当前未同步</string>
     <string name="preferences_cloud_service">同步服务</string>
     <string name="preferences_cloud_service_disabled">禁用</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud云服务</string>
-    <string name="preferences_nextcloud_limited_features">请记住，Nextcloud Notes 不支持标签、附件、提醒等功能。并且这个功能需要Nextcloud服务端装有Nextcloud Notes插件！</string>
     <string name="preferences_nextcloud_account">Nextcloud 帐户</string>
     <string name="preferences_nextcloud_instance_url">Nextcloud 实例网址</string>
     <string name="preferences_nextcloud_set_your_credentials">设置您的证书</string>
@@ -143,7 +140,6 @@
     <string name="indicator_recorded_clip">录制的音频剪辑</string>
     <!-- Notebooks -->
     <string name="default_notebook">其他</string>
-    <string name="notebooks_new_notebook">新笔记本</string>
     <string name="notebooks_hint_name">笔记本名称</string>
     <string name="notebooks_unassigned">无笔记本</string>
     <string name="indicator_notebook_empty">您没有笔记本。</string>
@@ -202,8 +198,6 @@
     <string name="action_insert_code">插入 Markdown代码</string>
     <string name="action_remove_all_checked_tasks">删除所有选中的任务</string>
     <string name="indicator_note_date">创建于 %1$s\n上次修改时间 %2$s</string>
-    <string name="indicator_restored_notes">恢复的笔记</string>
-    <string name="indicator_restored_note">恢复的笔记</string>
     <string name="indicator_archived_notes">已存档的笔记</string>
     <string name="indicator_archive_note">已存档的笔记</string>
     <string name="indicator_moved_notes_to_bin">把笔记移至废纸篓</string>
@@ -236,8 +230,6 @@
     <string name="message_not_valid_https">这不是有效的 HTTPS 网址。</string>
     <string name="indicator_nextcloud_currently_logged_in_as">您当前以 <b>%s</b> 身份登录。</string>
     <string name="indicator_nextcloud_currently_not_logged_in">您当前尚未登录。</string>
-    <string name="action_nextcloud_authenticate">身份验证</string>
-    <string name="indicator_offline_account">离线帐户</string>
     <string name="indicator_connecting">连接中…</string>
     <string name="message_something_went_wrong">出了点问题。</string>
     <string name="message_server_connection_failed">无法连接到服务器。请检查服务器地址和网络连接。</string>
@@ -279,7 +271,6 @@
     <string name="preferences_move_checked_items">勾选项目时动态移动所在列表</string>
     <string name="action_change_mode">编辑/查看模式</string>
     <string name="preferences_cloud_service_files">本地存储</string>
-    <string name="preferences_file_storage_info">可以选择本地存储或者云存储的文件夹来同步笔记。所有笔记将以Markdown格式进行存储。</string>
     <string name="preferences_default_editor_mode">默认编辑器模式</string>
     <string name="preferences_default_editor_mode_view">查看模式</string>
     <string name="preferences_default_editor_mode_edit">编辑模式</string>
@@ -289,8 +280,6 @@
     <string name="message_certificates_invalid">证书错误。请启用“信任自签名证书”后继续。</string>
     <string name="widget_description">在主页显示最近的笔记</string>
     <string name="action_new_note">新笔记</string>
-    <string name="note_untitled">未命名</string>
-    <string name="tasks">任务</string>
     <string name="widget_no_pinned_notes">还没有置顶的笔记。置顶一条笔记即可在这里查看。</string>
     <string name="message_notes_not_installed">您的 Nextcloud 中未安装“笔记”应用。</string>
     <string name="preferences_color_scheme_teal">"蓝绿色 "</string>

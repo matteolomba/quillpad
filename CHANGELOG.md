@@ -48,6 +48,8 @@ versionamento [Semantic Versioning](https://semver.org/lang/it/).
 - Taccuini local-first: nomi normalizzati (trim, max 128, mai vuoti); il sync non rimuove mai assegnazioni locali, meta cancellato ricostruito dal locale
 
 ### Fixed
+- Traduzioni ceco e ucraino: le voci plurali "other"/"few"/"many" erano vuote (o senza `%d`), quindi `getQuantityString` restituiva una stringa vuota e il conteggio spariva ("+ item" invece di "+3 item"). Riempiti con il default inglese che conserva il placeholder, senza inventare traduzioni non verificabili
+- Rimosse 11 stringhe senza alcun riferimento (147 occorrenze) da tutte le locale, rientrate col merge upstream
 - Editor: ogni battuta lanciava una coroutine che rileggeva la nota dal DB e riscriveva l'intera riga senza serializzazione; due battute rapide potevano leggere lo stesso stato e la scrittura più lenta sovrascriveva la più veloce, perdendo caratteri. Ora `NoteEditSerializer` serializza le scritture sulla nota (test con 50 modifiche concorrenti, nessuna persa)
 - Editor: il contenuto veniva `trim()`ato a ogni battuta, perdendo spazi finali e righe vuote del markdown; ora è salvato verbatim (il titolo resta trim)
 - Navigazione: dock e drawer accumulavano il back stack (Note → Tag → Note lasciava Tag sotto Note, e il tasto indietro dalla home rientrava in Tag). Ora `navigateTopLevel` fa `popUpTo` sulla destinazione iniziale con `singleTop`: una sola pagina sopra la home

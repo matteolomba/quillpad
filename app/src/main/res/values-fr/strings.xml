@@ -7,7 +7,6 @@
     <string name="nav_settings">Paramètres</string>
     <string name="nav_about">À propos</string>
     <string name="nav_tags">Étiquettes</string>
-    <string name="nav_all_notes">Toutes les notes</string>
     <string name="nav_notebooks">Carnets</string>
     <string name="nav_your_notebooks">Vos carnets</string>
     <!-- Preferences -->
@@ -64,11 +63,9 @@
     <string name="preferences_header_syncing">Synchronisation</string>
     <string name="preferences_go_to_sync_settings">Paramètres de synchronisation</string>
     <string name="preferences_currently_syncing_with">Synchronisation avec %s</string>
-    <string name="preferences_currently_not_syncing">Pas de synchronisation</string>
     <string name="preferences_cloud_service">Service de synchronisation</string>
     <string name="preferences_cloud_service_disabled">Désactivé</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>
-    <string name="preferences_nextcloud_limited_features">Sachez que Nextcloud Notes ne supporte pas les étiquettes, pièces jointes, rappels, listes de tâches et d\'autres fonctionnalités encore.</string>
     <string name="preferences_nextcloud_account">Compte Nextcloud</string>
     <string name="preferences_nextcloud_instance_url">Adresse du serveur Nextcloud</string>
     <string name="preferences_nextcloud_set_your_credentials">Définissez vos identifiants</string>
@@ -136,7 +133,6 @@
     <string name="indicator_recorded_clip">Son enregistré</string>
     <!-- Notebooks -->
     <string name="default_notebook">Autre</string>
-    <string name="notebooks_new_notebook">Nouveau carnet</string>
     <string name="notebooks_hint_name">Nom du carnet</string>
     <string name="notebooks_unassigned">Pas de carnet</string>
     <string name="indicator_notebook_empty">Vous n\'avez pas de carnets.</string>
@@ -195,8 +191,6 @@
     <string name="action_insert_code">Insérer le markdown de formatage de code</string>
     <string name="action_remove_all_checked_tasks">Supprimer toutes les tâches cochées</string>
     <string name="indicator_note_date">Création: %1$s\nDernière modification: %2$s</string>
-    <string name="indicator_restored_notes">Notes restaurées</string>
-    <string name="indicator_restored_note">Note restaurée</string>
     <string name="indicator_archived_notes">Notes archivées</string>
     <string name="indicator_archive_note">Note archivée</string>
     <string name="indicator_moved_notes_to_bin">Notes déplacées dans la corbeille</string>
@@ -229,8 +223,6 @@
     <string name="message_not_valid_https">Ceci n\'est pas une URL HTTPS valide.</string>
     <string name="indicator_nextcloud_currently_logged_in_as">Connecté en tant que <b>%s</b>.</string>
     <string name="indicator_nextcloud_currently_not_logged_in">Vous n\'êtes pas connecté.</string>
-    <string name="action_nextcloud_authenticate">S\'authentifier</string>
-    <string name="indicator_offline_account">Compte hors ligne</string>
     <string name="indicator_connecting">Connexion…</string>
     <string name="message_something_went_wrong">Il y a eu un problème.</string>
     <string name="message_server_connection_failed">Impossible de se connecter au serveur. Veuillez vérifier l\'adresse du serveur et votre connexion réseau.</string>
@@ -267,9 +259,6 @@
         <item quantity="other">%d étiquettes sélectionnées</item>
     </plurals>
     <string name="preferences_cloud_service_files">Stockage de fichiers</string>
-    <string name="preferences_file_storage_info">Sélectionnez un dossier à partir du stockage local ou d\'un fournisseur de
-    cloud. Toutes les notes seront stockées sous forme de fichiers Markdown.
-  </string>
     <string name="preferences_file_storage_location">Emplacement de stockage</string>
     <string name="preferences_file_storage_select">Sélectionnez l\'emplacement de stockage</string>
     <string name="preferences_color_scheme_gray">Gris</string>

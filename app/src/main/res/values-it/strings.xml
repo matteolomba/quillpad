@@ -7,7 +7,6 @@
     <string name="nav_settings">Impostazioni</string>
     <string name="nav_about">Informazioni</string>
     <string name="nav_tags">Etichette</string>
-    <string name="nav_all_notes">Tutte le note</string>
     <string name="nav_notebooks">Taccuini</string>
     <string name="nav_your_notebooks">I tuoi taccuini</string>
     <!-- Preferences -->
@@ -60,11 +59,9 @@
     <string name="preferences_header_syncing">Sincronizzazione</string>
     <string name="preferences_go_to_sync_settings">Vai alle impostazioni di sincronizzazione</string>
     <string name="preferences_currently_syncing_with">Attualmente sincronizzato con %s</string>
-    <string name="preferences_currently_not_syncing">Attualmente non sincronizzato</string>
     <string name="preferences_cloud_service">Servizio di sincronizzazione</string>
     <string name="preferences_cloud_service_disabled">Disabilitato</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>
-    <string name="preferences_nextcloud_limited_features">Tenere presente che Note di Nextcloud non supporta funzionaltà come etichette, allegati, promemoria, compiti e altro. Note di Nextcloud necessita di una installazione sul server Nextcloud altrimenti l\'accesso non potrà essere eseguito restituendo il messaggio \"Qualcosa non ha funzionato\".</string>
     <string name="preferences_nextcloud_account">Account Nextcloud</string>
     <string name="preferences_nextcloud_instance_url">URL dell\'istanza Nextcloud</string>
     <string name="preferences_nextcloud_set_your_credentials">Impostazione credenziali</string>
@@ -130,7 +127,6 @@
     <string name="indicator_recorded_clip">Filmato registrato</string>
     <!-- Notebooks -->
     <string name="default_notebook">Altro</string>
-    <string name="notebooks_new_notebook">Nuovo taccuino</string>
     <string name="notebooks_hint_name">Nome taccuino</string>
     <string name="notebooks_unassigned">Nessun taccuino</string>
     <string name="indicator_notebook_empty">Non ci sono taccuini.</string>
@@ -189,8 +185,6 @@
     <string name="action_insert_code">Inserisci codice Markdown</string>
     <string name="action_remove_all_checked_tasks">Rimuovi tutte le attività selezionate</string>
     <string name="indicator_note_date">Creazione %1$s\nUltima modifica %2$s</string>
-    <string name="indicator_restored_notes">Note rispristinate</string>
-    <string name="indicator_restored_note">Nota ripristinata</string>
     <string name="indicator_archived_notes">Note archiviate</string>
     <string name="indicator_archive_note">Nota archiviata</string>
     <string name="indicator_moved_notes_to_bin">Note spostate nel cestino</string>
@@ -223,8 +217,6 @@
     <string name="message_not_valid_https">Questo non è un URL HTTPS valido.</string>
     <string name="indicator_nextcloud_currently_logged_in_as">Accesso eseguito come <b>%s</b>.</string>
     <string name="indicator_nextcloud_currently_not_logged_in">Accesso non eseguito.</string>
-    <string name="action_nextcloud_authenticate">Autenticazione</string>
-    <string name="indicator_offline_account">Account non in linea</string>
     <string name="indicator_connecting">Connessione in corso…</string>
     <string name="message_something_went_wrong">Qualcosa non ha funzionato.</string>
     <string name="message_server_connection_failed">Impossibile connettersi al server. Controlla l\'indirizzo del server e la connessione di rete.</string>
@@ -282,7 +274,6 @@
     <string name="action_disable_screen_always_on">Disabilita schermo sempre acceso</string>
     <string name="action_uncheck_all_tasks">Deseleziona tutti gli elementi</string>
     <string name="preferences_cloud_service_files">Archivio file</string>
-    <string name="preferences_file_storage_info">Selezionare una cartella dall\'archivio locale o da un fornitore di servizi cloud. Tutte le note verranno memorizzate in formato Markdown.</string>
     <string name="preferences_file_storage_location">Posizione dell\'archivio</string>
     <string name="preferences_file_storage_select">Selezionare la posizione dell\'archivio</string>
     <string name="preferences_trust_self_signed_certificate">Considera attendibile in certificato autofirmato</string>
@@ -294,8 +285,6 @@
     <string name="message_notes_not_installed">L\'applicazione Note non è installata nel proprio Nextcloud.</string>
     <string name="widget_description">Mostra le note recenti sulla schermata home</string>
     <string name="action_new_note">Nuova nota</string>
-    <string name="note_untitled">Senza titolo</string>
-    <string name="tasks">attività</string>
     <string name="widget_no_pinned_notes">Ancora nessuna nota fissata. Fissa una nota per visualizzarla qui.</string>
     <string name="preferences_default_editor_mode">Modalità predefinita dell\'editor</string>
     <string name="preferences_color_scheme_teal">Verde acqua</string>
