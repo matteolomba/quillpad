@@ -638,7 +638,9 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
                     return@doOnTextChanged
                 }
 
-                model.setNoteContent(text.toString().trim())
+                // Never trim content: it is markdown, trailing spaces and blank
+                // lines are meaningful (a trimmed save loses them on reopen).
+                model.setNoteContent(text.toString())
             }
             setOnFocusChangeListener { _, hasFocus ->
                 contentHasFocus = hasFocus

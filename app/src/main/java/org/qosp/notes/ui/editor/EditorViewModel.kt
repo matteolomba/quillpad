@@ -169,11 +169,19 @@ class EditorViewModel(
         )
     }
 
-    private inline fun update(crossinline transform: suspend (Note) -> Note) {
+    private val editSerializer = NoteEditSerializer { note ->
+        noteRepository.updateNotes(note)
+    }
+
+    init {
+        viewModelScope.launch {
+            data.collect { d -> d.note?.let { editSerializer.adopt(it) } }
+        }
+    }
+
+    private inline fun update(crossinline transform: (Note) -> Note) {
         viewModelScope.launch(Dispatchers.IO) {
-            val note = data.value.note ?: return@launch
-            val new = transform(note)
-            noteRepository.updateNotes(new)
+            editSerializer.update { note -> transform(note) }
         }
     }
 
