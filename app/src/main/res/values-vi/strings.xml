@@ -7,7 +7,6 @@
     <string name="nav_settings">Thiết đặt</string>
     <string name="nav_about">Giới thiệu</string>
     <string name="nav_tags">Thẻ</string>
-    <string name="nav_all_notes">Tất cả ghi chú</string>
     <string name="nav_notebooks">Sổ tay</string>
     <string name="nav_your_notebooks">Sổ tay của bạn</string>
     <!-- Preferences -->
@@ -80,11 +79,9 @@
     <string name="preferences_header_syncing">Đang đồng bộ hóa</string>
     <string name="preferences_go_to_sync_settings">Đi tới cài đặt đồng bộ hóa</string>
     <string name="preferences_currently_syncing_with">Hiện đang đồng bộ hóa với %s</string>
-    <string name="preferences_currently_not_syncing">Hiện không đồng bộ</string>
     <string name="preferences_cloud_service">Dịch vụ đồng bộ hóa</string>
     <string name="preferences_cloud_service_disabled">Đã tắt</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>
-    <string name="preferences_nextcloud_limited_features">Hãy nhớ rằng Nextcloud Notes không hỗ trợ các tính năng như thẻ, tệp đính kèm, lời nhắc và hơn thế nữa.</string>
     <string name="preferences_nextcloud_account">Tài khoản Nextcloud</string>
     <string name="preferences_nextcloud_instance_url">URL phiên bản Nextcloud</string>
     <string name="preferences_nextcloud_set_your_credentials">Đặt thông tin xác thực của bạn</string>
@@ -149,7 +146,6 @@
     <string name="indicator_recorded_clip">Clip đã ghi</string>
     <!-- Notebooks -->
     <string name="default_notebook">Khác</string>
-    <string name="notebooks_new_notebook">Sổ tay mới</string>
     <string name="notebooks_hint_name">Tên sổ tay</string>
     <string name="notebooks_unassigned">Không có sổ tay</string>
     <string name="indicator_notebook_empty">Bạn không có sổ tay.</string>
@@ -210,8 +206,6 @@
     <string name="action_insert_code">Chèn markdown mã</string>
     <string name="action_remove_all_checked_tasks">Xóa tất cả các tác vụ đã đánh dấu</string>
     <string name="indicator_note_date">Được tạo lúc %1$s\nSửa đổi lần cuối lúc %2$s</string>
-    <string name="indicator_restored_notes">Đã khôi phục các ghi chú</string>
-    <string name="indicator_restored_note">Đã khôi phục ghi chú</string>
     <string name="indicator_archived_notes">Đã lưu trữ các ghi chú</string>
     <string name="indicator_archive_note">Đã lưu trữ ghi chú</string>
     <string name="indicator_moved_notes_to_bin">Đã chuyển các ghi chú vào thùng rác</string>
@@ -244,14 +238,10 @@
     <string name="message_not_valid_https">Đây không phải là url HTTPS hợp lệ.</string>
     <string name="indicator_nextcloud_currently_logged_in_as">Bạn hiện đang đăng nhập với tên <b>%s</b>.</string>
     <string name="indicator_nextcloud_currently_not_logged_in">Bạn hiện chưa đăng nhập.</string>
-    <string name="action_nextcloud_authenticate">Xác thực</string>
-    <string name="indicator_offline_account">Tài khoản ngoại tuyến</string>
     <string name="indicator_connecting">Đang kết nối…</string>
-    <string name="message_something_went_wrong">Đã xảy ra lỗi.</string>
     <string name="message_invalid_credentials">Không thể xác thực với máy chủ do thông tin xác thực không hợp lệ.</string>
     <string name="message_logged_in_successfully">Đăng nhập thành công!</string>
     <string name="message_server_not_compatible">Phiên bản máy chủ không tương thích với ứng dụng này.</string>
-    <string name="message_internet_not_available">Kết nối Internet không khả dụng.</string>
     <string name="message_credentials_cannot_be_blank">Thông tin xác thực không được để trống.</string>
     <string name="preference_nextcloud_clear_credentials">Xóa thông tin đăng nhập và URL máy chủ</string>
     <string name="notification_media_play_pause">Phát / Tạm dừng</string>

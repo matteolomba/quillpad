@@ -6,7 +6,6 @@
     <string name="nav_settings">Ρυθμίσεις</string>
     <string name="nav_about">Σχετικά</string>
     <string name="nav_tags">Ετικέτες</string>
-    <string name="nav_all_notes">Όλες οι σημειώσεις</string>
     <string name="nav_notebooks">Τετράδια</string>
     <string name="nav_your_notebooks">Τα τετράδια σας</string>
     <string name="preferences_header_general">Γενικά</string>
@@ -57,12 +56,10 @@
     <string name="preferences_header_syncing">Συγχρονισμός</string>
     <string name="preferences_go_to_sync_settings">Πήγαινε στις ρυθμίσεις συγχρονισμού</string>
     <string name="preferences_currently_syncing_with">Γίνεται συγχρονισμός με %s</string>
-    <string name="preferences_currently_not_syncing">Δεν γίνεται συγχρονισμός</string>
     <string name="preferences_cloud_service">Υπηρεσία συγχρονισμού</string>
     <string name="preferences_cloud_service_disabled">Απενεργοποιημένη</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>
     <string name="preferences_create_backup_subtext">Εξαγωγή των σημειώσεων σε ένα αρχείο.</string>
-    <string name="preferences_nextcloud_limited_features">Το Nextcloud Notes δεν υποστηρίζει λειτουργίες όπως ετικέτες, συνημμένα, υπενθυμίσεις, λίστες και άλλα.</string>
     <string name="preferences_nextcloud_account">Λογαριασμός Nextcloud</string>
     <string name="preferences_nextcloud_instance_url">URL διακομιστή Nextcloud</string>
     <string name="preferences_nextcloud_set_your_credentials">Ορίστε τα στοιχεία σας</string>
@@ -118,7 +115,6 @@
     <string name="action_take_photo">Τραβήξτε φωτογραφία</string>
     <string name="indicator_recorded_clip">Ηχογραφημένο κλιπ</string>
     <string name="default_notebook">Άλλες σημειώσεις</string>
-    <string name="notebooks_new_notebook">Νέο τετράδιο</string>
     <string name="notebooks_hint_name">Όνομα τετραδίου</string>
     <string name="notebooks_unassigned">Χωρίς Τετράδιο</string>
     <string name="indicator_notebook_empty">Δεν έχετε τετράδια.</string>
@@ -171,8 +167,6 @@
     <string name="action_insert_code">Εισαγωγή markdown κώδικα</string>
     <string name="action_remove_all_checked_tasks">Καταργήστε όλες τις επιλεγμένες εργασίες</string>
     <string name="indicator_note_date">Δημιουργήθηκε στις %1$s\nΤροποποιήθηκε στις %2$s</string>
-    <string name="indicator_restored_notes">Ανακτήθηκαν σημειώσεις</string>
-    <string name="indicator_restored_note">Ανακτήθηκε σημείωση</string>
     <string name="indicator_archived_notes">Αρχειοθετήθηκαν σημειώσεις</string>
     <string name="indicator_archive_note">Αρχειοθετήθηκε σημείωση</string>
     <string name="indicator_moved_notes_to_bin">Διαγράφηκαν σημειώσεις</string>
@@ -190,14 +184,10 @@
     <string name="message_not_valid_https">Δεν είναι ένα έγκυρο HTTPS url.</string>
     <string name="indicator_nextcloud_currently_logged_in_as">Είστε συνδεδεμένοι ως <b>%s</b>.</string>
     <string name="indicator_nextcloud_currently_not_logged_in">Δεν είστε συνδεδεμένοι.</string>
-    <string name="action_nextcloud_authenticate">Σύνδεση</string>
-    <string name="indicator_offline_account">Λογαριασμός εκτός σύνδεσης</string>
     <string name="indicator_connecting">Γίνεται σύνδεση…</string>
-    <string name="message_something_went_wrong">Κάτι πήγε λάθος.</string>
     <string name="message_invalid_credentials">Δεν μπορεί να γίνει σύνδεση λόγω λανθασμένων στοιχείων.</string>
     <string name="message_logged_in_successfully">Συνδεθήκατε με επιτυχία!</string>
     <string name="message_server_not_compatible">Η έκδοση του διακομιστή δεν είναι συμβατή με την εφαρμογή.</string>
-    <string name="message_internet_not_available">Δεν υπάρχει διαθέσιμη σύνδεση internet.</string>
     <string name="message_credentials_cannot_be_blank">Τα στοιχεία δεν πρέπει να είναι κενά.</string>
     <string name="preference_nextcloud_clear_credentials">Διαγραφή στοιχείων και URL</string>
     <string name="notification_media_play_pause">Αναπαραγωγή / Πάυση</string>
@@ -240,9 +230,6 @@
         <item quantity="other">Επιλέχθηκαν %d ετικέτες</item>
     </plurals>
     <string name="preferences_cloud_service_files">Αποθήκευση αρχείων</string>
-    <string name="preferences_file_storage_info">Επιλέξτε έναν φάκελο από τον τοπικό χώρο αποθήκευσης ή από έναν πάροχο
-    cloud. Όλες οι σημειώσεις θα αποθηκευτούν ως αρχεία Markdown.
-  </string>
     <string name="preferences_file_storage_location">Τοποθεσία αποθήκευσης</string>
     <string name="preferences_file_storage_select">Επιλέξτε Θέση αποθήκευσης</string>
     <string name="preferences_color_scheme_gray">Γκράου</string>

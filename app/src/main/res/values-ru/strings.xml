@@ -7,7 +7,6 @@
     <string name="nav_settings">Настройки</string>
     <string name="nav_about">О программе</string>
     <string name="nav_tags">Метки</string>
-    <string name="nav_all_notes">Все заметки</string>
     <string name="nav_notebooks">Блокноты</string>
     <string name="nav_your_notebooks">Ваши блокноты</string>
     <!-- Preferences -->
@@ -63,11 +62,9 @@
     <string name="preferences_header_syncing">Синхронизация</string>
     <string name="preferences_go_to_sync_settings">Настройки синхронизации</string>
     <string name="preferences_currently_syncing_with">Синхронизируемся с %s</string>
-    <string name="preferences_currently_not_syncing">Синхронизация не ведётся</string>
     <string name="preferences_cloud_service">Служба синхронизации</string>
     <string name="preferences_cloud_service_disabled">Отключена</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>
-    <string name="preferences_nextcloud_limited_features">Помните, что заметки с Nextcloud не поддерживают меток, вложений, напоминаний, списков задач и прочее. На Nextcloud сервере нужно установить Nextcloud Notes или же вход не удастся с ошибкой Что-то пошло не так!</string>
     <string name="preferences_nextcloud_account">Уч.запись Nextcloud</string>
     <string name="preferences_nextcloud_instance_url">URL сервера Nextcloud</string>
     <string name="preferences_nextcloud_set_your_credentials">Ввести данные</string>
@@ -131,7 +128,6 @@
     <string name="indicator_recorded_clip">Записанный клип</string>
     <!-- Notebooks -->
     <string name="default_notebook">Другой</string>
-    <string name="notebooks_new_notebook">Новый блокнот</string>
     <string name="notebooks_hint_name">Имя блокнота</string>
     <string name="notebooks_unassigned">Нет блокнотов</string>
     <string name="indicator_notebook_empty">У вас нет блокнотов.</string>
@@ -190,8 +186,6 @@
     <string name="action_insert_code">Добавить как код</string>
     <string name="action_remove_all_checked_tasks">Удалить все отмеченные задачи</string>
     <string name="indicator_note_date">Создано %1$s\nПоследняя правка %2$s</string>
-    <string name="indicator_restored_notes">Восстановленные заметки</string>
-    <string name="indicator_restored_note">Восстановленная заметка</string>
     <string name="indicator_archived_notes">Архивированные заметки</string>
     <string name="indicator_archive_note">Архивированная заметка</string>
     <string name="indicator_moved_notes_to_bin">Заметки в корзине</string>
@@ -224,14 +218,10 @@
     <string name="message_not_valid_https">Недопустимый HTTPS адрес.</string>
     <string name="indicator_nextcloud_currently_logged_in_as">Вы зашли под <b>%s</b>.</string>
     <string name="indicator_nextcloud_currently_not_logged_in">Вы не вошли.</string>
-    <string name="action_nextcloud_authenticate">Авторизация</string>
-    <string name="indicator_offline_account">Оффлайн уч.запись</string>
     <string name="indicator_connecting">Подключение…</string>
-    <string name="message_something_went_wrong">Что-то пошло не так.</string>
     <string name="message_invalid_credentials">Авторизация не удалась - проверьте введённые данные.</string>
     <string name="message_logged_in_successfully">Успешная авторизация!</string>
     <string name="message_server_not_compatible">Версия приложения не совместима с приложением.</string>
-    <string name="message_internet_not_available">Отсутствует соединение с сетью.</string>
     <string name="message_credentials_cannot_be_blank">Поля не могут быть пусты.</string>
     <string name="preference_nextcloud_clear_credentials">Очистить поля и адрес сервера</string>
     <string name="notification_media_play_pause">Включить / Пауза</string>
@@ -265,9 +255,6 @@
         <item quantity="other">Выбрано %d меток</item>
     </plurals>
     <string name="preferences_cloud_service_files">Файловое хранилище</string>
-    <string name="preferences_file_storage_info">Выберите папку из локального хранилища или из облачного провайдера. Все
-    заметки будут храниться в виде файлов Markdown.
-  </string>
     <string name="preferences_file_storage_location">Место хранения</string>
     <string name="preferences_file_storage_select">Выберите место хранения</string>
     <string name="preferences_color_scheme_gray">Серый</string>
@@ -300,8 +287,6 @@
     <string name="message_notes_not_installed">Приложение Notes не установлено в вашем Nextcloud.</string>
     <string name="widget_description">Показывать последние заметки на главном экране</string>
     <string name="action_new_note">Новая заметка</string>
-    <string name="note_untitled">Безымянная</string>
-    <string name="tasks">задачи</string>
     <string name="widget_no_pinned_notes">Пока нет прикреплённых заметок. Прикрепите одну чтобы увидеть её здесь.</string>
     <string name="preferences_color_scheme_teal">Бирюзовый</string>
     <string name="preferences_color_scheme_cyan">Голубой</string>

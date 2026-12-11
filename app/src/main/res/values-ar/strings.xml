@@ -7,7 +7,6 @@
     <string name="nav_settings">الإعدادات</string>
     <string name="nav_about">حول</string>
     <string name="nav_tags">العلامات</string>
-    <string name="nav_all_notes">جميع الملاحظات</string>
     <string name="nav_notebooks">دفاتر الملاحظات</string>
     <string name="nav_your_notebooks">دفاتر ملاحظاتك</string>
     <!-- Preferences -->
@@ -89,16 +88,13 @@
     <string name="preferences_header_syncing">المزامنة</string>
     <string name="preferences_go_to_sync_settings">الانتقال إلى إعدادات المزامنة</string>
     <string name="preferences_currently_syncing_with">المزامنة حالياً مع %s</string>
-    <string name="preferences_currently_not_syncing">لا يتم المزامنة حالياً</string>
     <string name="preferences_cloud_service">خدمة المزامنة</string>
     <string name="preferences_cloud_service_disabled">معطلة</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>
-    <string name="preferences_nextcloud_limited_features">تذكر أن Nextcloud Notes لا يدعم ميزات مثل العلامات والمرفقات والتذكيرات وأكثر. يجب تثبيت Nextcloud Notes على خادم Nextcloud وإلا فإن تسجيل الدخول سيفشل مع "حدث خطأ ما"!</string>
     <string name="preferences_nextcloud_account">حساب Nextcloud</string>
     <string name="preferences_nextcloud_instance_url">رابط مثيل Nextcloud</string>
     <string name="preferences_nextcloud_set_your_credentials">تعيين بياناتك الشخصية</string>
     <string name="preferences_nextcloud_set_server_url">تعيين رابط الخادم</string>
-    <string name="preferences_file_storage_info">اختر مجلد من التخزين المحلي أو من مزود سحابي. سيتم حفظ جميع الملاحظات كملفات Markdown.</string>
     <string name="preferences_file_storage_location">موقع التخزين</string>
     <string name="preferences_file_storage_select">اختيار موقع التخزين</string>
     <string name="preferences_sync_on_wifi">Wi-Fi</string>
@@ -161,7 +157,6 @@
     <string name="indicator_recorded_clip">مقطع مسجل</string>
     <!-- Notebooks -->
     <string name="default_notebook">أخرى</string>
-    <string name="notebooks_new_notebook">دفتر جديد</string>
     <string name="notebooks_hint_name">اسم الدفتر</string>
     <string name="notebooks_unassigned">بدون دفتر</string>
     <string name="indicator_notebook_empty">ليس لديك أي دفاتر ملاحظات.</string>
@@ -223,8 +218,6 @@
     <string name="action_uncheck_all_tasks">إلغاء تحديد جميع العناصر</string>
     <string name="action_remove_all_checked_tasks">إزالة جميع المهام المحددة</string>
     <string name="indicator_note_date">أُنشئت في %1$s\nآخر تعديل في %2$s</string>
-    <string name="indicator_restored_notes">الملاحظات المستعادة</string>
-    <string name="indicator_restored_note">الملاحظة المستعادة</string>
     <string name="indicator_archived_notes">الملاحظات المؤرشفة</string>
     <string name="indicator_archive_note">الملاحظة المؤرشفة</string>
     <string name="indicator_moved_notes_to_bin">تم نقل الملاحظات إلى السلة</string>
@@ -257,14 +250,10 @@
     <string name="message_not_valid_https">هذا ليس رابط HTTPS صالح.</string>
     <string name="indicator_nextcloud_currently_logged_in_as">أنت مسجل حالياً باسم <b>%s</b>.</string>
     <string name="indicator_nextcloud_currently_not_logged_in">أنت غير مسجل حالياً.</string>
-    <string name="action_nextcloud_authenticate">المصادقة</string>
-    <string name="indicator_offline_account">حساب غير متصل</string>
     <string name="indicator_connecting">جاري الاتصال…</string>
-    <string name="message_something_went_wrong">حدث خطأ ما.</string>
     <string name="message_invalid_credentials">تعذر المصادقة مع الخادم بسبب بيانات اعتماد غير صالحة.</string>
     <string name="message_logged_in_successfully">تم تسجيل الدخول بنجاح!</string>
     <string name="message_server_not_compatible">إصدار الخادم غير متوافق مع هذا التطبيق.</string>
-    <string name="message_internet_not_available">اتصال الإنترنت غير متوفر.</string>
     <string name="message_credentials_cannot_be_blank">لا يمكن أن تكون بيانات الاعتماد فارغة.</string>
     <string name="preference_nextcloud_clear_credentials">مسح بيانات الاعتماد ورابط الخادم</string>
     <string name="notification_media_play_pause">تشغيل / إيقاف مؤقت</string>

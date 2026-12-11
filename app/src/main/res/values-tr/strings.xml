@@ -7,7 +7,6 @@
     <string name="nav_settings">Ayarlar</string>
     <string name="nav_about">Hakkında</string>
     <string name="nav_tags">Etiketler</string>
-    <string name="nav_all_notes">Tüm Notlar</string>
     <string name="nav_notebooks">Defterler</string>
     <string name="nav_your_notebooks">Defterleriniz</string>
     <!-- Preferences -->
@@ -91,11 +90,9 @@
     <string name="preferences_header_syncing">Senkronizasyon</string>
     <string name="preferences_go_to_sync_settings">Senkronizasyon ayarlarına git</string>
     <string name="preferences_currently_syncing_with">Şu anda %s ile senkronize ediliyor</string>
-    <string name="preferences_currently_not_syncing">Şu anda senkronize edilmiyor</string>
     <string name="preferences_cloud_service">Senkronizasyon servisi</string>
     <string name="preferences_cloud_service_disabled">Devre dışı</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>
-    <string name="preferences_nextcloud_limited_features">Nextcloud Notes’un etiketler, ekler, hatırlatıcılar gibi özellikleri desteklemediğini unutmayın. Nextcloud Notes’un Nextcloud Sunucusuna yüklenmiş olması gerekir, aksi takdirde giriş Bir şeyler ters gitti hatasıyla başarısız olur!</string>
     <string name="preferences_nextcloud_account">Nextcloud hesabı</string>
     <string name="preferences_nextcloud_instance_url">Nextcloud örnek URL’si</string>
     <string name="preferences_nextcloud_set_your_credentials">Kimlik bilgilerinizi ayarlayın</string>
@@ -160,7 +157,6 @@
     <string name="indicator_recorded_clip">Kaydedilen Klip</string>
     <!-- Notebooks -->
     <string name="default_notebook">Diğer</string>
-    <string name="notebooks_new_notebook">Yeni defter</string>
     <string name="notebooks_hint_name">Defter adı</string>
     <string name="notebooks_unassigned">Defter Yok</string>
     <string name="indicator_notebook_empty">Hiç defteriniz yok.</string>
@@ -222,8 +218,6 @@
     <string name="action_uncheck_all_tasks">Tüm öğelerin işaretini kaldır</string>
     <string name="action_remove_all_checked_tasks">Tüm işaretli görevleri kaldır</string>
     <string name="indicator_note_date">%1$s tarihinde oluşturuldu\nSon değiştirilme: %2$s</string>
-    <string name="indicator_restored_notes">Notlar geri yüklendi</string>
-    <string name="indicator_restored_note">Not geri yüklendi</string>
     <string name="indicator_archived_notes">Notlar arşivlendi</string>
     <string name="indicator_archive_note">Not arşivlendi</string>
     <string name="indicator_moved_notes_to_bin">Notlar çöp kutusuna taşındı</string>
@@ -256,14 +250,10 @@
     <string name="message_not_valid_https">Bu geçerli bir HTTPS URL’si değil.</string>
     <string name="indicator_nextcloud_currently_logged_in_as">Şu anda <b>%s</b> olarak giriş yaptınız.</string>
     <string name="indicator_nextcloud_currently_not_logged_in">Şu anda giriş yapmadınız.</string>
-    <string name="action_nextcloud_authenticate">Kimlik doğrula</string>
-    <string name="indicator_offline_account">Çevrimdışı hesap</string>
     <string name="indicator_connecting">Bağlanıyor…</string>
-    <string name="message_something_went_wrong">Bir şeyler ters gitti.</string>
     <string name="message_invalid_credentials">Geçersiz kimlik bilgileri nedeniyle sunucuyla kimlik doğrulaması yapılamadı.</string>
     <string name="message_logged_in_successfully">Başarıyla giriş yapıldı!</string>
     <string name="message_server_not_compatible">Sunucu sürümü bu uygulamayla uyumlu değil.</string>
-    <string name="message_internet_not_available">İnternet bağlantısı mevcut değil.</string>
     <string name="message_credentials_cannot_be_blank">Kimlik bilgileri boş olamaz.</string>
     <string name="preference_nextcloud_clear_credentials">Kimlik bilgilerini ve sunucu URL’sini temizle</string>
     <string name="notification_media_play_pause">Oynat / Duraklat</string>
@@ -294,9 +284,6 @@
         <item quantity="other">%d etiket seçildi</item>
     </plurals>
     <string name="preferences_cloud_service_files">Dosya Depolama</string>
-    <string name="preferences_file_storage_info">Yerel depolamadan veya bir bulut sağlayıcıdan bir klasör seçin. Tüm notlar
-    Markdown dosyaları olarak saklanacaktır.
-  </string>
     <string name="preferences_file_storage_location">Depolama yeri</string>
     <string name="preferences_file_storage_select">Depolama yerini seçin</string>
     <string name="preferences_default_editor_mode_edit">Düzenleme modu</string>
@@ -306,8 +293,6 @@
     <string name="message_certificates_invalid">Sertifika hatası. Devam etmek için lütfen \"Kendinden imzalı sertifikalara güven\" seçeneğini etkinleştirin.</string>
     <string name="message_notes_not_installed">Notlar uygulaması Nextcloud\'unuzda yüklü değil.</string>
     <string name="action_new_note">Yeni Not</string>
-    <string name="note_untitled">Adsız</string>
-    <string name="tasks">görevler</string>
     <string name="widget_no_pinned_notes">Henüz sabitlenmiş not yok. Burada görebilmek için bir notu sabitleyin.</string>
     <string name="preferences_default_editor_mode">Varsayılan düzenleyici modu</string>
     <string name="preferences_default_editor_mode_view">Görüntüleme modu</string>

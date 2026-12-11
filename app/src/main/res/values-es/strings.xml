@@ -7,7 +7,6 @@
     <string name="nav_settings">Ajustes</string>
     <string name="nav_about">Acerca de</string>
     <string name="nav_tags">Etiquetas</string>
-    <string name="nav_all_notes">Todas las notas</string>
     <string name="nav_notebooks">Libretas</string>
     <string name="nav_your_notebooks">Tus libretas</string>
     <!-- Preferences -->
@@ -60,11 +59,9 @@
     <string name="preferences_header_syncing">Sincronización</string>
     <string name="preferences_go_to_sync_settings">Ir a ajustes de sincronización</string>
     <string name="preferences_currently_syncing_with">Sincronizando actualmente con %s</string>
-    <string name="preferences_currently_not_syncing">No sincronizando actualmente</string>
     <string name="preferences_cloud_service">Servicio de sincronización</string>
     <string name="preferences_cloud_service_disabled">Deshabilitado</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>
-    <string name="preferences_nextcloud_limited_features">Recuerda que Nextcloud Notes no soporta etiquetas, adjuntos, recordatorios, listas de tareas y más. Nextcloud Notes necesita ser instalado en Nextcloud Server o el inicio de sesión fallará con Algo salió mal!</string>
     <string name="preferences_nextcloud_account">Cuenta Nextcloud</string>
     <string name="preferences_nextcloud_instance_url">URL de la instancia Nextcloud</string>
     <string name="preferences_nextcloud_set_your_credentials">Introduce tus credenciales</string>
@@ -130,7 +127,6 @@
     <string name="indicator_recorded_clip">Grabación de audio</string>
     <!-- Notebooks -->
     <string name="default_notebook">Otro</string>
-    <string name="notebooks_new_notebook">Nueva libreta</string>
     <string name="notebooks_hint_name">Nombre de libreta</string>
     <string name="notebooks_unassigned">No hay libretas</string>
     <string name="indicator_notebook_empty">No hay libretas.</string>
@@ -189,8 +185,6 @@
     <string name="action_insert_code">Insertar formato de código</string>
     <string name="action_remove_all_checked_tasks">Eliminar todas las tareas marcadas</string>
     <string name="indicator_note_date">Creada el %1$s\nModificadas el %2$s</string>
-    <string name="indicator_restored_notes">Notas restauradas</string>
-    <string name="indicator_restored_note">Nota restaurada</string>
     <string name="indicator_archived_notes">Notas archivadas</string>
     <string name="indicator_archive_note">Nota archivada</string>
     <string name="indicator_moved_notes_to_bin">Las notas se han trasladado a la papelera</string>
@@ -223,14 +217,10 @@
     <string name="message_not_valid_https">Está no es una URL HTTPS válida.</string>
     <string name="indicator_nextcloud_currently_logged_in_as">Sesión iniciada como <b>%s</b>.</string>
     <string name="indicator_nextcloud_currently_not_logged_in">No hay iniciado sesión.</string>
-    <string name="action_nextcloud_authenticate">Autenticar</string>
-    <string name="indicator_offline_account">Cuenta sin conexión</string>
     <string name="indicator_connecting">Conectando…</string>
-    <string name="message_something_went_wrong">Algo fue mal.</string>
     <string name="message_invalid_credentials">Autenticación con el servidor fallida por credenciales incorrectas.</string>
     <string name="message_logged_in_successfully">¡Inicio de sesión correcto!</string>
     <string name="message_server_not_compatible">La versión del servidor no es compatible con esta aplicación.</string>
-    <string name="message_internet_not_available">No hay conexión a Internet.</string>
     <string name="message_credentials_cannot_be_blank">No dejes en blanco las credenciales.</string>
     <string name="preference_nextcloud_clear_credentials">Limpiar credenciales y URL del servidor</string>
     <string name="notification_media_play_pause">Reproducir / Pausar</string>
@@ -260,9 +250,6 @@
         <item quantity="other">%d etiquetas seleccionadas</item>
     </plurals>
     <string name="preferences_cloud_service_files">Almacenamiento de archivos</string>
-    <string name="preferences_file_storage_info">Seleccione una carpeta del almacenamiento local o de un proveedor de nube.
-    Todas las notas se almacenarán como archivos Markdown.
-  </string>
     <string name="preferences_file_storage_location">Ubicación de almacenamiento</string>
     <string name="preferences_file_storage_select">Seleccione la ubicación de almacenamiento</string>
     <string name="preferences_color_scheme_gray">Gris</string>
@@ -279,8 +266,6 @@
     <string name="action_enable_screen_always_on">Habilitar Pantalla siempre activa</string>
     <string name="action_disable_screen_always_on">Deshabilitar pantalla siempre activa</string>
     <string name="action_new_note">Nueva nota</string>
-    <string name="note_untitled">Sin Título</string>
-    <string name="tasks">tareas</string>
     <string name="preferences_header_view_notebook">Libreta</string>
     <string name="preferences_top_bar">Barra superior</string>
     <string name="preferences_default_editor_mode_edit">Modo de edición</string>

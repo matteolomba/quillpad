@@ -7,7 +7,6 @@
     <string name="nav_settings">Налаштування</string>
     <string name="nav_about">Про додаток</string>
     <string name="nav_tags">Помітки</string>
-    <string name="nav_all_notes">Усі нотатки</string>
     <string name="nav_notebooks">Записники</string>
     <string name="nav_your_notebooks">Власні записники</string>
     <!-- Preferences -->
@@ -63,11 +62,9 @@
     <string name="preferences_header_syncing">Синхронізація</string>
     <string name="preferences_go_to_sync_settings">Перейти до налаштування синхронізації</string>
     <string name="preferences_currently_syncing_with">Синхронізація з %s</string>
-    <string name="preferences_currently_not_syncing">Поки що не синхронізовуємося</string>
     <string name="preferences_cloud_service">Сервіс синхронізації</string>
     <string name="preferences_cloud_service_disabled">Вимкнений</string>
     <string name="preferences_cloud_service_nextcloud">Nextcloud</string>
-    <string name="preferences_nextcloud_limited_features">Майте на увазі — Nextcloud Notes не підтримує помітки, вкладення, нагадування, списки завдань та деякі інші функції.</string>
     <string name="preferences_nextcloud_account">Обліковка Nextcloud</string>
     <string name="preferences_nextcloud_instance_url">Посилання на Nextcloud</string>
     <string name="preferences_nextcloud_set_your_credentials">Укажіть ваші данні входу</string>
@@ -130,7 +127,6 @@
     <string name="indicator_recorded_clip">Запис авдіо</string>
     <!-- Notebooks -->
     <string name="default_notebook">Загальний</string>
-    <string name="notebooks_new_notebook">Новий записник</string>
     <string name="notebooks_hint_name">Назва записника</string>
     <string name="notebooks_unassigned">Без записника</string>
     <string name="indicator_notebook_empty">У вас немає жодного записника.</string>
@@ -189,8 +185,6 @@
     <string name="action_insert_code">Додати код</string>
     <string name="action_remove_all_checked_tasks">Видалити всі позначені завдання</string>
     <string name="indicator_note_date">Створено %1$s\nВостаннє змінено %2$s</string>
-    <string name="indicator_restored_notes">Відновлено нотатки</string>
-    <string name="indicator_restored_note">Відновлено нотаток</string>
     <string name="indicator_archived_notes">Архівовано нотатки</string>
     <string name="indicator_archive_note">Архівовано нотаток</string>
     <string name="indicator_moved_notes_to_bin">Нотатки переміщені у смітник</string>
@@ -223,14 +217,10 @@
     <string name="message_not_valid_https">Це хибна HTTPS адреса.</string>
     <string name="indicator_nextcloud_currently_logged_in_as">Наразі, ви зайшли у Nextcloud з обліковкою <b>%s</b>.</string>
     <string name="indicator_nextcloud_currently_not_logged_in">Наразі, входу у Nextcloud не виконано.</string>
-    <string name="action_nextcloud_authenticate">Авторизація</string>
-    <string name="indicator_offline_account">Локальна обліковка</string>
     <string name="indicator_connecting">З\'єднання…</string>
-    <string name="message_something_went_wrong">Щось пішло не за планом.</string>
     <string name="message_invalid_credentials">Неможливо авторизуватися на сервері, так як ім\'я користувача та пароль не збігаються.</string>
     <string name="message_logged_in_successfully">Успішно увійшли в обліковку!</string>
     <string name="message_server_not_compatible">Версія сервера не підтримується цим додатком.</string>
-    <string name="message_internet_not_available">Бракує доступу до мережі інтернет.</string>
     <string name="message_credentials_cannot_be_blank">Вхідні дані не можуть бути пустими.</string>
     <string name="preference_nextcloud_clear_credentials">Очистити вхідні дані та посилання на сервер</string>
     <string name="notification_media_play_pause">Грати / Павза</string>
@@ -264,9 +254,6 @@
         <item quantity="other"/>
     </plurals>
     <string name="preferences_cloud_service_files">Зберігання файлів</string>
-    <string name="preferences_file_storage_info">Виберіть папку з локального сховища або з хмарного постачальника. Усі
-     нотатки зберігатимуться як файли Markdown.
-   </string>
     <string name="preferences_file_storage_location">Місце зберігання</string>
     <string name="preferences_file_storage_select">Виберіть місце зберігання</string>
     <string name="preferences_color_scheme_gray">Сірий</string>
