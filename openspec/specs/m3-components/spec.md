@@ -51,12 +51,13 @@ Curvature, righe e colori SHALL vivere in token unici: `ds_dimens` (raggi card/d
 
 ### Requirement: M3 Single Navigation
 
-La navbar SHALL essere una sola (`DockNavHelper` nel dock); il drawer non SHALL duplicare Note, Taccuini o Tag. Report sync SHALL stare in fondo alla nota, mai in alto.
+La navbar inferiore SHALL essere una sola (`DockNavHelper` nel dock) e SHALL essere una scorciatoia della home. Il drawer SHALL restare la navigazione completa: ogni destinazione di primo livello raggiungibile anche quando il dock non è visibile (Archivio, Cestino, Taccuini, Tag, Impostazioni, Informazioni). Report sync SHALL stare in fondo alla nota, mai in alto.
 
 #### Scenario: Navigazione coerente
 
-- **WHEN** si naviga tra Note, Taccuini, Tag e Impostazioni
-- **THEN** una sola evidenziazione attiva nel dock, drawer senza duplicati, stato sync visibile in fondo alla nota
+- **WHEN** si naviga tra Note, Taccuini, Tag e Impostazioni, e si apre il drawer da una pagina senza dock
+- **THEN** una sola evidenziazione attiva nel dock quando è visibile, nessuna destinazione irraggiungibile dal drawer, stato sync visibile in fondo alla nota
+
 
 #### Scenario: Credenziali e slider sync
 

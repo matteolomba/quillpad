@@ -13,6 +13,11 @@
                 android:icon="@drawable/ic_bin"
                 android:title="@string/nav_deleted"
                 android:orderInCategory="0"/>
+        <item
+                android:id="@+id/fragment_tags"
+                android:icon="@drawable/ic_tag"
+                android:title="@string/nav_tags"
+                android:orderInCategory="0"/>
     </group>
     <item
             android:id="@+id/menu_notebooks"
