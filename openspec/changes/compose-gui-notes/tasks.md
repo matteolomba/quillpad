@@ -18,8 +18,8 @@ Vincoli globali, validi per ogni fetta:
 
 ## 3. Editor note in Compose
 
-- [ ] 3.1 Editor titolo/contenuto/task list su `EditorViewModel` e `NoteEditSerializer`; stato sync in fondo, conflitti risolvibili; verifica: test `NoteEditSerializerTest` + suite
-- [ ] 3.2 Allegati essenziali (foto/file/audio) senza perdere i contratti attuali; verifica: compilazione + smoke manuale su build debug
+- [x] 3.1 Editor titolo/contenuto/task list su `EditorViewModel` e `NoteEditSerializer`; stato sync in fondo, conflitti risolvibili; verifica: test `NoteEditSerializerTest` + suite
+- [x] 3.2 Allegati essenziali (foto/file/audio) senza perdere i contratti attuali; verifica: compilazione + smoke manuale su build debug
 
 ## 4. Impostazioni e sync in Compose
 

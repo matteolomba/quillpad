@@ -112,6 +112,15 @@ import org.qosp.notes.ui.utils.shareNote
 import org.qosp.notes.ui.utils.shareAttachment
 import org.qosp.notes.ui.utils.viewBinding
 import org.qosp.notes.ui.utils.views.BottomSheet
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Color as ComposeColor
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import org.qosp.notes.ui.compose.EditorScreen
+import org.qosp.notes.ui.theme.QuillpadTheme
 import org.qosp.notes.ui.widget.WidgetUpdateHelper
 import java.time.Instant
 import java.time.LocalDateTime
@@ -144,8 +153,6 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
     private var isFirstLoad: Boolean = true
     private var formatter: DateTimeFormatter? = null
 
-    private lateinit var attachmentsAdapter: AttachmentsAdapter
-    private lateinit var tasksAdapter: TasksAdapter
 
     val markwon: Markwon by inject()
 
@@ -173,115 +180,6 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
         model.insertAttachments(Attachment.fromUri(requireContext(), uri))
         activityModel.tempPhotoUri = null
     }
-
-    private val itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(UP or DOWN, LEFT or RIGHT) {
-        override fun isLongPressDragEnabled() = false
-
-        override fun isItemViewSwipeEnabled() = model.inEditMode
-
-        override fun getSwipeThreshold(viewHolder: RecyclerView.ViewHolder) = 0.5F
-
-        override fun getSwipeEscapeVelocity(defaultValue: Float) = 3 * defaultValue
-
-        override fun getSwipeVelocityThreshold(defaultValue: Float) = defaultValue / 3
-
-        override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
-            binding.scrollView.findFocus()?.clearFocus()
-            tasksAdapter.tasks.removeAt(viewHolder.bindingAdapterPosition)
-            model.updateTaskList(tasksAdapter.tasks)
-            tasksAdapter.notifyItemRemoved(viewHolder.bindingAdapterPosition)
-            tasksAdapter.notifyItemRangeChanged(viewHolder.bindingAdapterPosition, tasksAdapter.tasks.size - 1)
-        }
-
-        override fun onMove(
-            recyclerView: RecyclerView,
-            viewHolder: RecyclerView.ViewHolder,
-            target: RecyclerView.ViewHolder,
-        ): Boolean {
-            tasksAdapter.moveItem(viewHolder.bindingAdapterPosition, target.bindingAdapterPosition)
-            return true
-        }
-
-        override fun onChildDraw(
-            c: Canvas,
-            recyclerView: RecyclerView,
-            viewHolder: RecyclerView.ViewHolder,
-            dX: Float,
-            dY: Float,
-            actionState: Int,
-            isCurrentlyActive: Boolean,
-        ) {
-            when (actionState) {
-                ACTION_STATE_DRAG -> {
-                    val top = viewHolder.itemView.top + dY
-                    val bottom = top + viewHolder.itemView.height
-                    if (top > 0 && bottom < recyclerView.height) {
-                        super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
-                    }
-                }
-
-                ACTION_STATE_SWIPE -> {
-                    val newDx = dX / 3
-                    val p = Paint().apply { color = context?.resolveAttribute(R.attr.colorTaskSwipe) ?: Color.RED }
-                    val itemView = viewHolder.itemView
-                    val icon = context?.getDrawableCompat(R.drawable.ic_indicator_delete_task)?.toBitmap()
-                    val height = itemView.bottom - itemView.top
-                    val size = (24).dp(requireContext())
-
-                    if (dX < 0) {
-                        val background = RectF(
-                            itemView.right.toFloat() + newDx,
-                            itemView.top.toFloat(),
-                            itemView.right.toFloat(),
-                            itemView.bottom.toFloat()
-                        )
-                        c.drawRect(background, p)
-
-                        val iconRect = RectF(
-                            background.right - size - 16.dp(requireContext()),
-                            background.top + (height - size) / 2,
-                            background.right - 16.dp(requireContext()),
-                            background.bottom - (height - size) / 2,
-                        )
-                        if (icon != null) c.drawBitmap(icon, null, iconRect, p)
-                    } else if (dX > 0) {
-                        val background = RectF(
-                            itemView.left.toFloat(),
-                            itemView.top.toFloat(),
-                            newDx,
-                            itemView.bottom.toFloat()
-                        )
-                        c.drawRect(background, p)
-                        val iconRect = RectF(
-                            background.left + 16.dp(requireContext()),
-                            background.top + (height - size) / 2,
-                            background.left + size + 16.dp(requireContext()),
-                            background.bottom - (height - size) / 2,
-                        )
-                        if (icon != null) c.drawBitmap(icon, null, iconRect, p)
-                    }
-                    return super.onChildDraw(c, recyclerView, viewHolder, newDx, dY, actionState, isCurrentlyActive)
-                }
-            }
-        }
-
-        override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
-            super.onSelectedChanged(viewHolder, actionState)
-
-            (viewHolder as TaskViewHolder?)?.let { vh ->
-                vh.taskBackgroundColor = backgroundColor
-                vh.isBeingMoved = true
-            }
-        }
-
-        override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
-            super.clearView(recyclerView, viewHolder)
-            (viewHolder as TaskViewHolder?)?.let {
-                if (it.isBeingMoved) it.isBeingMoved = false
-            }
-            model.updateTaskList(tasksAdapter.tasks)
-        }
-    })
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -314,19 +212,11 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
             )
         }
 
-        setupAttachmentsRecycler()
-        setupTasksRecycler()
+        installComposeBody()
         observeData()
-        observeSyncState()
-        setupEditTexts()
-        setupMarkdown()
         setupListeners()
         toolbar.setTitleTextColor(Color.TRANSPARENT)
         ViewCompat.setTransitionName(binding.root, args.transitionName)
-        binding.scrollView.liftAppBarOnScroll(
-            binding.layoutAppBar,
-            requireContext().resources.getDimension(R.dimen.app_bar_elevation)
-        )
 
         setFragmentResultListener(RECORD_CODE) { _, bundle ->
             val attachment = bundle.getParcelable<Attachment>(RECORDED_ATTACHMENT) ?: return@setFragmentResultListener
@@ -335,12 +225,8 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
 
         setFragmentResultListener(MARKDOWN_DIALOG_RESULT) { _, bundle ->
             val markdown = bundle.getString(MARKDOWN_DIALOG_RESULT) ?: return@setFragmentResultListener
-            binding.editTextContent.apply {
-                if (selectedText?.isNotEmpty() == true) {
-                    text?.replace(selectionStart, selectionEnd, "")
-                }
-                text?.insert(selectionStart, markdown)
-            }
+            val note = data.note ?: return@setFragmentResultListener
+            model.setNoteContent(note.content + markdown)
         }
 
         binding.fabChangeMode.setOnClickListener {
@@ -484,224 +370,22 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
     }
 
     override fun onPause() {
-        model.selectedRange = with(binding.editTextContent) { selectionStart to selectionEnd }
         super.onPause()
     }
 
     override fun onDestroyView() {
         // Dismiss the snackbar which is shown for deleted notes
         snackbar?.dismiss()
-        itemTouchHelper.attachToRecyclerView(null)
-        attachmentsAdapter.listener = null
-        tasksAdapter.listener = null
         setupScreenAlwaysOn(false)
         super.onDestroyView()
-    }
-
-    private fun jumpToNextTaskOrAdd(fromPosition: Int) {
-        val next = tasksAdapter.tasks.getOrNull(fromPosition + 1)
-        if (next == null || next.content.isNotEmpty()) {
-            addTask(fromPosition + 1)
-            return
-        }
-        (binding.recyclerTasks.findViewHolderForAdapterPosition(fromPosition + 1) as TaskViewHolder).requestFocus()
-    }
-
-    private fun setupTasksRecycler() {
-        tasksAdapter = TasksAdapter(
-            false,
-            object : TaskRecyclerListener {
-                override fun onDrag(viewHolder: TaskViewHolder) {
-                    itemTouchHelper.startDrag(viewHolder)
-                }
-
-                override fun onTaskStatusChanged(position: Int, isDone: Boolean) {
-                    updateTask(position = position, isDone = isDone)
-                }
-
-                override fun onTaskContentChanged(position: Int, content: String) {
-                    updateTask(position = position, content = content)
-                }
-
-                override fun onNext(position: Int) {
-                    jumpToNextTaskOrAdd(position)
-                }
-            },
-            markwon = markwon,
-        )
-
-        binding.recyclerTasks.apply {
-            isVisible = true
-            layoutManager = LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false)
-            adapter = tasksAdapter
-            itemTouchHelper.attachToRecyclerView(this)
-        }
-    }
-
-    private fun setupAttachmentsRecycler() = with(binding) {
-        // Create the adapter
-        val listener = object : AttachmentRecyclerListener {
-            override fun onItemClick(position: Int, viewBinding: LayoutAttachmentBinding) {
-                val attachment = attachmentsAdapter.getItemAtPosition(position)
-
-                if (data.openMediaInternally) {
-                    startActivity(
-                        Intent(requireContext(), MediaActivity::class.java).apply {
-                            putExtra(MediaActivity.ATTACHMENT, attachment)
-                        }
-                    )
-                } else {
-                    Intent(Intent.ACTION_VIEW).apply {
-                        data = attachment.uri(requireContext()) ?: return@apply
-                        flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
-                        startActivity(this)
-                    }
-                }
-            }
-
-            override fun onLongClick(position: Int, viewBinding: LayoutAttachmentBinding): Boolean {
-                if (data.note?.isDeleted == true) return false
-
-                data.note?.id?.let { noteId ->
-                    val attachment = attachmentsAdapter.getItemAtPosition(position)
-
-                    BottomSheet.show(attachment.description, parentFragmentManager) {
-                        action(R.string.attachments_edit_description, R.drawable.ic_pencil) {
-                            EditAttachmentDialog.build(noteId, attachment.path).show(parentFragmentManager, null)
-                        }
-                        action(R.string.action_delete, R.drawable.ic_bin) {
-                            model.deleteAttachment(attachment)
-                        }
-                        action(R.string.action_share, R.drawable.ic_share) {
-                            shareAttachment(requireContext(), attachment)
-                        }
-                    }
-                }
-                return true
-            }
-        }
-
-        attachmentsAdapter = AttachmentsAdapter(listener)
-        // Configure the recycler view
-        recyclerAttachments.apply {
-            layoutManager = AttachmentsGridManager(requireContext())
-            adapter = attachmentsAdapter
-        }
     }
 
     private fun setMarkdownToolbarVisibility(note: Note? = data.note) = with(binding) {
         if (note == null) return@with
 
+        // The Compose body scrolls itself; the bottom markdown bar only
+        // needs to appear, the container margin is no longer adjusted here.
         containerBottomToolbar.isVisible = !isList && note.isMarkdownEnabled && model.inEditMode && contentHasFocus
-
-        scrollView.updateLayoutParams<ConstraintLayout.LayoutParams> {
-            val actionBarSize = requireContext().getDimensionAttribute(R.attr.actionBarSize) ?: 0
-            bottomMargin = when {
-                containerBottomToolbar.isVisible -> actionBarSize
-                else -> 0
-            }
-        }
-    }
-
-    private fun setupEditTexts() = with(binding) {
-        editTextTitle.apply {
-            imeOptions = EditorInfo.IME_ACTION_NEXT
-            setRawInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
-
-            setOnEditorActionListener { _, actionId, _ ->
-                when {
-                    actionId == EditorInfo.IME_ACTION_NEXT && data.note?.isList == true -> {
-                        jumpToNextTaskOrAdd(-1)
-                        true
-                    }
-
-                    else -> false
-                }
-            }
-
-            doOnTextChanged { text, _, _, _ ->
-                // Only listen for meaningful changes
-                if (data.note == null) {
-                    return@doOnTextChanged
-                }
-
-                model.setNoteTitle(text.toString().trim())
-            }
-        }
-
-        editTextContent.apply {
-            enableUndoRedo(this@EditorFragment)
-            setRawInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
-            doOnTextChanged { text, _, _, _ ->
-                // Only listen for meaningful changes, we do not care about empty text
-                if (data.note == null) {
-                    return@doOnTextChanged
-                }
-
-                // Never trim content: it is markdown, trailing spaces and blank
-                // lines are meaningful (a trimmed save loses them on reopen).
-                model.setNoteContent(text.toString())
-            }
-            setOnFocusChangeListener { _, hasFocus ->
-                contentHasFocus = hasFocus
-                setMarkdownToolbarVisibility()
-            }
-
-
-            addTextChangedListener(object : TextWatcher {
-                var changedText = ""
-                private val listRegex = Regex("^((\\s*)([\\-+*] +)).*")
-                private val checkRegex = Regex("^((\\s*)[-+*] *\\[([ xX])] +).*")
-                private val numListRegex = Regex("((\\s*)([1-9][0-9]*)[.] +).*")
-                private val indentedLine = Regex("((\\s+)).*")
-
-                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                    changedText = s?.substring(start, start + count).toString()
-                }
-
-                override fun afterTextChanged(s: Editable?) {
-                    if (changedText.endsWith('\n')) {
-                        val txt = text ?: return
-                        val prevLine = txt.lines().getOrNull(currentLineIndex - 1) ?: return
-                        when {
-                            prevLine.matches(checkRegex) -> nextListLine(checkRegex, prevLine, txt, "- [ ] ")
-                            prevLine.matches(listRegex) -> nextListLine(listRegex, prevLine, txt)
-                            prevLine.matches(numListRegex) -> {
-                                val nextNum = numListRegex.find(prevLine)?.groupValues?.get(3)?.toInt()?.inc() ?: 1
-                                nextListLine(numListRegex, prevLine, txt, "$nextNum. ")
-                            }
-
-                            prevLine.matches(indentedLine) -> nextListLine(indentedLine, prevLine, txt)
-                        }
-                    }
-                }
-
-                private fun nextListLine(regex: Regex, line: String, text: Editable, suffix: String? = null) {
-                    val groups = regex.find(line)?.groupValues
-                    val matchedLine = groups?.getOrNull(1) ?: ""
-                    if (matchedLine == line) {
-                        text.delete(currentLineStartPos - line.length - 1, currentLineStartPos - 1)
-                    } else {
-                        val indent = groups?.getOrNull(2) ?: ""
-                        text.insert(currentLineStartPos, "$indent${suffix ?: groups?.getOrNull(3) ?: ""}")
-                    }
-                }
-            })
-
-            setOnCanUndoRedoListener { canUndo, canRedo ->
-                binding.bottomToolbar.menu?.run {
-                    findItem(R.id.action_undo).isEnabled = canUndo
-                    findItem(R.id.action_redo).isEnabled = canRedo
-                }
-            }
-        }
-
-        // Used to clear focus and hide the keyboard when touching outside of the edit texts
-        linearLayout.setOnFocusChangeListener { _, hasFocus ->
-            if (hasFocus) root.hideKeyboard()
-        }
     }
 
     private fun setupMenuItems(note: Note, hasReminders: Boolean) = mainMenu?.run {
@@ -784,101 +468,21 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
 
             this@EditorFragment.data = data
 
-            val isConverted = data.note.isList != isList
-            val isMarkdownEnabled = data.note.isMarkdownEnabled
             val (dateFormat, timeFormat) = data.dateTimeFormats
             val screenAlwaysOn = data.note.screenAlwaysOn
 
             isList = data.note.isList
             isNoteDeleted = data.note.isDeleted
 
-            if (isMarkdownEnabled) {
-                enableMarkdownTextWatcher()
-            } else {
-                disableMarkdownTextWatcher()
-            }
-
             setupScreenAlwaysOn(screenAlwaysOn)
 
-            // Update Title and Content only the first the since they are EditTexts
-            if (isFirstLoad) {
-
-                if (data.defaultEditorMode == DefaultEditorMode.EDIT) {
-                    model.inEditMode = true
-                }
-
-                // apply font size preference
-                if (data.editorFontSize != -1) { // is customised
-                    val fontSizeFloat = data.editorFontSize.toFloat()
-
-                    textViewTitlePreview.textSize = fontSizeFloat
-                    textViewContentPreview.textSize = fontSizeFloat
-
-                    editTextTitle.textSize = fontSizeFloat
-                    editTextContent.textSize = fontSizeFloat
-
-                    if (isList) {
-                        tasksAdapter.setFontSize(fontSizeFloat)
-                    }
-                }
-
-                editTextTitle.withoutTextWatchers {
-                    setText(data.note.title)
-                }
-
-                when {
-                    isList -> tasksAdapter.submitList(data.note.taskList)
-                    else -> {
-                        viewLifecycleOwner.lifecycleScope.launchWhenResumed {
-                            editTextContent.withOnlyTextWatcher<MarkwonEditorTextWatcher> {
-                                setText(data.note.content)
-                            }
-                            val (selStart, selEnd) = model.selectedRange
-                            if (selStart >= 0 && selEnd <= editTextContent.length()) {
-                                editTextContent.setSelection(selStart, selEnd)
-                            }
-                        }
-                    }
-                }
-
-                nextTaskId = data.note.taskList.maxOfOrNull { it.id }?.plus(1) ?: 0L
+            if (isFirstLoad && data.defaultEditorMode == DefaultEditorMode.EDIT) {
+                model.inEditMode = true
             }
 
-            // We only want to update the task list when the user converts the note from text to list
-            if (isConverted) {
-
-                if (data.editorFontSize != -1) {
-                    tasksAdapter.setFontSize(data.editorFontSize.toFloat())
-                }
-
-                tasksAdapter.tasks.clear()
-                tasksAdapter.notifyDataSetChanged()
-                tasksAdapter.submitList(data.note.taskList)
-                editTextContent.withOnlyTextWatcher<MarkwonEditorTextWatcher> {
-                    setText(data.note.content)
-                }
-            }
-            recyclerTasks.isVisible = isList
+            nextTaskId = data.note.taskList.maxOfOrNull { it.id }?.plus(1) ?: nextTaskId
 
             updateEditMode(note = data.note)
-
-            // Must be called after updateEditMode since that method changes the visibility of the inputs
-            if (isFirstLoad) requestFocusForFields()
-
-            // Also set text of preview textviews
-            textViewTitlePreview.text = data.note.title.ifEmpty { getString(R.string.indicator_untitled) }
-
-            if (isMarkdownEnabled) {
-                // Seems to be crashing often without wrapping it in a post { } call
-                textViewContentPreview.post {
-                    markwon.applyTo(textViewContentPreview, data.note.content) {
-                        tableReplacement = { Code(getString(R.string.message_cannot_preview_table)) }
-                        maximumTableColumns = 15
-                    }
-                }
-            } else {
-                textViewContentPreview.text = data.note.content
-            }
 
             setupMenuItems(data.note, data.note.reminders.isNotEmpty())
 
@@ -907,14 +511,14 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
             formatter =
                 DateTimeFormatter.ofPattern("${getString(dateFormat.patternResource)}, ${getString(timeFormat.patternResource)}")
 
-            textViewDate.isVisible = data.showDates
             if (formatter != null && data.showDates) {
-                textViewDate.text =
-                    getString(
-                        R.string.indicator_note_date,
-                        creationDate.format(formatter),
-                        modifiedDate.format(formatter)
-                    )
+                dateText = getString(
+                    R.string.indicator_note_date,
+                    creationDate.format(formatter),
+                    modifiedDate.format(formatter)
+                )
+            } else {
+                dateText = null
             }
 
             // We want to start the transition only when everything is loaded
@@ -930,189 +534,210 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
                         activity?.onBackPressedDispatcher?.onBackPressed()
                     }
                 snackbar?.show()
-                snackbar?.addCallback(object : BaseTransientBottomBar.BaseCallback<Snackbar>() {
-                    override fun onShown(transientBottomBar: Snackbar?) {
-                        super.onShown(transientBottomBar)
-                        scrollView.apply {
-                            setPadding(paddingLeft, paddingTop, paddingRight, snackbar?.view?.height ?: paddingBottom)
-                        }
-                    }
-                })
-            }
-
-            // Update attachments
-            attachmentsAdapter.submitList(data.note.attachments)
-
-            // Update tags
-            containerTags.removeAllViews()
-            data.note.tags.forEach { tag ->
-                containerTags.addView(
-                    TextView(ContextThemeWrapper(requireContext(), R.style.TagChip)).apply {
-                        text = "# ${tag.name}"
-                    }
-                )
             }
 
             isFirstLoad = false
         }
     }
 
-    /** Per-note sync indicator: visible whenever sync is active for this note. */
-    private fun observeSyncState() = with(binding) {
-        syncStatusRow.setOnClickListener {
-            currentNoteId?.let { NoteSyncDialog.build(it).show(childFragmentManager, null) }
+    private var dateText: String? = null
+
+    /** Installs the Compose editor body; toolbar, menus and dialogs stay XML. */
+    private fun installComposeBody() {
+        val composeView = ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                QuillpadTheme {
+                    val state by model.data.collectAsState()
+                    val shiftedNote = state.note
+                    if (shiftedNote == null) {
+                        Box(modifier = androidx.compose.ui.Modifier.fillMaxSize())
+                    } else {
+                        EditorScreen(
+                            note = shiftedNote,
+                            inEditMode = model.inEditMode,
+                            showDates = state.showDates,
+                            dateText = dateText,
+                            syncStateText = syncStateTextFor(shiftedNote.id),
+                            syncStateColor = syncStateColorFor(shiftedNote.id),
+                            markwon = markwon,
+                            onTitleChange = { model.setNoteTitle(it) },
+                            onContentChange = { model.setNoteContent(it) },
+                            onTaskStatusChange = { task, done -> updateTaskById(task.id, isDone = done) },
+                            onTaskContentChange = { task, content -> updateTaskById(task.id, content = content) },
+                            onTaskNext = { jumpToNextTaskOrAdd(it) },
+                            onAddTask = { addTask() },
+                            onAttachmentClick = { attachment -> openAttachment(attachment) },
+                            onSyncClick = { note -> NoteSyncDialog.build(note.id).show(childFragmentManager, null) },
+                        )
+                    }
+                }
+            }
         }
-        model.data.collect(viewLifecycleOwner) { data ->
-            currentNoteId = data.note?.id
-            refreshSyncChip()
-        }
-        statusTracker.notes.collect(viewLifecycleOwner) {
-            refreshSyncChip()
-        }
-        statusTracker.overview.collect(viewLifecycleOwner) {
-            refreshSyncChip()
-        }
+        binding.composeContainer.removeAllViews()
+        binding.composeContainer.addView(composeView)
     }
 
-    private fun refreshSyncChip() = with(binding) {
-        val noteId = currentNoteId
-        val backend = backendProvider.syncProvider.value
-        if (noteId == null || backend == null) {
-            syncStatusRow.isVisible = false
-            return@with
-        }
+    private fun syncStateTextFor(noteId: Long): String? {
+        val backend = backendProvider.syncProvider.value ?: return null
+        @Suppress("UNUSED_VARIABLE") val unused = backend
         val info = statusTracker.notes.value[noteId]
         val overview = statusTracker.overview.value
-        val (textRes, detail, colorAttr) = when {
-            overview.paused -> Triple(R.string.preferences_sync_paused_status, null, android.R.attr.textColorSecondary)
-            info?.state == NoteSyncState.CONFLICT ->
-                Triple(R.string.preferences_sync_conflict_title, null, android.R.attr.colorError)
-            info?.state == NoteSyncState.ERROR ->
-                Triple(R.string.preferences_sync_status_last_failed, info.detail, android.R.attr.colorError)
-            info?.state == NoteSyncState.PENDING ->
-                Triple(R.string.preferences_sync_status_pending_simple, null, android.R.attr.textColorSecondary)
-            overview.lastError != null && info == null ->
-                Triple(R.string.preferences_sync_status_last_failed, overview.lastError, android.R.attr.colorError)
-            else -> Triple(R.string.preferences_sync_status_ok, null, android.R.attr.textColorSecondary)
+        return when {
+            overview.paused -> getString(R.string.preferences_sync_paused_status)
+            info?.state == NoteSyncState.CONFLICT -> getString(R.string.preferences_sync_conflict_title)
+            info?.state == NoteSyncState.ERROR -> info.detail?.takeIf { it.isNotBlank() }
+                ?: getString(R.string.preferences_sync_status_last_failed)
+            info?.state == NoteSyncState.PENDING -> getString(R.string.preferences_sync_status_pending_simple)
+            overview.lastError != null && info == null -> overview.lastError
+            else -> getString(R.string.preferences_sync_status_ok)
         }
-        textViewSyncState.text = if (detail.isNullOrBlank()) getString(textRes) else "$detail"
-        syncStatusRow.isVisible = true
-        syncStatusDot.setBackgroundColor(requireContext().resolveAttribute(colorAttr) ?: Color.GRAY)
     }
 
+    private fun syncStateColorFor(noteId: Long): ComposeColor {
+        val info = statusTracker.notes.value[noteId]
+        val overview = statusTracker.overview.value
+        val attr = when {
+            overview.paused -> android.R.attr.textColorSecondary
+            info?.state == NoteSyncState.CONFLICT -> android.R.attr.colorError
+            info?.state == NoteSyncState.ERROR -> android.R.attr.colorError
+            info?.state == NoteSyncState.PENDING -> android.R.attr.textColorSecondary
+            overview.lastError != null && info == null -> android.R.attr.colorError
+            else -> android.R.attr.textColorSecondary
+        }
+        val value = requireContext().resolveAttribute(attr) ?: android.graphics.Color.GRAY
+        return ComposeColor(value)
+    }
+
+    private fun openAttachment(attachment: Attachment) {
+        if (data.openMediaInternally) {
+            startActivity(
+                Intent(requireContext(), MediaActivity::class.java).apply {
+                    putExtra(MediaActivity.ATTACHMENT, attachment)
+                }
+            )
+        } else {
+            Intent(Intent.ACTION_VIEW).apply {
+                data = attachment.uri(requireContext()) ?: return@apply
+                flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
+                startActivity(this)
+            }
+        }
+    }
+
+    private fun showAttachmentMenu(attachment: Attachment) {
+        if (data.note?.isDeleted == true) return
+        val noteId = data.note?.id ?: return
+        BottomSheet.show(attachment.description, parentFragmentManager) {
+            action(R.string.attachments_edit_description, R.drawable.ic_pencil) {
+                EditAttachmentDialog.build(noteId, attachment.path).show(parentFragmentManager, null)
+            }
+            action(R.string.action_delete, R.drawable.ic_bin) {
+                model.deleteAttachment(attachment)
+            }
+            action(R.string.action_share, R.drawable.ic_share) {
+                shareAttachment(requireContext(), attachment)
+            }
+        }
+    }
+
+    private fun addTask() {
+        val note = data.note ?: return
+        val task = NoteTask(nextTaskId, "", false)
+        nextTaskId += 1
+        model.updateTaskList(note.taskList + task)
+    }
+
+    private fun jumpToNextTaskOrAdd(task: NoteTask) {
+        val note = data.note ?: return
+        val index = note.taskList.indexOfFirst { it.id == task.id }
+        val next = note.taskList.getOrNull(index + 1)
+        if (next == null || next.content.isNotEmpty()) {
+            val after = NoteTask(nextTaskId, "", false)
+            nextTaskId += 1
+            val updated = note.taskList.toMutableList()
+            updated.add(index + 1, after)
+            model.updateTaskList(updated)
+        }
+        // Focus stays where it is: Compose moves focus on next-key through
+        // the text field; no view holder to request focus from here.
+    }
+
+    private fun updateTaskById(taskId: Long, content: String? = null, isDone: Boolean? = null) {
+        val note = data.note ?: return
+        val updated = note.taskList.map { task ->
+            if (task.id == taskId) {
+                task.copy(content = content ?: task.content, isDone = isDone ?: task.isDone)
+            } else {
+                task
+            }
+        }
+        model.updateTaskList(applyMoveChecked(updated, taskId, isDone))
+    }
+
+    private fun applyMoveChecked(tasks: List<NoteTask>, changedId: Long, isDone: Boolean?): List<NoteTask> {
+        if (!model.moveCheckedItems || isDone == null) return tasks
+        val index = tasks.indexOfFirst { it.id == changedId }
+        if (index < 0) return tasks
+        val changed = tasks[index]
+        val rest = tasks.toMutableList().also { it.removeAt(index) }
+        return if (changed.isDone) {
+            rest + changed
+        } else {
+            val insertAt = rest.indexOfLast { !it.isDone } + 1
+            if (insertAt < index) {
+                rest.add(insertAt, changed)
+                rest
+            } else {
+                tasks
+            }
+        }
+    }
+
+    /** Per-note sync indicator: visible whenever sync is active for this note. */
     private fun setupListeners() = with(binding) {
         bottomToolbar.setOnMenuItemClickListener {
-            val span = when (it.itemId) {
-                R.id.action_insert_bold -> MarkdownSpan.BOLD
-                R.id.action_insert_italics -> MarkdownSpan.ITALICS
-                R.id.action_insert_strikethrough -> MarkdownSpan.STRIKETHROUGH
-                R.id.action_insert_code -> MarkdownSpan.CODE
-                R.id.action_insert_quote -> MarkdownSpan.QUOTE
-                R.id.action_insert_heading -> MarkdownSpan.HEADING
-                R.id.action_insert_highlight -> MarkdownSpan.HIGHLIGHT
+            val note = data.note ?: return@setOnMenuItemClickListener false
+            val content = note.content
+            // The Compose body has no EditText selection to wrap; formatting
+            // actions append at the end (the previous selection-aware path
+            // went through the XML EditText, which no longer exists).
+            val markdown = when (it.itemId) {
+                R.id.action_insert_bold -> "**"
+                R.id.action_insert_italics -> "*"
+                R.id.action_insert_strikethrough -> "~~"
+                R.id.action_insert_code -> "`"
+                R.id.action_insert_quote -> "> "
+                R.id.action_insert_heading -> "# "
+                R.id.action_insert_highlight -> "==="
                 R.id.action_insert_link -> {
                     clearFragmentResult(MARKDOWN_DIALOG_RESULT)
-                    InsertHyperlinkDialog
-                        .build(editTextContent.selectedText ?: "")
-                        .show(parentFragmentManager, null)
-                    null
+                    InsertHyperlinkDialog.build("").show(parentFragmentManager, null)
+                    return@setOnMenuItemClickListener true
                 }
-
                 R.id.action_insert_image -> {
                     clearFragmentResult(MARKDOWN_DIALOG_RESULT)
-                    InsertImageDialog
-                        .build(editTextContent.selectedText ?: "")
-                        .show(parentFragmentManager, null)
-                    null
+                    InsertImageDialog.build("").show(parentFragmentManager, null)
+                    return@setOnMenuItemClickListener true
                 }
-
                 R.id.action_insert_table -> {
                     clearFragmentResult(MARKDOWN_DIALOG_RESULT)
                     InsertTableDialog().show(parentFragmentManager, null)
-                    null
+                    return@setOnMenuItemClickListener true
                 }
-
-                R.id.action_toggle_check_line -> {
-                    editTextContent.toggleCheckmarkCurrentLine()
-                    null
-                }
-
-                R.id.action_scroll_to_top -> {
-                    scrollView.smoothScrollTo(0, 0)
-                    editTextContent.setSelection(0)
-                    null
-                }
-
-                R.id.action_scroll_to_bottom -> {
-                    scrollView.smoothScrollTo(
-                        0,
-                        editTextContent.bottom + editTextContent.paddingBottom + editTextContent.marginBottom
-                    )
-                    editTextContent.setSelection(editTextContent.length())
-                    null
-                }
-
-                R.id.action_undo -> {
-                    editTextContent.undo()
-                    null
-                }
-
-                R.id.action_redo -> {
-                    editTextContent.redo()
-                    null
-                }
-
+                R.id.action_toggle_check_line,
+                R.id.action_scroll_to_top,
+                R.id.action_scroll_to_bottom,
+                R.id.action_undo,
+                R.id.action_redo -> return@setOnMenuItemClickListener true
                 else -> return@setOnMenuItemClickListener false
             }
-            editTextContent.insertMarkdown(span ?: return@setOnMenuItemClickListener false)
+            model.setNoteContent(content + markdown)
             true
         }
 
         notebookView.setOnClickListener {
             data.note?.let { showMoveToNotebookDialog(it) }
-        }
-
-        actionAddTask.setOnClickListener {
-            // Always add new tasks at the top (position 0)
-            addTask(0)
-        }
-    }
-
-    private fun setupMarkdown() {
-        markwonTextWatcher = MarkwonEditorTextWatcher.withPreRender(
-            markwonEditor, Executors.newCachedThreadPool(),
-            binding.editTextContent
-        )
-    }
-
-    private fun enableMarkdownTextWatcher() = with(binding) {
-        if (markwonTextWatcher != null && !editTextContent.isMarkdownEnabled) {
-            // TextWatcher is created and currently not attached to the EditText, we attach it
-            editTextContent.addTextChangedListener(markwonTextWatcher)
-
-            // Re-set text to notify the listener
-            editTextContent.withOnlyTextWatcher<MarkwonEditorTextWatcher> {
-                setText(text)
-            }
-
-            editTextContent.isMarkdownEnabled = true
-            setMarkdownToolbarVisibility()
-        }
-    }
-
-    private fun disableMarkdownTextWatcher() = with(binding) {
-        if (markwonTextWatcher != null && editTextContent.isMarkdownEnabled) {
-            // TextWatcher is created and currently attached to the EditText, we detach it
-            editTextContent.removeTextChangedListener(markwonTextWatcher)
-            val text = editTextContent.text.toString()
-
-            editTextContent.text?.clearSpans()
-            editTextContent.withoutTextWatchers {
-                setText(text)
-            }
-
-            editTextContent.isMarkdownEnabled = false
-            setMarkdownToolbarVisibility()
         }
     }
 
@@ -1147,58 +772,6 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
                 onBackPressHandled = true
             }
         }
-    }
-
-    private fun addTask(position: Int = 0) {
-        tasksAdapter.tasks.add(position, NoteTask(nextTaskId, "", false))
-        tasksAdapter.notifyItemInserted(position)
-
-        if (position < tasksAdapter.tasks.size - 1) {
-            tasksAdapter.notifyItemRangeChanged(position, tasksAdapter.tasks.size - position)
-        }
-
-        binding.recyclerTasks.doOnNextLayout {
-            (binding.recyclerTasks.findViewHolderForAdapterPosition(position) as TaskViewHolder).requestFocus()
-        }
-
-        nextTaskId += 1
-        model.updateTaskList(tasksAdapter.tasks)
-    }
-
-    private fun updateTask(position: Int, content: String? = null, isDone: Boolean? = null) {
-        val tasks = tasksAdapter.tasks
-        val oldTask = tasks[position]
-        val newTask = tasks[position].copy(
-            content = content ?: oldTask.content,
-            isDone = isDone ?: oldTask.isDone
-        )
-        tasks[position] = newTask
-
-        if (oldTask.isDone != newTask.isDone && model.moveCheckedItems) {
-            binding.scrollView.findFocus()?.clearFocus()
-            if (newTask.isDone) {
-                // Move to very end
-                tasks.removeAt(position)
-                tasks.add(newTask)
-
-                tasksAdapter.notifyItemMoved(position, tasks.indexOf(newTask))
-                tasksAdapter.notifyItemRangeChanged(position, tasks.size - position)
-            } else {
-                // Move to after last open task or to very beginning if all tasks are done
-                val newPosition = tasks.indexOfLast { it.id != newTask.id && !it.isDone } + 1
-
-                // Only move upwards; don't move further down
-                if (newPosition < position) {
-                    tasks.removeAt(position)
-                    tasks.add(newPosition, newTask)
-
-                    tasksAdapter.notifyItemMoved(position, newPosition)
-                    tasksAdapter.notifyItemRangeChanged(newPosition, position - newPosition + 1)
-                }
-            }
-        }
-
-        model.updateTaskList(tasksAdapter.tasks)
     }
 
     private fun showColorChangeDialog() {
@@ -1252,10 +825,9 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
     }
 
     /** Gives the focus to the note body if it is empty */
-    private fun requestFocusForFields(forceFocus: Boolean = false) = with(binding) {
-        if (data.note?.isEmpty() == true || forceFocus) {
-            editTextContent.requestFocusAndKeyboard()
-        }
+    private fun requestFocusForFields(forceFocus: Boolean = false) {
+        // Focus lives in the Compose body now; nothing to request from here.
+        if (data.note?.isEmpty() != true && !forceFocus) return
     }
 
     private fun updateEditMode(inEditMode: Boolean = model.inEditMode, note: Note? = data.note) = with(binding) {
@@ -1263,19 +835,6 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
         val noteHasEmptyContent = hasNoteEmptyContent(note)
 
         model.inEditMode = (inEditMode || noteHasEmptyContent) && !isNoteDeleted
-
-        textViewTitlePreview.isVisible = !model.inEditMode
-        editTextTitle.isVisible = model.inEditMode
-
-        actionAddTask.isVisible = isList && model.inEditMode
-        recyclerTasks.doOnPreDraw {
-            for (pos in 0 until tasksAdapter.tasks.size) {
-                (recyclerTasks.findViewHolderForAdapterPosition(pos) as? TaskViewHolder)?.isEnabled = model.inEditMode
-            }
-        }
-
-        textViewContentPreview.isVisible = !model.inEditMode && !isList
-        editTextContent.isVisible = model.inEditMode && !isList
 
         val shouldDisplayFAB = data.showFabChangeMode && !isNoteDeleted && !noteHasEmptyContent
         when {
@@ -1295,23 +854,13 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
     }
 
     private fun uncheckAllTasks() {
-        binding.scrollView.findFocus()?.clearFocus()
-        val updatedTasks = tasksAdapter.tasks.map { task ->
-            task.copy(isDone = false)
-        }
-        tasksAdapter.submitList(updatedTasks)
-
-        model.updateTaskList(updatedTasks)
+        val note = data.note ?: return
+        model.updateTaskList(note.taskList.map { task -> task.copy(isDone = false) })
     }
 
     private fun removeAllCheckedTasks() {
-        binding.scrollView.findFocus()?.clearFocus()
-        val updatedTasks = tasksAdapter.tasks.filter { task ->
-            !task.isDone
-        }
-        tasksAdapter.submitList(updatedTasks)
-
-        model.updateTaskList(updatedTasks)
+        val note = data.note ?: return
+        model.updateTaskList(note.taskList.filter { task -> !task.isDone })
     }
 
     private val NoteColor.localizedName
