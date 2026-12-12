@@ -28,5 +28,5 @@ Vincoli globali, validi per ogni fetta:
 
 ## 5. Chiusura
 
-- [ ] 5.1 Rimozione dei fragment/layout XML sostituiti e dei dialoghi dedicati; verifica: `grep` riferimenti residui = 0
-- [ ] 5.2 Suite completa, build debug+release, CI fork-ci con artifact separati e firma persistente; verifica: run CI verde e `apksigner` SHA-256 uguale al keystore
+- [x] 5.1 Rimozione dei fragment/layout XML sostituiti e dei dialoghi dedicati; verifica: `grep` riferimenti residui = 0
+- [x] 5.2 Suite completa, build debug+release, CI fork-ci con artifact separati e firma persistente; verifica: run CI verde e `apksigner` SHA-256 uguale al keystore
