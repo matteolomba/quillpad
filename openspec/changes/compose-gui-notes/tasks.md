@@ -13,8 +13,8 @@ Vincoli globali, validi per ogni fetta:
 
 ## 2. Lista note in Compose
 
-- [ ] 2.1 Schermata lista (grid/lista, schede, ricerca/ordinamento) su `MainViewModel`/`AbstractNotesViewModel`; selezione multipla e azioni esistenti; verifica: test unit + `:app:testDebugUnitTest`
-- [ ] 2.2 Sezioni taccuini/tag/archivio/cestino in Compose; verifica: navigazione tra sezioni senza freccia indietro sulle pagine principali
+- [x] 2.1 Schermata lista (grid/lista, schede, ricerca/ordinamento) su `MainViewModel`/`AbstractNotesViewModel`; selezione multipla e azioni esistenti; verifica: test unit + `:app:testDebugUnitTest`
+- [x] 2.2 Sezioni taccuini/tag/archivio/cestino in Compose; verifica: navigazione tra sezioni senza freccia indietro sulle pagine principali
 
 ## 3. Editor note in Compose
 
