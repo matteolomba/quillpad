@@ -7,9 +7,9 @@ Vincoli globali, validi per ogni fetta:
 
 ## 1. Shell Compose e tema (MainActivity + dock)
 
-- [ ] 1.1 Convertire `MainActivity` a host Compose con `QuillpadTheme` Miele e navigazione Compose minima (lista note vuota ma navigabile); i fragment XML restano come rotte fallback; verifica: `:app:compileDebugKotlin`
-- [ ] 1.2 Dock/navigazione SPA unica in Compose (Note, Taccuini, Tag, Nuova, drawer ridotto senza duplicati); verifica: compilazione + controllo manuale via build debug
-- [ ] 1.3 Rimuovere dal layout activity il vecchio `layout_dock_nav` XML una volta che la dock Compose è live; verifica: nessuna duplicazione in `activity_main.xml`
+- [x] 1.1 Convertire `MainActivity` a host Compose con `QuillpadTheme` Miele e navigazione Compose minima (lista note vuota ma navigabile); i fragment XML restano come rotte fallback; verifica: `:app:compileDebugKotlin`
+- [x] 1.2 Dock/navigazione SPA unica in Compose (Note, Taccuini, Tag, Nuova, drawer ridotto senza duplicati); verifica: compilazione + controllo manuale via build debug
+- [x] 1.3 Rimuovere dal layout activity il vecchio `layout_dock_nav` XML una volta che la dock Compose è live; verifica: nessuna duplicazione in `activity_main.xml`
 
 ## 2. Lista note in Compose
 
