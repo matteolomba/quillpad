@@ -20,6 +20,12 @@ import org.qosp.notes.ui.common.BaseFragment
 import org.qosp.notes.ui.utils.RestoreNotesContract
 import org.qosp.notes.ui.utils.collect
 import org.qosp.notes.ui.utils.liftAppBarOnScroll
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import org.qosp.notes.ui.compose.SettingsScreen
+import org.qosp.notes.ui.theme.QuillpadTheme
 import org.qosp.notes.ui.utils.viewBinding
 import java.time.LocalDate
 import java.time.LocalTime
@@ -45,82 +51,60 @@ class SettingsFragment : BaseFragment(resId = R.layout.fragment_settings) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setupPreferenceObservers()
-        setupColorSchemeListener()
-        setupThemeModeListener()
-        setupDarkThemeModeListener()
-        setupLayoutModeListener()
-        setupSortMethodListener()
-        setupSortTagsMethodListener()
-        setupSortNavdrawerMethodListener()
-        setupGroupNotesWithoutNotebookListener()
-        setupMoveCheckedItemsListener()
-        setupOpenMediaInListener()
-        setupNoteDeletionTimeListener()
-        setupBackupStrategyListener()
-        setupShowDateListener()
-        setupShowFontSizeListener()
-        setupShowFabChangeModeListener()
-        setupDockLabelsListener()
-        setupDefaultEditorModeListener()
-        setupDateFormatListener()
-        setupTimeFormatListener()
-
         binding.scrollView.liftAppBarOnScroll(
             binding.layoutAppBar.appBar,
             requireContext().resources.getDimension(R.dimen.app_bar_elevation)
         )
-
-        binding.settingRestoreNotes.setOnClickListener { loadBackupLauncher.launch(null) }
-
-        binding.settingBackupNotes.setOnClickListener {
-            activityModel.notesToBackup = null
-            exportNotesLauncher.launch(null)
-        }
+        installComposeBody()
     }
 
-    private fun setupPreferenceObservers() {
-        model.appPreferences.collect(viewLifecycleOwner) {
-            appPreferences = it
-
-            with(appPreferences) {
-                binding.settingLayoutMode.setIcon(
-                    when (layoutMode) {
-                        LayoutMode.GRID -> R.drawable.ic_grid
-                        LayoutMode.LIST -> R.drawable.ic_list
-                    }
-                )
-                binding.settingSortMethod.subText = getString(sortMethod.nameResource)
-                binding.settingSortTagsMethod.subText = getString(sortTagsMethod.nameResource)
-                binding.settingSortNavdrawerMethod.subText = getString(sortNavdrawerNotebooksMethod.nameResource)
-                binding.settingBackupStrategy.subText = getString(backupStrategy.nameResource)
-                binding.settingOpenMedia.subText = getString(openMediaIn.nameResource)
-                binding.settingNoteDeletion.subText = getString(noteDeletionTime.nameResource)
-
-                binding.settingGroupNotesWithoutNotebook.subText = getString(groupNotesWithoutNotebook.nameResource)
-                binding.settingMoveCheckedItems.subText = getString(moveCheckedItems.nameResource)
-                binding.settingShowDate.subText = getString(showDate.nameResource)
-                binding.settingFontSize.subText = getString(editorFontSize.nameResource)
-                binding.settingShowFab.subText = getString(showFabChangeMode.nameResource)
-                binding.settingDockLabels.subText = getString(dockLabels.nameResource)
-                binding.settingDefaultEditorMode.subText = getString(defaultEditorMode.nameResource)
-                with(DateTimeFormatter.ofPattern(getString(dateFormat.patternResource))) {
-                    binding.settingDateFormat.subText = format(LocalDate.now())
+    private fun installComposeBody() {
+        val composeView = ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                QuillpadTheme {
+                    val prefs by model.appPreferences.collectAsState(initial = appPreferences)
+                    SettingsScreen(
+                        prefs = prefs,
+                        onColorScheme = { pickColorScheme() },
+                        onThemeMode = { pickThemeMode() },
+                        onDarkThemeMode = { pickDarkThemeMode() },
+                        onLayoutMode = { pickEnum(R.string.preferences_layout_mode, prefs.layoutMode) { model.setPreference(it) } },
+                        onSortMethod = { pickEnum(R.string.preferences_sort_method, prefs.sortMethod) { model.setPreference(it) } },
+                        onSortTagsMethod = { pickEnum(R.string.preferences_sort_tags_method, prefs.sortTagsMethod) { model.setPreference(it) } },
+                        onSortNavdrawerMethod = { pickEnum(R.string.preferences_sort_navdrawer_method, prefs.sortNavdrawerNotebooksMethod) { model.setPreference(it) } },
+                        onGroupNotesWithoutNotebook = { pickEnum(R.string.preferences_group_notes_without_notebook, prefs.groupNotesWithoutNotebook) { model.setPreference(it) } },
+                        onMoveCheckedItems = { pickEnum(R.string.preferences_move_checked_items, prefs.moveCheckedItems) { model.setPreference(it) } },
+                        onOpenMediaIn = { pickEnum(R.string.preferences_open_media_in, prefs.openMediaIn) { model.setPreference(it) } },
+                        onNoteDeletionTime = { pickEnum(R.string.preferences_note_deletion_time, prefs.noteDeletionTime) { model.setPreference(it) } },
+                        onBackupStrategy = { pickEnum(R.string.preferences_backup_strategy, prefs.backupStrategy) { model.setPreference(it) } },
+                        onShowDate = { pickEnum(R.string.preferences_show_date, prefs.showDate) { model.setPreference(it) } },
+                        onFontSize = { pickEnum(R.string.preferences_font_size, prefs.editorFontSize) { model.setPreference(it) } },
+                        onShowFabChangeMode = { pickEnum(R.string.preferences_show_fab_change_mode, prefs.showFabChangeMode) { model.setPreference(it) } },
+                        onDockLabels = { pickEnum(R.string.preferences_dock_labels, prefs.dockLabels) { model.setPreference(it) } },
+                        onDefaultEditorMode = { pickEnum(R.string.preferences_default_editor_mode, prefs.defaultEditorMode) { model.setPreference(it) } },
+                        onDateFormat = { pickDateFormat() },
+                        onTimeFormat = { pickTimeFormat() },
+                        onBackupNotes = {
+                            activityModel.notesToBackup = null
+                            exportNotesLauncher.launch(null)
+                        },
+                        onRestoreNotes = { loadBackupLauncher.launch(null) },
+                        syncSection = { /* embedded fragment below the Compose body */ },
+                    )
                 }
-                with(DateTimeFormatter.ofPattern(getString(timeFormat.patternResource))) {
-                    binding.settingTimeFormat.subText = format(LocalTime.now())
-                }
-
-                binding.settingThemeMode.subText = getString(themeMode.nameResource)
-                binding.settingDarkThemeMode.subText = getString(darkThemeMode.nameResource)
-                binding.settingColorScheme.subText = getString(colorScheme.nameResource)
-                binding.settingLayoutMode.subText = getString(layoutMode.nameResource)
-
             }
         }
+        binding.composeContainer.removeAllViews()
+        binding.composeContainer.addView(composeView)
     }
 
-    private fun setupColorSchemeListener() = binding.settingColorScheme.setOnClickListener {
+    private inline fun <reified T> pickEnum(titleRes: Int, selected: T, crossinline onClick: (T) -> Unit)
+        where T : Enum<T>, T : me.msoul.datastore.EnumPreference {
+        showPreferenceDialog(titleRes, selected, onClick = onClick)
+    }
+
+    private fun pickColorScheme() {
         showPreferenceDialog(R.string.preferences_color_scheme, appPreferences.colorScheme) { selected ->
             lifecycleScope.launch {
                 model.setPreferenceSuspending(selected)
@@ -129,13 +113,12 @@ class SettingsFragment : BaseFragment(resId = R.layout.fragment_settings) {
         }
     }
 
-    private fun setupThemeModeListener() = binding.settingThemeMode.setOnClickListener {
+    private fun pickThemeMode() {
         showPreferenceDialog(R.string.preferences_theme_mode, appPreferences.themeMode) { selected ->
             lifecycleScope.launch {
                 model.setPreferenceSuspending(selected)
                 if (selected.mode != AppCompatDelegate.getDefaultNightMode()) {
                     AppCompatDelegate.setDefaultNightMode(selected.mode)
-
                     if (selected != ThemeMode.LIGHT && appPreferences.darkThemeMode == DarkThemeMode.BLACK) {
                         activity?.recreate()
                     }
@@ -144,7 +127,7 @@ class SettingsFragment : BaseFragment(resId = R.layout.fragment_settings) {
         }
     }
 
-    private fun setupDarkThemeModeListener() = binding.settingDarkThemeMode.setOnClickListener {
+    private fun pickDarkThemeMode() {
         showPreferenceDialog(R.string.preferences_dark_theme_mode, appPreferences.darkThemeMode) { selected ->
             lifecycleScope.launch {
                 model.setPreferenceSuspending(selected)
@@ -153,118 +136,24 @@ class SettingsFragment : BaseFragment(resId = R.layout.fragment_settings) {
         }
     }
 
-    private fun setupLayoutModeListener() = binding.settingLayoutMode.setOnClickListener {
-        showPreferenceDialog(R.string.preferences_layout_mode, appPreferences.layoutMode) { selected ->
-            model.setPreference(selected)
-        }
-    }
-
-    private fun setupSortMethodListener() = binding.settingSortMethod.setOnClickListener {
-        showPreferenceDialog(R.string.preferences_sort_method, appPreferences.sortMethod) { selected ->
-            model.setPreference(selected)
-        }
-    }
-
-    /* Changes the sorting method of tags list. */
-    private fun setupSortTagsMethodListener() = binding.settingSortTagsMethod.setOnClickListener {
-        showPreferenceDialog(R.string.preferences_sort_tags_method, appPreferences.sortTagsMethod) { selected ->
-            model.setPreference(selected)
-        }
-    }
-
-    /* Changes the sorting method of notebooks list in the navigation drawer. */
-    private fun setupSortNavdrawerMethodListener() = binding.settingSortNavdrawerMethod.setOnClickListener {
-        showPreferenceDialog(R.string.preferences_sort_navdrawer_method, appPreferences.sortNavdrawerNotebooksMethod) { selected ->
-            model.setPreference(selected)
-        }
-    }
-
-    private fun setupBackupStrategyListener() = binding.settingBackupStrategy.setOnClickListener {
-        showPreferenceDialog(R.string.preferences_backup_strategy, appPreferences.backupStrategy) { selected ->
-            model.setPreference(selected)
-        }
-    }
-
-    private fun setupGroupNotesWithoutNotebookListener() = binding.settingGroupNotesWithoutNotebook.setOnClickListener {
-        showPreferenceDialog(
-            R.string.preferences_group_notes_without_notebook,
-            appPreferences.groupNotesWithoutNotebook
-        ) { selected ->
-            model.setPreference(selected)
-        }
-    }
-
-    private fun setupMoveCheckedItemsListener() = binding.settingMoveCheckedItems.setOnClickListener {
-        showPreferenceDialog(R.string.preferences_move_checked_items, appPreferences.moveCheckedItems) { selected ->
-            model.setPreference(selected)
-        }
-    }
-
-    private fun setupOpenMediaInListener() = binding.settingOpenMedia.setOnClickListener {
-        showPreferenceDialog(R.string.preferences_open_media_in, appPreferences.openMediaIn) { selected ->
-            model.setPreference(selected)
-        }
-    }
-
-    private fun setupNoteDeletionTimeListener() = binding.settingNoteDeletion.setOnClickListener {
-        showPreferenceDialog(R.string.preferences_note_deletion_time, appPreferences.noteDeletionTime) { selected ->
-            model.setPreference(selected)
-        }
-    }
-
-    private fun setupShowDateListener() = binding.settingShowDate.setOnClickListener {
-        showPreferenceDialog(R.string.preferences_show_date, appPreferences.showDate) { selected ->
-            model.setPreference(selected)
-        }
-    }
-
-    private fun setupShowFontSizeListener() = binding.settingFontSize.setOnClickListener {
-        showPreferenceDialog(R.string.preferences_font_size, appPreferences.editorFontSize) { selected ->
-            model.setPreference(selected)
-        }
-    }
-
-    private fun setupShowFabChangeModeListener() = binding.settingShowFab.setOnClickListener {
-        showPreferenceDialog(R.string.preferences_show_fab_change_mode, appPreferences.showFabChangeMode) { selected ->
-            model.setPreference(selected)
-        }
-    }
-
-    private fun setupDockLabelsListener() = binding.settingDockLabels.setOnClickListener {
-        showPreferenceDialog(R.string.preferences_dock_labels, appPreferences.dockLabels) { selected ->
-            model.setPreference(selected)
-        }
-    }
-
-    private fun setupDefaultEditorModeListener() = binding.settingDefaultEditorMode.setOnClickListener {
-        showPreferenceDialog(R.string.preferences_default_editor_mode, appPreferences.defaultEditorMode) { selected ->
-            model.setPreference(selected)
-        }
-    }
-
-    private fun setupTimeFormatListener() = binding.settingTimeFormat.setOnClickListener {
-        val localTime = LocalTime.now()
-        val items = TimeFormat.entries
-            .map {
-                DateTimeFormatter.ofPattern(getString(it.patternResource)).format(localTime)
-            }
+    private fun pickDateFormat() {
+        val localDate = LocalDate.now()
+        val items = org.qosp.notes.preferences.DateFormat.entries
+            .map { java.time.format.DateTimeFormatter.ofPattern(getString(it.patternResource)).format(localDate) }
             .toTypedArray()
+        showPreferenceDialog(R.string.preferences_date_format, appPreferences.dateFormat, items = items) { selected ->
+            model.setPreference(selected)
+        }
+    }
 
+    private fun pickTimeFormat() {
+        val localTime = LocalTime.now()
+        val items = org.qosp.notes.preferences.TimeFormat.entries
+            .map { java.time.format.DateTimeFormatter.ofPattern(getString(it.patternResource)).format(localTime) }
+            .toTypedArray()
         showPreferenceDialog(R.string.preferences_time_format, appPreferences.timeFormat, items = items) { selected ->
             model.setPreference(selected)
         }
     }
 
-    private fun setupDateFormatListener() = binding.settingDateFormat.setOnClickListener {
-        val localDate = LocalDate.now()
-        val items = DateFormat.entries
-            .map {
-                DateTimeFormatter.ofPattern(getString(it.patternResource)).format(localDate)
-            }
-            .toTypedArray()
-
-        showPreferenceDialog(R.string.preferences_date_format, appPreferences.dateFormat, items = items) { selected ->
-            model.setPreference(selected)
-        }
-    }
 }

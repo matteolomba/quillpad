@@ -23,8 +23,8 @@ Vincoli globali, validi per ogni fetta:
 
 ## 4. Impostazioni e sync in Compose
 
-- [ ] 4.1 Impostazioni a card su `SettingsViewModel`; verifica: preferenze lette/scritte identiche a oggi
-- [ ] 4.2 Sezione sync embedded in Compose (provider sperimentali marcati, SSID lista, endpoint casa/fuori, verifica animata) su VM sync esistenti; verifica: smoke WebDAV reale + suite
+- [x] 4.1 Impostazioni a card su `SettingsViewModel`; verifica: preferenze lette/scritte identiche a oggi
+- [x] 4.2 Sezione sync embedded in Compose (provider sperimentali marcati, SSID lista, endpoint casa/fuori, verifica animata) su VM sync esistenti; verifica: smoke WebDAV reale + suite
 
 ## 5. Chiusura
 
