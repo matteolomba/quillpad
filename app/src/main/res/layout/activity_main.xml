@@ -28,9 +28,12 @@
                 app:navGraph="@navigation/nav_graph"
                 app:defaultNavHost="true"/>
 
-        <include
-                android:id="@+id/dock_nav"
-                layout="@layout/layout_dock_nav"/>
+        <!-- Compose dock: MainActivity adds the view at runtime so the
+             fragment host above keeps its id and navigation graph untouched. -->
+        <FrameLayout
+                android:id="@+id/dock_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"/>
     </LinearLayout>
 
     <com.google.android.material.navigation.NavigationView

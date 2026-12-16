@@ -11,6 +11,9 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryOwner
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import org.qosp.notes.ui.common.BaseFragment
 
 private const val STATE_SELECTED_IDS = "STATE_SELECTED_IDS"
@@ -37,6 +40,13 @@ abstract class ExtendedListAdapter<T, VH : RecyclerView.ViewHolder?>(
     private var registry: SavedStateRegistry? = null
     private val _selectedItemIds: MutableList<Long> = mutableListOf()
     val selectedItemIds: List<Long> get() = _selectedItemIds
+
+    private val _selectedItemIdsState = MutableStateFlow<Set<Long>>(emptySet())
+    val selectedItemIdsState: StateFlow<Set<Long>> = _selectedItemIdsState.asStateFlow()
+
+    private fun publishSelection() {
+        _selectedItemIdsState.value = _selectedItemIds.toSet()
+    }
 
     private var listChangedListener: (List<T>) -> Unit = {}
     private var selectionChangedListener: (List<Long>) -> Unit = {}
@@ -69,6 +79,7 @@ abstract class ExtendedListAdapter<T, VH : RecyclerView.ViewHolder?>(
 
         _selectedItemIds.clear()
         _selectedItemIds.addAll(savedItemIds)
+        publishSelection()
 
         saveSelectedIds()
         onSelectionChanged()
@@ -100,6 +111,7 @@ abstract class ExtendedListAdapter<T, VH : RecyclerView.ViewHolder?>(
             _selectedItemIds.contains(itemId) -> _selectedItemIds.remove(itemId)
             else -> _selectedItemIds.add(itemId)
         }
+        publishSelection()
 
         onItemSelectedStatusChanged(itemId)
         onSelectionChanged()
@@ -116,6 +128,7 @@ abstract class ExtendedListAdapter<T, VH : RecyclerView.ViewHolder?>(
             }
         }
 
+        publishSelection()
         onSelectionChanged()
     }
 
@@ -129,6 +142,7 @@ abstract class ExtendedListAdapter<T, VH : RecyclerView.ViewHolder?>(
             onItemSelectedStatusChanged(id)
         }
 
+        publishSelection()
         onSelectionChanged()
     }
 
@@ -158,6 +172,7 @@ abstract class ExtendedListAdapter<T, VH : RecyclerView.ViewHolder?>(
         val newListIds = List(newList.size) { index -> getItemId(index) }
         val toRemove = _selectedItemIds.filter { it !in newListIds }
         _selectedItemIds.removeAll(toRemove)
+        if (toRemove.isNotEmpty()) publishSelection()
         onSelectionChanged()
     }
 

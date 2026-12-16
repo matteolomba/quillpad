@@ -56,6 +56,10 @@ import org.qosp.notes.ui.attachments.fromUri
 import org.qosp.notes.ui.utils.closeAndThen
 import org.qosp.notes.ui.utils.collect
 import org.qosp.notes.ui.utils.hideKeyboard
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import org.qosp.notes.ui.compose.dockComposeView
 import org.qosp.notes.ui.ds.DockNavHelper
 import org.qosp.notes.ui.recorder.RECORD_CODE
 import org.qosp.notes.ui.recorder.RECORDED_ATTACHMENT
@@ -174,17 +178,32 @@ class MainActivity : BaseActivity() {
 
     /** The single navigation bar, hosted here so every page shares one instance. */
     val dockView: android.view.View
-        get() = binding.dockNav.root
+        get() = composeNewView ?: binding.dockContainer
 
     private var dockHiddenForSelection = false
+    private var dockShowLabels by mutableStateOf(true)
+    private var dockSelection by mutableStateOf(DockNavHelper.Selection.NOTES)
+    private var dockVisibleState by mutableStateOf(true)
+    private var composeNewView: android.view.View? = null
 
     private fun setupDock() {
-        DockNavHelper.wire(
-            dockView,
+        val dock = dockComposeView(
+            context = this,
+            showLabels = { dockShowLabels },
+            selected = { dockSelection },
+            visible = { dockVisibleState },
             onNotes = { goToDockDestination(R.id.fragment_main) },
             onNotebooks = { goToDockDestination(R.id.fragment_manage_notebooks) },
             onTags = { goToDockDestination(R.id.fragment_tags) },
             onNew = { showCreateSheet() },
+            onNewView = { composeNewView = it },
+        )
+        binding.dockContainer.addView(
+            dock,
+            android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            ),
         )
         supportFragmentManager.setFragmentResultListener(RECORD_CODE, this) { _, bundle ->
             val attachment = bundle.getParcelable<Attachment>(RECORDED_ATTACHMENT)
@@ -193,11 +212,7 @@ class MainActivity : BaseActivity() {
         }
         lifecycleScope.launch {
             preferenceRepository.get<DockLabels>().collect { pref ->
-                val showLabels = pref == DockLabels.YES
-                binding.dockNav.dockLabelNotes.isVisible = showLabels
-                binding.dockNav.dockLabelNotebooks.isVisible = showLabels
-                binding.dockNav.dockLabelTags.isVisible = showLabels
-                binding.dockNav.dockLabelNew.isVisible = showLabels
+                dockShowLabels = pref == DockLabels.YES
             }
         }
     }
@@ -209,7 +224,7 @@ class MainActivity : BaseActivity() {
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             val marginPx = (16 * resources.displayMetrics.density).toInt() + bars.bottom
-            binding.dockNav.root.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            binding.dockContainer.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 bottomMargin = marginPx
             }
             insets
@@ -223,15 +238,17 @@ class MainActivity : BaseActivity() {
     }
 
     private fun updateDock(destinationId: Int) {
-        binding.dockNav.root.isVisible = !dockHiddenForSelection && destinationId in dockDestinations
-        DockNavHelper.updateSelection(binding.dockNav.root, DockNavHelper.selectionFor(destinationId))
+        dockVisibleState = !dockHiddenForSelection && destinationId in dockDestinations
+        dockSelection = DockNavHelper.selectionFor(destinationId)
+        binding.dockContainer.isVisible = dockVisibleState
     }
 
     /** Selection mode (multi-select in the lists) hides the dock, as before. */
     fun setDockHiddenForSelection(hidden: Boolean) {
         dockHiddenForSelection = hidden
-        binding.dockNav.root.isVisible =
-            !hidden && navController.currentDestination?.id in dockDestinations
+        val visible = !hidden && navController.currentDestination?.id in dockDestinations
+        dockVisibleState = visible
+        binding.dockContainer.isVisible = visible
     }
 
     private fun showCreateSheet() {
@@ -280,7 +297,7 @@ class MainActivity : BaseActivity() {
             R.id.fragment_editor,
             args,
             null,
-            FragmentNavigatorExtras(dockView.findViewById<android.view.View>(R.id.dock_new_fab) to "editor_create"),
+            FragmentNavigatorExtras((composeNewView ?: dockView) to "editor_create"),
         )
     }
 

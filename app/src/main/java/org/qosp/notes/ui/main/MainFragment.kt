@@ -17,10 +17,15 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.qosp.notes.R
 import org.qosp.notes.data.model.Attachment
 import org.qosp.notes.databinding.FragmentMainBinding
-import org.qosp.notes.databinding.LayoutNoteBinding
 import org.qosp.notes.preferences.LayoutMode
 import org.qosp.notes.preferences.SortMethod
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import org.qosp.notes.ui.common.AbstractNotesFragment
+import org.qosp.notes.ui.compose.NotesList
+import org.qosp.notes.ui.theme.QuillpadTheme
 import org.qosp.notes.ui.utils.navigateSafely
 import org.qosp.notes.ui.utils.viewBinding
 
@@ -34,16 +39,12 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
 
 
 
-    override val recyclerView: RecyclerView
-        get() = binding.recyclerMain
     override val swipeRefreshLayout: SwipeRefreshLayout
         get() = binding.layoutSwipeRefresh
     override val snackbarLayout: View
         get() = binding.root
     override val snackbarAnchor: View?
         get() = (activity as? org.qosp.notes.ui.MainActivity)?.dockView
-    override val emptyIndicator: View
-        get() = binding.indicatorNotesEmpty
     override val appBarLayout: AppBarLayout
         get() = binding.layoutAppBar.appBar
     override val toolbar: Toolbar
@@ -54,11 +55,54 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
         get() = binding.layoutAppBar.toolbarSelection
     override val secondaryToolbarMenuRes: Int = R.menu.main_selected_notes
 
+    private var composeListView: ComposeView? = null
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         model.initialize(notebookId)
+        installComposeList()
+    }
 
+    override fun onDataChanged(data: org.qosp.notes.ui.common.AbstractNotesViewModel.Data) {
+        // The Compose body reads model.data directly; only menu state follows.
+        super.onDataChanged(data)
+    }
 
+    private fun installComposeList() {
+        val composeView = ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                QuillpadTheme {
+                    val state by model.data.collectAsState()
+                    val selectedIds by recyclerAdapter.selectedItemIdsState.collectAsState()
+                    NotesList(
+                        notes = state.notes,
+                        layoutMode = state.layoutMode,
+                        selectedIds = selectedIds,
+                        showHiddenNotes = activityModel.showHiddenNotes,
+                        markwon = markwon,
+                        onClick = { note, _ ->
+                            if (inSelectionMode) {
+                                toggleNoteSelected(note.id)
+                            } else {
+                                goToEditor(note.id)
+                            }
+                        },
+                        onLongClick = { note, _ ->
+                            if (inSelectionMode) {
+                                toggleNoteSelected(note.id)
+                            } else {
+                                showMenuForNote(note)
+                            }
+                            true
+                        },
+                    )
+                }
+            }
+        }
+        composeListView = composeView
+        binding.composeContainer.removeAllViews()
+        binding.composeContainer.addView(composeView)
     }
 
     @Deprecated("Deprecated in Java")
@@ -103,14 +147,6 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
     open fun actionToSearch(searchQuery: String = ""): NavDirections =
         MainFragmentDirections.actionMainToSearch().setSearchQuery(searchQuery)
 
-    override fun onNoteClick(noteId: Long, position: Int, viewBinding: LayoutNoteBinding) {
-        goToEditor(noteId, sharedElement = viewBinding.root, fromPosition = position)
-    }
-
-    override fun onNoteLongClick(noteId: Long, position: Int, viewBinding: LayoutNoteBinding): Boolean {
-        showMenuForNote(position)
-        return true
-    }
 
     override fun onSelectionChanged(selectedIds: List<Long>) {
         super.onSelectionChanged(selectedIds)
@@ -132,28 +168,21 @@ open class MainFragment : AbstractNotesFragment(R.layout.fragment_main) {
         noteId: Long? = null,
         attachments: List<Attachment> = listOf(),
         isList: Boolean = false,
-        fromPosition: Int? = null,
-        sharedElement: View,
     ) {
-        applyNavToEditorAnimation(fromPosition)
-        when (noteId) {
-            null -> {
-                findNavController().navigateSafely(
-                    actionToEditor(
-                        transitionName = "editor_create",
-                        noteId = 0L,
-                        attachments = attachments,
-                        isList = isList
-                    ),
-                    FragmentNavigatorExtras(sharedElement to "editor_create")
-                )
-            }
-            else -> {
-                findNavController().navigateSafely(
-                    actionToEditor("editor_$noteId", noteId),
-                    FragmentNavigatorExtras(sharedElement to "editor_$noteId")
-                )
-            }
+        applyNavToEditorAnimation(null)
+        if (noteId == null) {
+            findNavController().navigateSafely(
+                actionToEditor(
+                    transitionName = "editor_create",
+                    noteId = 0L,
+                    attachments = attachments,
+                    isList = isList,
+                ),
+            )
+        } else {
+            findNavController().navigateSafely(
+                actionToEditor(transitionName = "editor_$noteId", noteId = noteId),
+            )
         }
     }
 

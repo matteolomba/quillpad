@@ -1,0 +1,407 @@
+{
+  "versione": 3,
+  "titolo": "GUI Compose su quillpad (solo Note)",
+  "sintesi": "La GUI XML e fragile da mantenere; la si rifa in Compose Material 3 sopra gli stessi ViewModel e `NoteRepository`, senza toccare dati, backend o formato file.",
+  "aggiornato": "2026-12-12",
+  "decisioni": [
+    {
+      "id": "D1",
+      "domanda": "Base della nuova GUI",
+      "opzioni": [
+        {
+          "nome": "Fork quillpad, UI Compose nuova",
+          "descrizione": "+ riusa dati, sync e test verdi; - UI XML da sostituire per schermata"
+        },
+        {
+          "nome": "Nuova app da Grit/markleaf",
+          "descrizione": "+ progetto pulito; - da ricreare DB, sync e flussi"
+        }
+      ],
+      "consigliata": "Fork quillpad, UI Compose nuova",
+      "chi_decide": "la persona",
+      "blocca": [
+        "1.1"
+      ],
+      "stato": "presa",
+      "scelta": "Fork quillpad, UI Compose nuova",
+      "data": "2026-12-12"
+    },
+    {
+      "id": "D2",
+      "domanda": "Scope MVP",
+      "opzioni": [
+        {
+          "nome": "Solo Note + GUI + Sync Hub",
+          "descrizione": "+ consegna rapida e verificabile; - niente Task/Abitudini/Vault"
+        },
+        {
+          "nome": "Note, Task, Abitudini, Vault, Sync Hub",
+          "descrizione": "+ app completa subito; - molto piu lunga prima dell'uso"
+        }
+      ],
+      "consigliata": "Solo Note + GUI + Sync Hub",
+      "chi_decide": "la persona",
+      "blocca": [
+        "3.1",
+        "4.1"
+      ],
+      "stato": "presa",
+      "scelta": "Solo Note + GUI + Sync Hub",
+      "data": "2026-12-12"
+    },
+    {
+      "id": "D3",
+      "domanda": "Piattaforme",
+      "opzioni": [
+        {
+          "nome": "Android-first",
+          "descrizione": "+ widget, notifiche, Keystore; - web solo dopo"
+        },
+        {
+          "nome": "Android + web app vera",
+          "descrizione": "+ una codebase; - widget/Keystore assenti, CORS da risolvere"
+        }
+      ],
+      "consigliata": "Android-first",
+      "chi_decide": "la persona",
+      "blocca": [
+        "1.1"
+      ],
+      "stato": "presa",
+      "scelta": "Android-first",
+      "data": "2026-12-12"
+    }
+  ],
+  "flussi": [
+    {
+      "nome": "Apertura e lista note",
+      "introduzione": "Chi avvia l'app vede le note reali e le apre; i ViewModel espongono gia i Flow che la vecchia lista usa, quindi la shell Compose si limita a presentarli senza toccare il repository.",
+      "oggi": {
+        "svg": "<svg viewBox='0 0 720 110'><defs><marker id=\"arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#567\"/></marker></defs><rect x=\"10\" y=\"30\" width=\"170\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"20\" y=\"52\">MainActivity XML</text><circle cx=\"190\" cy=\"40\" r=\"10\" fill=\"#fff\" stroke=\"#567\"/><text class=\"passo-n\" x=\"187\" y=\"44\">1</text><rect x=\"210\" y=\"30\" width=\"170\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"220\" y=\"52\">Fragment Views</text><circle cx=\"390\" cy=\"40\" r=\"10\" fill=\"#fff\" stroke=\"#567\"/><text class=\"passo-n\" x=\"387\" y=\"44\">2</text><rect x=\"410\" y=\"30\" width=\"150\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"420\" y=\"52\">ViewModel Flow</text><circle cx=\"570\" cy=\"40\" r=\"10\" fill=\"#fff\" stroke=\"#567\"/><text class=\"passo-n\" x=\"567\" y=\"44\">3</text><rect x=\"590\" y=\"30\" width=\"120\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"600\" y=\"52\">Repository</text><line x1=\"180\" y1=\"53\" x2=\"210\" y2=\"53\" stroke=\"#567\" marker-end=\"url(#arr)\"/><line x1=\"380\" y1=\"53\" x2=\"410\" y2=\"53\" stroke=\"#567\" marker-end=\"url(#arr)\"/><line x1=\"560\" y1=\"53\" x2=\"590\" y2=\"53\" stroke=\"#567\" marker-end=\"url(#arr)\"/></svg>",
+        "alt": "MainActivity ospita il NavHost, il fragment XML mostra le note leggendo il ViewModel, che legge il repository.",
+        "passi": [
+          {
+            "testo": "L'utente apre l'app e il fragment mostra le note da `NoteRepository.getNonDeletedOrArchived`",
+            "dove": "ui/main/MainFragment.kt"
+          },
+          {
+            "testo": "Selezione multipla e azioni restano nel fragment e nel suo adapter",
+            "dove": "ui/common/AbstractNotesFragment.kt"
+          }
+        ],
+        "nota": ""
+      },
+      "dopo": {
+        "svg": "<svg viewBox='0 0 720 110'><defs><marker id=\"arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#567\"/></marker></defs><rect x=\"10\" y=\"30\" width=\"170\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"20\" y=\"52\">MainActivity</text><circle cx=\"190\" cy=\"40\" r=\"10\" fill=\"#fff\" stroke=\"#567\"/><text class=\"passo-n\" x=\"187\" y=\"44\">1</text><rect x=\"210\" y=\"30\" width=\"170\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"220\" y=\"52\">Shell Compose</text><circle cx=\"390\" cy=\"40\" r=\"10\" fill=\"#fff\" stroke=\"#567\"/><text class=\"passo-n\" x=\"387\" y=\"44\">2</text><rect x=\"410\" y=\"30\" width=\"150\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"420\" y=\"52\">ViewModel Flow</text><circle cx=\"570\" cy=\"40\" r=\"10\" fill=\"#fff\" stroke=\"#567\"/><text class=\"passo-n\" x=\"567\" y=\"44\">3</text><rect x=\"590\" y=\"30\" width=\"120\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"600\" y=\"52\">Repository</text><line x1=\"180\" y1=\"53\" x2=\"210\" y2=\"53\" stroke=\"#567\" marker-end=\"url(#arr)\"/><line x1=\"380\" y1=\"53\" x2=\"410\" y2=\"53\" stroke=\"#567\" marker-end=\"url(#arr)\"/><line x1=\"560\" y1=\"53\" x2=\"590\" y2=\"53\" stroke=\"#567\" marker-end=\"url(#arr)\"/></svg>",
+        "alt": "MainActivity ospita la shell Compose, che mostra le note leggendo lo stesso ViewModel, che legge repository e sync invariati.",
+        "passi": [
+          {
+            "testo": "La shell Compose mostra lista e dock leggendo gli stessi Flow di `MainViewModel`",
+            "dove": "ui/compose/"
+          },
+          {
+            "testo": "Repository, backend e Sync Hub non cambiano: stessi dati, stesso formato file",
+            "dove": "data/repo/, data/sync/"
+          }
+        ],
+        "nota": "Cutover per schermata: i fragment XML restano finche la schermata Compose non li sostituisce.",
+        "cambia": [
+          {
+            "cosa": "Host della GUI",
+            "perche": "La shell Compose sostituisce il NavHost XML senza toccare le destinazioni gia corrette"
+          },
+          {
+            "cosa": "Lista note",
+            "perche": "Stessi Flow, nuova presentazione con schede e selezione"
+          }
+        ]
+      }
+    },
+    {
+      "nome": "Modifica nota e sync",
+      "introduzione": "Chi scrive una nota la salva senza perdere battute rapide e vede lo stato sync in fondo; i conflitti si risolvono come oggi perche ViewModel e repository restano gli stessi.",
+      "oggi": {
+        "svg": "<svg viewBox='0 0 720 110'><defs><marker id=\"arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#567\"/></marker></defs><rect x=\"10\" y=\"30\" width=\"170\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"20\" y=\"52\">MainActivity XML</text><circle cx=\"190\" cy=\"40\" r=\"10\" fill=\"#fff\" stroke=\"#567\"/><text class=\"passo-n\" x=\"187\" y=\"44\">1</text><rect x=\"210\" y=\"30\" width=\"170\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"220\" y=\"52\">Fragment Views</text><circle cx=\"390\" cy=\"40\" r=\"10\" fill=\"#fff\" stroke=\"#567\"/><text class=\"passo-n\" x=\"387\" y=\"44\">2</text><rect x=\"410\" y=\"30\" width=\"150\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"420\" y=\"52\">ViewModel Flow</text><circle cx=\"570\" cy=\"40\" r=\"10\" fill=\"#fff\" stroke=\"#567\"/><text class=\"passo-n\" x=\"567\" y=\"44\">3</text><rect x=\"590\" y=\"30\" width=\"120\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"600\" y=\"52\">Repository</text><line x1=\"180\" y1=\"53\" x2=\"210\" y2=\"53\" stroke=\"#567\" marker-end=\"url(#arr)\"/><line x1=\"380\" y1=\"53\" x2=\"410\" y2=\"53\" stroke=\"#567\" marker-end=\"url(#arr)\"/><line x1=\"560\" y1=\"53\" x2=\"590\" y2=\"53\" stroke=\"#567\" marker-end=\"url(#arr)\"/></svg>",
+        "alt": "Editor XML su EditorViewModel e repository, con serializzatore delle modifiche.",
+        "passi": [
+          {
+            "testo": "Titolo e contenuto salvati tramite `EditorViewModel` e serializzatore",
+            "dove": "ui/editor/"
+          },
+          {
+            "testo": "Lo stato sync e i conflitti sono mostrati nel chip in fondo alla nota",
+            "dove": "ui/editor/"
+          }
+        ],
+        "nota": ""
+      },
+      "dopo": {
+        "svg": "<svg viewBox='0 0 720 110'><defs><marker id=\"arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#567\"/></marker></defs><rect x=\"10\" y=\"30\" width=\"170\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"20\" y=\"52\">MainActivity</text><circle cx=\"190\" cy=\"40\" r=\"10\" fill=\"#fff\" stroke=\"#567\"/><text class=\"passo-n\" x=\"187\" y=\"44\">1</text><rect x=\"210\" y=\"30\" width=\"170\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"220\" y=\"52\">Shell Compose</text><circle cx=\"390\" cy=\"40\" r=\"10\" fill=\"#fff\" stroke=\"#567\"/><text class=\"passo-n\" x=\"387\" y=\"44\">2</text><rect x=\"410\" y=\"30\" width=\"150\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"420\" y=\"52\">ViewModel Flow</text><circle cx=\"570\" cy=\"40\" r=\"10\" fill=\"#fff\" stroke=\"#567\"/><text class=\"passo-n\" x=\"567\" y=\"44\">3</text><rect x=\"590\" y=\"30\" width=\"120\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"600\" y=\"52\">Repository</text><line x1=\"180\" y1=\"53\" x2=\"210\" y2=\"53\" stroke=\"#567\" marker-end=\"url(#arr)\"/><line x1=\"380\" y1=\"53\" x2=\"410\" y2=\"53\" stroke=\"#567\" marker-end=\"url(#arr)\"/><line x1=\"560\" y1=\"53\" x2=\"590\" y2=\"53\" stroke=\"#567\" marker-end=\"url(#arr)\"/></svg>",
+        "alt": "Editor Compose sugli stessi ViewModel, stesso salvataggio serializzato e stesso chip di stato in fondo.",
+        "passi": [
+          {
+            "testo": "L'editor Compose chiama gli stessi metodi di `EditorViewModel`",
+            "dove": "ui/compose/"
+          },
+          {
+            "testo": "Nessun cambio a salvataggio, conflitti o `SyncId` nel frontmatter",
+            "dove": "data/sync/core/"
+          }
+        ],
+        "nota": "",
+        "cambia": [
+          {
+            "cosa": "Editor in Compose",
+            "perche": "Stesso contratto di salvataggio, interfaccia sostituibile senza regressioni dati"
+          }
+        ]
+      }
+    }
+  ],
+  "pipeline": [
+    {
+      "nome": "Build e test del fork",
+      "introduzione": "A ogni fetta si eseguono compilazione, suite unitaria e build debug: sono la prova che la nuova GUI legge gli stessi dati senza rompere sync, migrazioni o salvataggio, prima di qualunque prova su device.",
+      "oggi": {
+        "svg": "<svg viewBox='0 0 720 110'><defs><marker id=\"arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#567\"/></marker></defs><rect x=\"10\" y=\"30\" width=\"170\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"20\" y=\"52\">MainActivity XML</text><circle cx=\"190\" cy=\"40\" r=\"10\" fill=\"#fff\" stroke=\"#567\"/><text class=\"passo-n\" x=\"187\" y=\"44\">1</text><rect x=\"210\" y=\"30\" width=\"170\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"220\" y=\"52\">Fragment Views</text><circle cx=\"390\" cy=\"40\" r=\"10\" fill=\"#fff\" stroke=\"#567\"/><text class=\"passo-n\" x=\"387\" y=\"44\">2</text><rect x=\"410\" y=\"30\" width=\"150\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"420\" y=\"52\">ViewModel Flow</text><circle cx=\"570\" cy=\"40\" r=\"10\" fill=\"#fff\" stroke=\"#567\"/><text class=\"passo-n\" x=\"567\" y=\"44\">3</text><rect x=\"590\" y=\"30\" width=\"120\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"600\" y=\"52\">Repository</text><line x1=\"180\" y1=\"53\" x2=\"210\" y2=\"53\" stroke=\"#567\" marker-end=\"url(#arr)\"/><line x1=\"380\" y1=\"53\" x2=\"410\" y2=\"53\" stroke=\"#567\" marker-end=\"url(#arr)\"/><line x1=\"560\" y1=\"53\" x2=\"590\" y2=\"53\" stroke=\"#567\" marker-end=\"url(#arr)\"/></svg>",
+        "alt": "Fragment XML su ViewModel e repository, verificato da compilazione e test esistenti.",
+        "passi": [
+          {
+            "passo": "Compilazione",
+            "dettaglio": ":app:compileDebugKotlin",
+            "spiegazione": "La GUI XML compila contro i ViewModel e il repository correnti, senza dipendenze nuove."
+          },
+          {
+            "passo": "Test",
+            "dettaglio": ":app:testDebugUnitTest",
+            "spiegazione": "La suite esistente copre sync, serializzatore editor e migrazioni: e la rete di sicurezza del rifacimento."
+          }
+        ]
+      },
+      "dopo": {
+        "svg": "<svg viewBox='0 0 720 110'><defs><marker id=\"arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#567\"/></marker></defs><rect x=\"10\" y=\"30\" width=\"170\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"20\" y=\"52\">MainActivity</text><circle cx=\"190\" cy=\"40\" r=\"10\" fill=\"#fff\" stroke=\"#567\"/><text class=\"passo-n\" x=\"187\" y=\"44\">1</text><rect x=\"210\" y=\"30\" width=\"170\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"220\" y=\"52\">Shell Compose</text><circle cx=\"390\" cy=\"40\" r=\"10\" fill=\"#fff\" stroke=\"#567\"/><text class=\"passo-n\" x=\"387\" y=\"44\">2</text><rect x=\"410\" y=\"30\" width=\"150\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"420\" y=\"52\">ViewModel Flow</text><circle cx=\"570\" cy=\"40\" r=\"10\" fill=\"#fff\" stroke=\"#567\"/><text class=\"passo-n\" x=\"567\" y=\"44\">3</text><rect x=\"590\" y=\"30\" width=\"120\" height=\"46\" fill=\"#e8ecf1\" stroke=\"#8a94a6\"/><text class=\"lbl\" x=\"600\" y=\"52\">Repository</text><line x1=\"180\" y1=\"53\" x2=\"210\" y2=\"53\" stroke=\"#567\" marker-end=\"url(#arr)\"/><line x1=\"380\" y1=\"53\" x2=\"410\" y2=\"53\" stroke=\"#567\" marker-end=\"url(#arr)\"/><line x1=\"560\" y1=\"53\" x2=\"590\" y2=\"53\" stroke=\"#567\" marker-end=\"url(#arr)\"/></svg>",
+        "alt": "Shell Compose sugli stessi ViewModel, verificata con gli stessi comandi piu smoke WebDAV reale.",
+        "passi": [
+          {
+            "passo": "Shell Compose",
+            "dettaglio": "ui/compose/",
+            "spiegazione": "La shell sostituisce il NavHost XML mantenendo le stesse destinazioni principali e la dock SPA.",
+            "cambio": "nuovo",
+            "perche": "Un solo punto di navigazione coerente per lista, editor e impostazioni."
+          },
+          {
+            "passo": "Suite verde",
+            "dettaglio": ":app:testDebugUnitTest",
+            "spiegazione": "Stessa suite piu i test delle nuove schermate Compose, senza modifiche a dati e sync.",
+            "cambio": "uguale"
+          }
+        ]
+      }
+    }
+  ],
+  "fette": {
+    "1.1": {
+      "titolo": "Shell Compose e tema",
+      "descrizione": "MainActivity host Compose con QuillpadTheme Miele; fragment XML restano come fallback.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/ui/MainActivity.kt",
+        "app/src/main/java/org/qosp/notes/ui/compose/"
+      ],
+      "dipende_da": [
+        "D1",
+        "D3"
+      ]
+    },
+    "1.2": {
+      "titolo": "Dock SPA in Compose",
+      "descrizione": "Navigazione unica coerente; drawer ridotto senza duplicati della dock.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/ui/compose/",
+        "app/src/main/res/layout/activity_main.xml"
+      ],
+      "dipende_da": [
+        "1.1"
+      ]
+    },
+    "1.3": {
+      "titolo": "Rimozione dock XML",
+      "descrizione": "Via layout_dock_nav XML quando la dock Compose e live.",
+      "file": [
+        "app/src/main/res/layout/layout_dock_nav.xml"
+      ],
+      "dipende_da": [
+        "1.2"
+      ]
+    },
+    "2.1": {
+      "titolo": "Lista note Compose",
+      "descrizione": "Grid/lista, schede, selezione e ordinamento su MainViewModel.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/ui/compose/",
+        "app/src/main/java/org/qosp/notes/ui/main/MainViewModel.kt"
+      ],
+      "dipende_da": [
+        "1.2"
+      ]
+    },
+    "2.2": {
+      "titolo": "Sezioni in Compose",
+      "descrizione": "Taccuini, Tag, Archivio e Cestino come sezioni della shell.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/ui/compose/"
+      ],
+      "dipende_da": [
+        "2.1"
+      ]
+    },
+    "3.1": {
+      "titolo": "Editor Compose",
+      "descrizione": "Titolo, contenuto e task list su EditorViewModel; stato sync in fondo e conflitti.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/ui/compose/",
+        "app/src/main/java/org/qosp/notes/ui/editor/EditorViewModel.kt"
+      ],
+      "dipende_da": [
+        "2.1"
+      ]
+    },
+    "3.2": {
+      "titolo": "Allegati essenziali",
+      "descrizione": "Foto, file e audio con i contratti attuali.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/ui/compose/"
+      ],
+      "dipende_da": [
+        "3.1"
+      ]
+    },
+    "4.1": {
+      "titolo": "Impostazioni Compose",
+      "descrizione": "Sezioni a card su SettingsViewModel, stesse preferenze.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/ui/compose/",
+        "app/src/main/java/org/qosp/notes/ui/settings/SettingsViewModel.kt"
+      ],
+      "dipende_da": [
+        "1.2"
+      ]
+    },
+    "4.2": {
+      "titolo": "Sezione sync Compose",
+      "descrizione": "Provider sperimentali marcati, SSID, endpoint casa/fuori, verifica animata.",
+      "file": [
+        "app/src/main/java/org/qosp/notes/ui/compose/",
+        "app/src/main/java/org/qosp/notes/ui/sync/"
+      ],
+      "dipende_da": [
+        "4.1"
+      ]
+    },
+    "5.1": {
+      "titolo": "Rimozione XML sostituiti",
+      "descrizione": "Fragment e layout sostituiti rimossi dopo il cutover per schermata.",
+      "file": [
+        "app/src/main/res/layout/"
+      ],
+      "dipende_da": [
+        "4.2"
+      ]
+    },
+    "5.2": {
+      "titolo": "Suite, build e CI",
+      "descrizione": "Suite completa, debug+release, CI con artifact separati e firma persistente.",
+      "file": [
+        ".github/workflows/fork-ci.yml"
+      ],
+      "dipende_da": [
+        "5.1"
+      ]
+    }
+  },
+  "componenti": [
+    {
+      "percorso": "app/src/main/java/org/qosp/notes/ui/compose/",
+      "impatto": "nuovo",
+      "cosa": "Shell, lista, editor, impostazioni e sync in Compose Material 3",
+      "usato_da": "MainActivity"
+    },
+    {
+      "percorso": "app/src/main/java/org/qosp/notes/data/repo/NoteRepository.kt",
+      "impatto": "modificato",
+      "cosa": "Contratto dati esistente, riusato dagli ViewModel (contratto invariato)",
+      "usato_da": "ViewModel Compose"
+    },
+    {
+      "percorso": "app/src/main/java/org/qosp/notes/data/sync/core/BackendProvider.kt",
+      "impatto": "modificato",
+      "cosa": "Selezione backend e Sync Hub esistenti (contratto invariato)",
+      "usato_da": "sync in Compose"
+    }
+  ],
+  "criteri": [
+    {
+      "criterio": "La lista mostra le note reali e l'apertura porta all'editor Compose",
+      "prova": "build debug e navigazione manuale; test unitari verdi",
+      "esito": "da provare"
+    },
+    {
+      "criterio": "Salvataggio rapido senza perdita e stato sync in fondo",
+      "prova": "NoteEditSerializerTest e suite completa",
+      "esito": "da provare"
+    },
+    {
+      "criterio": "Sync invariato con smoke WebDAV reale",
+      "prova": "test di integrazione round-trip, rinomina e collisione titolo",
+      "esito": "da provare"
+    }
+  ],
+  "migrazione": [
+    {
+      "cosa": "Fragment e layout XML attuali",
+      "al_suo_posto": "Schermate Compose equivalenti, cutover uno alla volta",
+      "chi_aggiorna": "sviluppo per fetta, con fallback XML finche la schermata non e pronta"
+    }
+  ],
+  "dopo_il_merge": [
+    {
+      "cosa": "Prova visiva su device reale (lista, editor, impostazioni)",
+      "dettaglio": "verifica dock, back e resa della sezione sync embedded",
+      "stato": "da fare"
+    },
+    {
+      "cosa": "Web demo dopo l'Android-first",
+      "dettaglio": "valutare Compose Multiplatform solo se approvata",
+      "stato": "da fare"
+    }
+  ],
+  "rischi": [
+    {
+      "rischio": "Editor Compose perde allegati o contratti di salvataggio",
+      "mitigazione": "cutover per schermata con fallback XML e smoke WebDAV a ogni fetta"
+    },
+    {
+      "rischio": "Navigazione Compose diverge dalla SPA corretta in XML",
+      "mitigazione": "stesse destinazioni principali e back handler verificati a ogni fetta"
+    }
+  ],
+  "fuori_ambito": [
+    "Nuove feature Task, Abitudini e Vault",
+    "App web o Compose Multiplatform in questa fase",
+    "Cambi a DB, migrazioni, protocollo Sync Hub o formato file"
+  ],
+  "registro": {
+    "non_si_applica": "repo fork senza registro decisioni dedicato: le decisioni stanno in plan.json e nella proposal della change"
+  },
+  "glossario": [
+    {
+      "termine": "cutover",
+      "esteso": "",
+      "definizione": "Sostituzione di una schermata XML con l'equivalente Compose, una alla volta, tenendo la vecchia come fallback finche la nuova non e provata."
+    },
+    {
+      "termine": "SyncHub",
+      "esteso": "",
+      "definizione": "Backend REST self-hosted gia integrato nel fork, riusato senza modifiche di protocollo."
+    }
+  ]
+}

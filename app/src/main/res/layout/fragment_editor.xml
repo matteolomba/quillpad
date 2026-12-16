@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Editor shell: toolbar/FAB/markdown bar stay XML (shared handlers);
+     the scrollable body (title, content, tasks, attachments, sync row)
+     is Compose, see ui/compose/EditorScreen.kt. -->
 <androidx.constraintlayout.widget.ConstraintLayout
         xmlns:android="http://schemas.android.com/apk/res/android"
         xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/root"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:transitionGroup="true"
@@ -38,140 +42,15 @@
         </androidx.appcompat.widget.Toolbar>
     </com.google.android.material.appbar.AppBarLayout>
 
-    <androidx.core.widget.NestedScrollView
-            android:id="@+id/scroll_view"
+    <FrameLayout
+            android:id="@+id/compose_container"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="0dp"
             android:layout_marginTop="?attr/actionBarSize"
-            android:fillViewport="true"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
-
-        <LinearLayout
-                android:id="@+id/linear_layout"
-                android:orientation="vertical"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:focusableInTouchMode="true"
-                android:focusable="true"
-                android:clickable="true">
-
-            <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/recycler_attachments"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
-            <org.qosp.notes.ui.utils.views.ExtendedEditText
-                    android:id="@+id/edit_text_title"
-                    android:textAppearance="@style/TextAppearance.Custom.Title"
-                    android:hint="@string/editor_hint_title"
-                    android:scrollHorizontally="false"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@null"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginHorizontal="16dp"/>
-
-            <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/text_view_title_preview"
-                    android:textAppearance="@style/TextAppearance.Custom.Title"
-                    android:textIsSelectable="true"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:visibility="gone"
-                    android:gravity="top|start"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginHorizontal="16dp"/>
-
-            <org.qosp.notes.ui.utils.views.ExtendedEditText
-                    android:id="@+id/edit_text_content"
-                    android:textAppearance="@style/TextAppearance.MaterialComponents.Body1"
-                    android:hint="@string/editor_hint_content"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:visibility="gone"
-                    android:gravity="top|start"
-                    android:background="@null"
-                    android:padding="16dp"/>
-
-            <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/text_view_content_preview"
-                    android:textAppearance="@style/TextAppearance.MaterialComponents.Body1"
-                    android:textIsSelectable="true"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:visibility="gone"
-                    android:gravity="top|start"
-                    android:layout_margin="16dp"/>
-
-            <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/action_add_task"
-                    android:background="?attr/selectableItemBackground"
-                    android:text="@string/action_add_task"
-                    android:visibility="gone"
-                    android:layout_height="wrap_content"
-                    android:layout_width="match_parent"
-                    android:paddingVertical="12dp"
-                    android:paddingHorizontal="22dp"
-                    android:drawablePadding="20dp"
-                    android:gravity="start|center"
-                    android:layout_marginTop="16dp"
-                    app:drawableStartCompat="@drawable/ic_add"/>
-
-            <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/recycler_tasks"
-                    android:visibility="gone"
-                    android:overScrollMode="never"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"/>
-
-            <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/text_view_date"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_margin="16dp"
-                    android:textStyle="italic"/>
-
-            <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/container_tags"
-                    android:layout_marginHorizontal="16dp"
-                    android:layout_marginBottom="16dp"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:singleLine="false"
-                    app:chipSpacingHorizontal="4dp"
-                    app:chipSpacingVertical="8dp"/>
-
-        <LinearLayout
-                android:id="@+id/sync_status_row"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:clickable="true"
-                android:focusable="true"
-                android:visibility="gone"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/ds_space_16"
-                android:layout_marginTop="@dimen/ds_space_8"
-                android:layout_marginBottom="@dimen/ds_space_16"
-                android:padding="@dimen/ds_space_8"
-                android:background="@drawable/background_edit_text">
-
-            <View
-                    android:id="@+id/sync_status_dot"
-                    android:layout_width="@dimen/ds_status_dot"
-                    android:layout_height="@dimen/ds_status_dot"
-                    android:layout_marginEnd="@dimen/ds_space_8"/>
-            <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/text_view_sync_state"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"/>
-        </LinearLayout>
-        </LinearLayout>
-
-    </androidx.core.widget.NestedScrollView>
+            app:layout_constraintEnd_toEndOf="parent"/>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/fab_change_mode"

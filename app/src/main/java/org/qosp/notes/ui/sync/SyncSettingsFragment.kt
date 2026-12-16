@@ -46,6 +46,13 @@ import org.qosp.notes.ui.sync.hub.SyncHubViewModel
 import org.qosp.notes.ui.utils.ConnectionManager
 import org.qosp.notes.ui.utils.StorageLocationContract
 import org.qosp.notes.ui.utils.collect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Color as ComposeColor
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import org.qosp.notes.ui.compose.SyncSectionScreen
+import org.qosp.notes.ui.theme.QuillpadTheme
 import org.qosp.notes.ui.utils.viewBinding
 
 /** Sync section embedded at the bottom of the Settings page. */
@@ -184,179 +191,170 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_section) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setupPreferenceObservers()
-        setupSyncSection()
+        installComposeBody()
     }
 
-    private fun setupPreferenceObservers() {
-        observeSyncPrefs()
-        model.appPreferences.collect(viewLifecycleOwner) {
-            appPreferences = it
+    private fun installComposeBody() {
+        val composeView = ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                QuillpadTheme {
+                    val prefs by model.appPreferences.collectAsState(initial = appPreferences)
+                    val nextcloudUrlState by model.getEncryptedString(PreferenceRepository.NEXTCLOUD_INSTANCE_URL).collectAsState(initial = "")
+                    val loggedIn by model.loggedInUsername.collectAsState(initial = null)
+                    val storageRaw by model.getEncryptedString(PreferenceRepository.STORAGE_LOCATION).collectAsState(initial = "")
+                    val webdavHome by webDavModel.homeUrl.collectAsState(initial = "")
+                    val webdavAway by webDavModel.awayUrl.collectAsState(initial = "")
+                    val webdavDetect by webDavModel.detectionHost.collectAsState(initial = "")
+                    val webdavUser by webDavModel.username.collectAsState(initial = "")
+                    val webdavPass by webDavModel.password.collectAsState(initial = "")
+                    val webdavPath by webDavModel.remotePath.collectAsState(initial = "")
+                    val webdavPin by webDavModel.pinnedCert.collectAsState(initial = "")
+                    val smbHome by smbModel.homeUrl.collectAsState(initial = "")
+                    val smbAway by smbModel.awayUrl.collectAsState(initial = "")
+                    val smbDetect by smbModel.detectionHost.collectAsState(initial = "")
+                    val smbUser by smbModel.username.collectAsState(initial = "")
+                    val smbPass by smbModel.password.collectAsState(initial = "")
+                    val hubUrl by syncHubModel.baseUrl.collectAsState(initial = "")
+                    val hubToken by syncHubModel.token.collectAsState(initial = "")
+                    val ssidsRaw by model.getEncryptedString(PreferenceRepository.SYNC_WIFI_SSIDS).collectAsState(initial = "")
 
-            with(appPreferences) {
-                // Pause visible only when a sync backend is active.
-                val syncActive = cloudService == CloudService.NEXTCLOUD ||
-                    cloudService == CloudService.FILE_STORAGE ||
-                    cloudService == CloudService.WEBDAV ||
-                    cloudService == CloudService.SMB ||
-                    cloudService == CloudService.SYNC_HUB
-                val paused = syncPaused == SyncPaused.YES
-                binding.buttonSyncPause.isVisible = syncActive
-                binding.buttonSyncPause.text =
-                    getString(if (paused) R.string.preferences_sync_resume else R.string.preferences_sync_paused)
-                binding.buttonSyncPause.setIconResource(if (paused) R.drawable.ic_play else R.drawable.ic_pause)
+                    fun urlPair(home: String, away: String, detect: String, setRes: Int, awayRes: Int): String {
+                        val homeText = home.ifBlank { getString(setRes) }
+                        val awayText = if (away.isNotBlank() || detect.isNotBlank()) {
+                            " \u00b7 " + away.ifBlank { getString(awayRes) }
+                        } else {
+                            ""
+                        }
+                        return homeText + awayText
+                    }
 
-                val isNextcloud = cloudService == CloudService.NEXTCLOUD
-                val isFileStorage = cloudService == CloudService.FILE_STORAGE
-                val isWebDav = cloudService == CloudService.WEBDAV
-                val isSmb = cloudService == CloudService.SMB
-                val isSyncHub = cloudService == CloudService.SYNC_HUB
-                binding.layoutGenericSettings.isVisible = isNextcloud || isWebDav || isSmb || isSyncHub
-                binding.layoutNetworkSettings.isVisible = isNextcloud || isWebDav || isSmb || isSyncHub
-                binding.layoutNextcloudSettings.isVisible = isNextcloud
-                binding.layoutStorageSettings.isVisible = isFileStorage
-                binding.layoutWebdavSettings.isVisible = isWebDav
-                binding.layoutSmbSettings.isVisible = isSmb
-                binding.layoutSyncHubSettings.isVisible = isSyncHub
-                binding.settingSyncMode.isVisible = isNextcloud || isWebDav || isSmb || isSyncHub
-                binding.settingSyncSsids.isVisible =
-                    (isNextcloud || isWebDav || isSmb || isSyncHub) && syncMode == SyncMode.WIFI
-                binding.settingBackgroundSync.isVisible = isNextcloud || isWebDav || isSmb || isSyncHub
-                binding.settingNotesSyncableByDefault.isVisible = isNextcloud || isWebDav || isSmb || isSyncHub
-                binding.settingTrustSelfSignedCertificate.isVisible = isNextcloud
-                binding.settingSyncProvider.subText = getString(cloudService.nameResource)
-                binding.textExperimentalWarning.isVisible = cloudService in EXPERIMENTAL_SERVICES
-                binding.settingSyncMode.subText = getString(syncMode.nameResource)
-                binding.settingSyncTimeout.subText = getString(syncTimeout.nameResource)
-                binding.settingBackgroundSync.subText = getString(backgroundSync.nameResource)
-                binding.settingNotesSyncableByDefault.subText = getString(newNotesSyncable.nameResource)
-                binding.settingTrustSelfSignedCertificate.subText =
-                    getString(trustSelfSignedCertificate.nameResource)
-                binding.settingWebdavTrustMode.subText = getString(webDavTrustMode.nameResource)
+                    SyncSectionScreen(
+                        prefs = prefs,
+                        onProvider = { pickProvider() },
+                        onPauseToggle = {
+                            val next = if (prefs.syncPaused == SyncPaused.YES) SyncPaused.NO else SyncPaused.YES
+                            model.setPreference(next)
+                        },
+                        onSyncMode = { pickSyncMode() },
+                        onSyncSsids = { requestSsids() },
+                        onSyncTimeout = { pickSyncTimeout() },
+                        onBackgroundSync = { pickBackgroundSync() },
+                        onNotesSyncable = { pickNotesSyncable() },
+                        onSyncExport = { exportLauncher.launch("quillpad-sync-settings.json") },
+                        onSyncImport = { importLauncher.launch(arrayOf("application/json")) },
+                        nextcloudServerSubText = nextcloudUrlState.ifEmpty { getString(R.string.preferences_nextcloud_set_server_url) },
+                        nextcloudAccountSubText = loggedIn?.let {
+                            getString(R.string.indicator_nextcloud_currently_logged_in_as, it)
+                        } ?: getString(R.string.preferences_nextcloud_set_your_credentials),
+                        onNextcloudServer = { NextcloudServerDialog.build(nextcloudUrlState).show(childFragmentManager, null) },
+                        onNextcloudAccount = { NextcloudAccountDialog().show(childFragmentManager, null) },
+                        onNextcloudTest = { startTest("nextcloud", R.string.preferences_test_connection) { nextcloudModel.testConnection() } },
+                        onNextcloudClear = { model.clearNextcloudCredentials() },
+                        onTrustSelfSigned = { pickTrustSelfSigned() },
+                        storageLocationSubText = storageLocationText(storageRaw),
+                        onStorageLocation = { locationListener.launch(null) },
+                        onStorageTest = { startTest("storage", R.string.preferences_test_connection) { model.testStorage() } },
+                        webdavUrlSubText = urlPair(webdavHome, webdavAway, webdavDetect, R.string.preferences_webdav_set_url, R.string.preferences_webdav_set_url_away),
+                        webdavUsernameSubText = webdavUser.ifEmpty { getString(R.string.preferences_webdav_set_username) },
+                        webdavPasswordSubText = if (webdavPass.isNotEmpty()) getString(R.string.preferences_webdav_password_is_set) else getString(R.string.preferences_webdav_set_password),
+                        webdavRemotePathSubText = webdavPath.ifEmpty { getString(R.string.preferences_webdav_set_remote_path) },
+                        onWebdavUrl = { WebDavEndpointDialog.build(webdavHome, webdavAway, webdavDetect).show(childFragmentManager, null) },
+                        onWebdavUsername = {
+                            TextValueDialog.build(KEY_WEBDAV_USERNAME, R.string.preferences_webdav_username, R.string.hint_username, initialValue = webdavUser)
+                                .show(childFragmentManager, null)
+                        },
+                        onWebdavPassword = {
+                            TextValueDialog.build(KEY_WEBDAV_PASSWORD, R.string.preferences_webdav_password, R.string.hint_password, isPassword = true, trimValue = false)
+                                .show(childFragmentManager, null)
+                        },
+                        onWebdavRemotePath = { WebDavRemotePathDialog.build(webdavPath).show(childFragmentManager, null) },
+                        onWebdavTrustMode = { pickWebdavTrustMode() },
+                        onWebdavPinnedCert = { WebDavPinnedCertDialog.build(webdavPin).show(childFragmentManager, null) },
+                        onWebdavTest = { startTest("webdav", R.string.preferences_test_connection) { webDavModel.testConnection() } },
+                        onWebdavClear = { webDavModel.clearCredentials() },
+                        smbUrlSubText = urlPair(smbHome, smbAway, smbDetect, R.string.preferences_smb_set_url, R.string.preferences_smb_set_url_away),
+                        smbUsernameSubText = smbUser.ifEmpty { getString(R.string.preferences_smb_set_username) },
+                        smbPasswordSubText = if (smbPass.isNotEmpty()) getString(R.string.preferences_smb_password_is_set) else getString(R.string.preferences_smb_set_password),
+                        onSmbUrl = { SmbEndpointDialog.build(smbHome, smbAway, smbDetect).show(childFragmentManager, null) },
+                        onSmbUsername = {
+                            TextValueDialog.build(KEY_SMB_USERNAME, R.string.preferences_smb_username, R.string.hint_username, initialValue = smbUser)
+                                .show(childFragmentManager, null)
+                        },
+                        onSmbPassword = {
+                            TextValueDialog.build(KEY_SMB_PASSWORD, R.string.preferences_smb_password, R.string.hint_password, isPassword = true, trimValue = false)
+                                .show(childFragmentManager, null)
+                        },
+                        onSmbTest = { startTest("smb", R.string.preferences_test_connection) { smbModel.testConnection() } },
+                        onSmbClear = { smbModel.clear() },
+                        syncHubUrlSubText = hubUrl.ifEmpty { getString(R.string.preferences_sync_hub_set_url) },
+                        syncHubTokenSubText = if (hubToken.isNotEmpty()) getString(R.string.preferences_sync_hub_token_is_set) else getString(R.string.preferences_sync_hub_set_token),
+                        onSyncHubUrl = { SyncHubUrlDialog.build(hubUrl).show(childFragmentManager, null) },
+                        onSyncHubToken = { SyncHubTokenDialog().show(childFragmentManager, null) },
+                        onSyncHubTest = { startTest("sync_hub", R.string.preferences_test_connection) { syncHubModel.testConnection() } },
+                    )
+                }
             }
+        }
+        binding.composeContainer.removeAllViews()
+        binding.composeContainer.addView(composeView)
+        observeTestStates()
+        observeCredentialResults()
+    }
+
+    private fun storageLocationText(raw: String): String {
+        if (raw.isBlank()) return getString(R.string.preferences_file_storage_select)
+        val uri = raw.toUri()
+        return context?.let { uri.toFriendlyString(it) } ?: getString(R.string.preferences_file_storage_select)
+    }
+
+    private fun requestSsids() {
+        if (hasLocationPermission()) {
+            openSsidDialog()
+        } else {
+            ssidPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
         }
     }
 
-    private fun observeSyncPrefs() {
-        model.getEncryptedString(PreferenceRepository.NEXTCLOUD_INSTANCE_URL).collect(viewLifecycleOwner) {
-            nextcloudUrl = it
-            binding.settingNextcloudServer.subText =
-                nextcloudUrl.ifEmpty { getString(R.string.preferences_nextcloud_set_server_url) }
-        }
-        model.loggedInUsername.collect(viewLifecycleOwner) {
-            binding.settingNextcloudAccount.subText = if (it != null) {
-                getString(R.string.indicator_nextcloud_currently_logged_in_as, it)
-            } else {
-                getString(R.string.preferences_nextcloud_set_your_credentials)
-            }
-        }
+    private fun observeTestStates() {
         nextcloudModel.testState.collect(viewLifecycleOwner) { showTestDialogIfOpen("nextcloud", it) }
-        model.getEncryptedString(PreferenceRepository.STORAGE_LOCATION).collect(viewLifecycleOwner) { u ->
-            val uri = u.toUri()
-            storageLocation = uri
-            val appName = if (u.isNotBlank()) context?.let { uri.toFriendlyString(it) } else null
-            binding.settingStorageLocation.subText =
-                appName ?: getString(R.string.preferences_file_storage_select)
-        }
         model.storageTestState.collect(viewLifecycleOwner) { showTestDialogIfOpen("storage", it) }
-        webDavModel.homeUrl.collect(viewLifecycleOwner) {
-            webDavHomeUrl = it
-            refreshWebDavUrlRow()
-        }
-        webDavModel.awayUrl.collect(viewLifecycleOwner) {
-            webDavAwayUrl = it
-            refreshWebDavUrlRow()
-        }
-        webDavModel.detectionHost.collect(viewLifecycleOwner) {
-            webDavDetectionHost = it
-            refreshWebDavUrlRow()
-        }
-        webDavModel.remotePath.collect(viewLifecycleOwner) {
-            webDavRemotePath = it
-            binding.settingWebdavRemotePath.subText =
-                it.ifEmpty { getString(R.string.preferences_webdav_set_remote_path) }
-        }
-        webDavModel.username.collect(viewLifecycleOwner) { u ->
-            webDavUsername = u
-            binding.settingWebdavUsername.subText =
-                u.ifEmpty { getString(R.string.preferences_webdav_set_username) }
-        }
-        webDavModel.password.collect(viewLifecycleOwner) { p ->
-            binding.settingWebdavPassword.subText = if (p.isNotEmpty()) {
-                getString(R.string.preferences_webdav_password_is_set)
-            } else {
-                getString(R.string.preferences_webdav_set_password)
-            }
-        }
         webDavModel.testState.collect(viewLifecycleOwner) { showTestDialogIfOpen("webdav", it) }
-        syncHubModel.baseUrl.collect(viewLifecycleOwner) { u ->
-            syncHubBaseUrl = u
-            binding.settingSyncHubUrl.subText =
-                u.ifEmpty { getString(R.string.preferences_sync_hub_set_url) }
-        }
-        syncHubModel.token.collect(viewLifecycleOwner) { t ->
-            binding.settingSyncHubToken.subText = if (t.isNotEmpty()) {
-                getString(R.string.preferences_sync_hub_token_is_set)
-            } else {
-                getString(R.string.preferences_sync_hub_set_token)
-            }
-        }
-        syncHubModel.testState.collect(viewLifecycleOwner) { showTestDialogIfOpen("sync_hub", it) }
-        smbModel.homeUrl.collect(viewLifecycleOwner) {
-            smbHomeUrl = it
-            refreshSmbUrlRow()
-        }
-        smbModel.awayUrl.collect(viewLifecycleOwner) {
-            smbAwayUrl = it
-            refreshSmbUrlRow()
-        }
-        smbModel.detectionHost.collect(viewLifecycleOwner) {
-            smbDetectionHost = it
-            refreshSmbUrlRow()
-        }
-        smbModel.username.collect(viewLifecycleOwner) { u ->
-            smbUsername = u
-            binding.settingSmbUsername.subText =
-                u.ifEmpty { getString(R.string.preferences_smb_set_username) }
-        }
-        smbModel.password.collect(viewLifecycleOwner) { p ->
-            binding.settingSmbPassword.subText = if (p.isNotEmpty()) {
-                getString(R.string.preferences_smb_password_is_set)
-            } else {
-                getString(R.string.preferences_smb_set_password)
-            }
-        }
         smbModel.testState.collect(viewLifecycleOwner) { showTestDialogIfOpen("smb", it) }
-        model.getEncryptedString(PreferenceRepository.SYNC_WIFI_SSIDS).collect(viewLifecycleOwner) { raw ->
-            syncSsids = raw
-            val list = ConnectionManager.parseSsids(raw)
-            binding.settingSyncSsids.subText = if (list.isEmpty()) {
-                getString(R.string.preferences_sync_ssids_any)
-            } else {
-                list.joinToString(", ")
-            }
+        syncHubModel.testState.collect(viewLifecycleOwner) { showTestDialogIfOpen("sync_hub", it) }
+    }
+
+    private fun observeCredentialResults() {
+        childFragmentManager.setFragmentResultListener(KEY_WEBDAV_USERNAME, viewLifecycleOwner) { _, bundle ->
+            webDavModel.setUsername(bundle.getString(TextValueDialog.RESULT_VALUE).orEmpty())
+        }
+        childFragmentManager.setFragmentResultListener(KEY_WEBDAV_PASSWORD, viewLifecycleOwner) { _, bundle ->
+            webDavModel.setPassword(bundle.getString(TextValueDialog.RESULT_VALUE).orEmpty())
+        }
+        childFragmentManager.setFragmentResultListener(KEY_SMB_USERNAME, viewLifecycleOwner) { _, bundle ->
+            smbModel.setUsername(bundle.getString(TextValueDialog.RESULT_VALUE).orEmpty())
+        }
+        childFragmentManager.setFragmentResultListener(KEY_SMB_PASSWORD, viewLifecycleOwner) { _, bundle ->
+            smbModel.setPassword(bundle.getString(TextValueDialog.RESULT_VALUE).orEmpty())
         }
     }
 
-    private fun refreshSmbUrlRow() {
-        val home = smbHomeUrl.ifBlank { getString(R.string.preferences_smb_set_url) }
-        val away = if (smbAwayUrl.isNotBlank() || smbDetectionHost.isNotBlank()) {
-            " · " + (smbAwayUrl.ifBlank { getString(R.string.preferences_smb_set_url_away) })
-        } else {
-            ""
+    private fun pickProvider() {
+        val items = CloudService.entries.map {
+            val name = getString(it.nameResource)
+            if (it in EXPERIMENTAL_SERVICES) "$name ($EXPERIMENTAL_SUFFIX)" else name
+        }.toTypedArray()
+        showPreferenceDialog(R.string.preferences_cloud_service, appPreferences.cloudService, items = items) { selected ->
+            model.setPreference(selected)
         }
-        binding.settingSmbUrl.subText = home + away
     }
 
-    private fun refreshWebDavUrlRow() {
-        val home = webDavHomeUrl.ifBlank { getString(R.string.preferences_webdav_set_url) }
-        val away = if (webDavAwayUrl.isNotBlank() || webDavDetectionHost.isNotBlank()) {
-            " · " + (webDavAwayUrl.ifBlank { getString(R.string.preferences_webdav_set_url_away) })
-        } else {
-            ""
-        }
-        binding.settingWebdavUrl.subText = home + away
-    }
+    private fun pickSyncMode() = showPreferenceDialog(R.string.preferences_sync_when_on, appPreferences.syncMode) { model.setPreference(it) }
+    private fun pickSyncTimeout() = showPreferenceDialog(R.string.preferences_sync_timeout, appPreferences.syncTimeout) { model.setPreference(it) }
+    private fun pickBackgroundSync() = showPreferenceDialog(R.string.preferences_background_sync, appPreferences.backgroundSync) { model.setPreference(it) }
+    private fun pickNotesSyncable() = showPreferenceDialog(R.string.preferences_new_notes_synchronizable, appPreferences.newNotesSyncable) { model.setPreference(it) }
+    private fun pickTrustSelfSigned() = showPreferenceDialog(R.string.preferences_trust_self_signed_certificate, appPreferences.trustSelfSignedCertificate) { model.setPreference(it) }
+    private fun pickWebdavTrustMode() = showPreferenceDialog(R.string.preferences_webdav_trust_mode, appPreferences.webDavTrustMode) { model.setPreference(it) }
 
     private fun showTestDialogIfOpen(tag: String, state: AvailabilityStatus?) {
         val fm = childFragmentManager
@@ -371,174 +369,6 @@ class SyncSettingsFragment : BaseFragment(R.layout.fragment_sync_section) {
             getString(titleRes)
         ).showTesting()
         probe()
-    }
-
-    private fun setupSyncSection() {
-        binding.settingSyncProvider.setOnClickListener {
-            // Mark the experimental providers in the picker itself.
-            val items = CloudService.entries.map {
-                val name = getString(it.nameResource)
-                if (it in EXPERIMENTAL_SERVICES) "$name ($EXPERIMENTAL_SUFFIX)" else name
-            }.toTypedArray()
-            showPreferenceDialog(
-                R.string.preferences_cloud_service,
-                appPreferences.cloudService,
-                items = items,
-            ) { selected ->
-                model.setPreference(selected)
-            }
-        }
-        binding.buttonSyncPause.setOnClickListener {
-            val next = if (appPreferences.syncPaused == SyncPaused.YES) SyncPaused.NO else SyncPaused.YES
-            model.setPreference(next)
-        }
-        binding.settingSyncMode.setOnClickListener {
-            showPreferenceDialog(R.string.preferences_sync_when_on, appPreferences.syncMode) { selected ->
-                model.setPreference(selected)
-            }
-        }
-        binding.settingSyncSsids.setOnClickListener {
-            if (hasLocationPermission()) {
-                openSsidDialog()
-            } else {
-                ssidPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-            }
-        }
-        binding.settingSyncTimeout.setOnClickListener {
-            showPreferenceDialog(R.string.preferences_sync_timeout, appPreferences.syncTimeout) { selected ->
-                model.setPreference(selected)
-            }
-        }
-        binding.settingBackgroundSync.setOnClickListener {
-            showPreferenceDialog(R.string.preferences_background_sync, appPreferences.backgroundSync) { selected ->
-                model.setPreference(selected)
-            }
-        }
-        binding.settingNotesSyncableByDefault.setOnClickListener {
-            showPreferenceDialog(
-                R.string.preferences_new_notes_synchronizable,
-                appPreferences.newNotesSyncable
-            ) { selected ->
-                model.setPreference(selected)
-            }
-        }
-        binding.settingTrustSelfSignedCertificate.setOnClickListener {
-            showPreferenceDialog(
-                R.string.preferences_trust_self_signed_certificate,
-                appPreferences.trustSelfSignedCertificate
-            ) { selected ->
-                model.setPreference(selected)
-            }
-        }
-        binding.settingSyncExport.setOnClickListener {
-            exportLauncher.launch("quillpad-sync-settings.json")
-        }
-        binding.settingSyncImport.setOnClickListener {
-            importLauncher.launch(arrayOf("application/json"))
-        }
-        binding.settingNextcloudServer.setOnClickListener {
-            NextcloudServerDialog.build(nextcloudUrl).show(childFragmentManager, null)
-        }
-        binding.settingNextcloudAccount.setOnClickListener {
-            NextcloudAccountDialog().show(childFragmentManager, null)
-        }
-        binding.settingNextcloudTest.setOnClickListener {
-            startTest("nextcloud", R.string.preferences_test_connection) { nextcloudModel.testConnection() }
-        }
-        binding.settingNextcloudClearCredentials.setOnClickListener {
-            model.clearNextcloudCredentials()
-        }
-        binding.settingStorageLocation.setOnClickListener {
-            locationListener.launch(null)
-        }
-        binding.settingStorageTest.setOnClickListener {
-            startTest("storage", R.string.preferences_test_connection) { model.testStorage() }
-        }
-        binding.settingWebdavUrl.setOnClickListener {
-            WebDavEndpointDialog.build(webDavHomeUrl, webDavAwayUrl, webDavDetectionHost)
-                .show(childFragmentManager, null)
-        }
-        childFragmentManager.setFragmentResultListener(KEY_WEBDAV_USERNAME, viewLifecycleOwner) { _, bundle ->
-            webDavModel.setUsername(bundle.getString(TextValueDialog.RESULT_VALUE).orEmpty())
-        }
-        childFragmentManager.setFragmentResultListener(KEY_WEBDAV_PASSWORD, viewLifecycleOwner) { _, bundle ->
-            webDavModel.setPassword(bundle.getString(TextValueDialog.RESULT_VALUE).orEmpty())
-        }
-        childFragmentManager.setFragmentResultListener(KEY_SMB_USERNAME, viewLifecycleOwner) { _, bundle ->
-            smbModel.setUsername(bundle.getString(TextValueDialog.RESULT_VALUE).orEmpty())
-        }
-        childFragmentManager.setFragmentResultListener(KEY_SMB_PASSWORD, viewLifecycleOwner) { _, bundle ->
-            smbModel.setPassword(bundle.getString(TextValueDialog.RESULT_VALUE).orEmpty())
-        }
-        binding.settingWebdavUsername.setOnClickListener {
-            TextValueDialog.build(
-                requestKey = KEY_WEBDAV_USERNAME,
-                titleRes = R.string.preferences_webdav_username,
-                hintRes = R.string.hint_username,
-                initialValue = webDavUsername,
-            ).show(childFragmentManager, null)
-        }
-        binding.settingWebdavPassword.setOnClickListener {
-            TextValueDialog.build(
-                requestKey = KEY_WEBDAV_PASSWORD,
-                titleRes = R.string.preferences_webdav_password,
-                hintRes = R.string.hint_password,
-                isPassword = true,
-                trimValue = false,
-            ).show(childFragmentManager, null)
-        }
-        binding.settingWebdavRemotePath.setOnClickListener {
-            WebDavRemotePathDialog.build(webDavRemotePath).show(childFragmentManager, null)
-        }
-        binding.settingWebdavTrustMode.setOnClickListener {
-            showPreferenceDialog(R.string.preferences_webdav_trust_mode, appPreferences.webDavTrustMode) { selected ->
-                model.setPreference(selected)
-            }
-        }
-        binding.settingWebdavPinnedCert.setOnClickListener {
-            WebDavPinnedCertDialog.build(webDavPinnedCert).show(childFragmentManager, null)
-        }
-        binding.settingWebdavTest.setOnClickListener {
-            startTest("webdav", R.string.preferences_test_connection) { webDavModel.testConnection() }
-        }
-        binding.settingWebdavClearCredentials.setOnClickListener {
-            webDavModel.clearCredentials()
-        }
-        binding.settingSmbUrl.setOnClickListener {
-            SmbEndpointDialog.build(smbHomeUrl, smbAwayUrl, smbDetectionHost).show(childFragmentManager, null)
-        }
-        binding.settingSmbUsername.setOnClickListener {
-            TextValueDialog.build(
-                requestKey = KEY_SMB_USERNAME,
-                titleRes = R.string.preferences_smb_username,
-                hintRes = R.string.hint_username,
-                initialValue = smbUsername,
-            ).show(childFragmentManager, null)
-        }
-        binding.settingSmbPassword.setOnClickListener {
-            TextValueDialog.build(
-                requestKey = KEY_SMB_PASSWORD,
-                titleRes = R.string.preferences_smb_password,
-                hintRes = R.string.hint_password,
-                isPassword = true,
-                trimValue = false,
-            ).show(childFragmentManager, null)
-        }
-        binding.settingSmbTest.setOnClickListener {
-            startTest("smb", R.string.preferences_test_connection) { smbModel.testConnection() }
-        }
-        binding.settingSmbClearCredentials.setOnClickListener {
-            smbModel.clear()
-        }
-        binding.settingSyncHubUrl.setOnClickListener {
-            SyncHubUrlDialog.build(syncHubBaseUrl).show(childFragmentManager, null)
-        }
-        binding.settingSyncHubToken.setOnClickListener {
-            SyncHubTokenDialog().show(childFragmentManager, null)
-        }
-        binding.settingSyncHubTest.setOnClickListener {
-            startTest("sync_hub", R.string.preferences_test_connection) { syncHubModel.testConnection() }
-        }
     }
 
     companion object {

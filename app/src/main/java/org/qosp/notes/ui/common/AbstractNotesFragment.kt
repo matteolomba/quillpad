@@ -51,9 +51,9 @@ private typealias Data = AbstractNotesViewModel.Data
 
 abstract class AbstractNotesFragment(@LayoutRes resId: Int) : BaseFragment(resId) {
     abstract val currentDestinationId: Int
-    abstract val recyclerView: RecyclerView
+    open val recyclerView: RecyclerView? = null
     abstract val model: AbstractNotesViewModel
-    abstract val emptyIndicator: View
+    open val emptyIndicator: View? = null
     abstract val swipeRefreshLayout: SwipeRefreshLayout
 
     open val isSelectionEnabled = true
@@ -159,20 +159,22 @@ abstract class AbstractNotesFragment(@LayoutRes resId: Int) : BaseFragment(resId
             setOnListChangedListener {
                 val shouldDisplayIndicator = it.isEmpty()
 
-                if (emptyIndicator.isVisible != shouldDisplayIndicator) {
-                    if (shouldDisplayIndicator) {
-                        emptyIndicator.isVisible = true
-                        emptyIndicator.alpha = 0F
-                        emptyIndicator.animate()
-                            .alpha(1F)
-                            .setDuration(200L)
-                            .start()
-                    } else {
-                        emptyIndicator.isVisible = false
+                emptyIndicator?.let { indicator ->
+                    if (indicator.isVisible != shouldDisplayIndicator) {
+                        if (shouldDisplayIndicator) {
+                            indicator.isVisible = true
+                            indicator.alpha = 0F
+                            indicator.animate()
+                                .alpha(1F)
+                                .setDuration(200L)
+                                .start()
+                        } else {
+                            indicator.isVisible = false
+                        }
                     }
                 }
 
-                recyclerView.doOnLayout {
+                recyclerView?.doOnLayout {
                     startPostponedEnterTransition()
                 }
             }
@@ -182,16 +184,17 @@ abstract class AbstractNotesFragment(@LayoutRes resId: Int) : BaseFragment(resId
             }
         }
 
-        // Configure the recycler view
-        recyclerView.apply {
+        // Configure the recycler view (skipped by Compose bodies, which
+        // render the same list from model.data without a RecyclerView)
+        recyclerView?.apply {
             adapter = recyclerAdapter
 
             val padding = resources.getDimensionPixelSize(R.dimen.recycler_padding) / 2
             setPadding(
-                recyclerView.paddingLeft + padding,
-                recyclerView.paddingTop + padding,
-                recyclerView.paddingRight + padding,
-                recyclerView.paddingBottom + padding,
+                paddingLeft + padding,
+                paddingTop + padding,
+                paddingRight + padding,
+                paddingBottom + padding,
             )
 
             clipToPadding = false
@@ -210,9 +213,9 @@ abstract class AbstractNotesFragment(@LayoutRes resId: Int) : BaseFragment(resId
         }
 
         // Lift app bar during scrolling
-        appBarLayout?.let {
-            recyclerView.liftAppBarOnScroll(
-                it,
+        appBarLayout?.let { bar ->
+            recyclerView?.liftAppBarOnScroll(
+                bar,
                 requireContext().resources.getDimension(R.dimen.app_bar_elevation)
             )
         }
@@ -280,7 +283,7 @@ abstract class AbstractNotesFragment(@LayoutRes resId: Int) : BaseFragment(resId
         onNotesChanged(data.notes)
 
         // Update recycler layout and note order
-        recyclerView.layoutManager = when (data.layoutMode) {
+        recyclerView?.layoutManager = when (data.layoutMode) {
             LayoutMode.LIST -> LinearLayoutManager(requireContext())
             LayoutMode.GRID -> StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
         }
@@ -396,7 +399,7 @@ abstract class AbstractNotesFragment(@LayoutRes resId: Int) : BaseFragment(resId
         recyclerAdapter.toggleSelectionForItem(id)
     }
 
-    private fun clearSelection() {
+    fun clearSelection() {
         recyclerAdapter.clearSelection()
     }
 
@@ -429,7 +432,7 @@ abstract class AbstractNotesFragment(@LayoutRes resId: Int) : BaseFragment(resId
 
         // Shared element transition causes the item to overlap with the app bar
         // By scrolling to the item position, the transition will happen inside the RV's bounds
-        if (position != null) recyclerView.scrollToPosition(position)
+        if (position != null) recyclerView?.scrollToPosition(position)
 
         exitTransition = MaterialElevationScale(false).apply {
             duration = 300L
@@ -439,8 +442,10 @@ abstract class AbstractNotesFragment(@LayoutRes resId: Int) : BaseFragment(resId
         }
     }
 
-    fun showMenuForNote(position: Int, isSelectionEnabled: Boolean = true) {
-        val note = recyclerAdapter.getItemAtPosition(position)
+    fun showMenuForNote(position: Int, isSelectionEnabled: Boolean = true) =
+        showMenuForNote(recyclerAdapter.getItemAtPosition(position), isSelectionEnabled)
+
+    fun showMenuForNote(note: Note, isSelectionEnabled: Boolean = true) {
         val isNormal = !note.isDeleted && !note.isArchived
 
         BottomSheet.show(note.title, parentFragmentManager) {
