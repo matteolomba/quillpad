@@ -1,0 +1,1217 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>compose-gui-notes · piano</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f7f5f0;
+    --surface: #fffdf8;
+    --surface-2: #f4eee1;
+    --ink: #1d1a16;
+    --muted: #62584b;
+    --line: #ddd3c3;
+    --accent: #9a3b1f;
+    --accent-soft: #f3e2d8;
+    --good: #1f6b4a;
+    --good-soft: #e2efe7;
+    --warn: #7a4d00;
+    --warn-soft: #f7ead0;
+    --bad: #9a241f;
+    --bad-soft: #f8e3e0;
+    --shadow: 0 1px 2px rgba(29,26,22,.05), 0 8px 24px rgba(29,26,22,.06);
+    --radius: 18px;
+    --r-xs: 6px;
+    --r-sm: 10px;
+    --nav-h: 60px;
+    --side-w: 232px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: calc(var(--nav-h) + 16px); scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .chev, .diagram-tools { transition: none; } [role="tabpanel"], .stack > .card, .bar i, .palette { animation: none; } body.anim main > section { opacity: 1; transform: none; transition: none; } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-xs); padding: 0 4px; }
+  a { color: var(--accent); }
+  .icon { width: 16px; height: 16px; flex: 0 0 auto; }
+
+  /* top bar */
+  .topbar { position: sticky; top: 0; z-index: 20; height: var(--nav-h); display: flex; align-items: center; gap: 18px; padding: 0 20px; background: rgba(255,253,248,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; flex-direction: column; min-width: 0; }
+  .brand .eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+  .brand .eyebrow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand strong { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .progress { flex: 1 1 260px; max-width: 360px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+  .bar { flex: 1; height: 8px; background: var(--line); border-radius: var(--r-sm); overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--good); border-radius: var(--r-sm); }
+  .topchips { display: flex; gap: 8px; margin-left: auto; }
+  .tchip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 4px 11px; background: var(--surface); white-space: nowrap; }
+  .tchip b { color: var(--ink); }
+  .tchip.warn { border-color: var(--line); background: var(--warn-soft); color: var(--warn); }
+  .tchip.warn b { color: var(--warn); }
+  .btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 12px; background: var(--accent); }
+  .btn:hover { background: var(--accent-soft); color: var(--accent); }
+  .btn:focus-visible, .tab:focus-visible, .slice > button:focus-visible, .side a:focus-visible, .diagram:focus-visible, .fs-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .menu-toggle { display: none; }
+
+  /* layout: left navbar fixed on desktop, drawer on mobile */
+  .layout { display: block; max-width: 1420px; margin: 0 auto; padding: 18px 24px 64px calc(var(--side-w) + 24px); }
+  .side { position: fixed; left: 0; top: var(--nav-h); bottom: 0; width: var(--side-w); z-index: 18; background: var(--surface); border-right: 1px solid var(--line); overflow-y: auto; padding: 14px 10px 18px; }
+  .side nav { padding: 0; }
+  .side h2 { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 6px 8px 8px; border: 0; padding: 0; }
+  .side ol { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  .side li a { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border-radius: var(--r-sm); text-decoration: none; color: var(--ink); font-size: 13.5px; }
+  .side li a:hover { background: var(--surface-2); }
+  .side li a.active { background: var(--accent-soft); color: var(--accent); font-weight: 650; }
+  .side .count { margin-left: auto; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 9px; background: var(--good); }
+  .dot.todo { background: var(--muted); }
+  .dot.warn { background: var(--warn); }
+  .dot.bad { background: var(--bad); }
+  .dot.na { background: transparent; border: 1px solid var(--muted); }
+
+  /* content */
+  main { min-width: 0; }
+  section { margin-bottom: 26px; }
+  section > h2 { display: flex; align-items: center; gap: 10px; font-size: 19px; margin: 0 0 10px; padding-bottom: 7px; border-bottom: 1px solid var(--line); }
+  section > h2 .n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--r-sm); background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; }
+  .lead { color: var(--muted); max-width: 75ch; margin: 0 0 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .card > header { display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: var(--surface-2); border-bottom: 1px solid var(--line); font-weight: 650; font-size: 13px; }
+  .card .body { padding: 12px 14px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+  .na-box { color: var(--muted); font-size: 13.5px; padding: 14px 16px; border: 1px dashed var(--line); border-radius: var(--radius); background: var(--surface); }
+
+  /* summary */
+  .hero { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px; }
+  .hero h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -.02em; }
+  .hero p { margin: 0; color: var(--muted); max-width: 80ch; }
+  .stats { display: flex; flex-wrap: wrap; margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .stat { padding: 0 20px 0 0; margin-right: 20px; border-right: 1px solid var(--line); }
+  .stat:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
+  .stat .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .stat .v { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* badges */
+  .badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; border-radius: var(--r-sm); padding: 3px 9px; white-space: nowrap; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+  .badge.done { background: var(--good-soft); color: var(--good); border-color: var(--line); }
+  .badge.doing { background: var(--accent-soft); color: var(--accent); border-color: var(--line); }
+  .badge.wait { background: var(--warn-soft); color: var(--warn); border-color: var(--line); }
+  .badge.bad { background: var(--bad-soft); color: var(--bad); border-color: var(--line); }
+  .badge.new { background: var(--good-soft); color: var(--good); border-color: var(--line); }
+  .badge.mod { background: var(--accent-soft); color: var(--accent); border-color: var(--line); }
+  .badge.del { background: var(--bad-soft); color: var(--bad); border-color: var(--line); }
+
+  /* decisions */
+  .decision { display: grid; gap: 10px; }
+  .decision .q { font-weight: 650; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .opt { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 12px; font-size: 13px; color: var(--muted); background: var(--surface); }
+  .opt b { color: var(--ink); display: block; margin-bottom: 3px; }
+  .opt.chosen { border-color: var(--good); background: var(--good-soft); }
+  .opt.reco { border-color: var(--accent); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12.5px; color: var(--muted); }
+  .meta b { color: var(--ink); font-weight: 600; }
+  details.taken { border-top: 1px solid var(--line); }
+  details.taken summary { cursor: pointer; padding: 11px 16px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  details.taken ul { margin: 0; padding: 0 16px 14px 34px; font-size: 13px; color: var(--muted); }
+  details.taken li { margin: 5px 0; }
+
+  /* tabs */
+  .tabs { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; position: sticky; top: calc(var(--nav-h) + 6px); z-index: 16; background: var(--bg); padding: 8px 0; margin-bottom: 12px; }
+  .tab { all: unset; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); padding: 7px 13px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface-2); flex: 0 0 auto; white-space: nowrap; }
+  .tab:hover { background: var(--accent-soft); color: var(--accent); }
+  .tab[aria-selected="true"] { color: var(--surface); background: var(--accent); border-color: var(--line); }
+  [role="tabpanel"][hidden] { display: none; }
+  [role="tabpanel"] { animation: panel-in .18s ease; }
+  @keyframes panel-in { from { opacity: .35; transform: translateY(4px); } }
+  .plan-search { display: flex; align-items: center; gap: 6px; margin: 4px 2px 10px; }
+  .plan-search input { flex: 1 1 auto; min-width: 0; font: inherit; font-size: 13px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 7px 10px; }
+  .plan-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .plan-search .count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3ch; text-align: right; }
+  mark.plan-hit { background: var(--accent-soft); color: inherit; border-radius: var(--r-xs); padding: 0 1px; }
+  mark.plan-hit.current { background: var(--accent); color: var(--surface); }
+  .kbd-help { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); padding: 18px 22px; max-width: 420px; box-shadow: var(--shadow); }
+  .kbd-help::backdrop { background: rgba(29,26,22,.35); }
+  .kbd-help h3 { margin: 0 0 10px; font-size: 16px; }
+  .kbd-help table { border-collapse: collapse; font-size: 13px; }
+  .kbd-help td { padding: 3px 12px 3px 0; }
+  .kbd-help kbd { font-family: inherit; font-weight: 700; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-xs); padding: 1px 7px; }
+  .diagram { display: block; width: 100%; height: auto; padding: 14px 18px 6px; }
+  .diagram-wrap { position: relative; }
+  .diagram-scroll { overflow: auto; }
+  .diagram.fit { width: 100%; height: auto; }
+  .diagram-tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; opacity: 0; transition: opacity .15s; }
+  .diagram-wrap:hover .diagram-tools, .diagram-tools:focus-within { opacity: 1; }
+  @media (hover: none) { .diagram-tools { opacity: 1; } }
+  .diagram-wrap:fullscreen { background: var(--bg); padding: 16px; }
+  .diagram-wrap:fullscreen .diagram-scroll { width: 100%; height: 100%; overflow: auto; }
+  .diagram-wrap:fullscreen .diagram { width: 100%; height: 100%; }
+  .diagram-wrap:fullscreen .diagram.zoomed { height: auto; }
+  .fs-btn { all: unset; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 4px 11px; background: var(--accent); }
+  .fs-btn:hover { background: var(--accent-soft); color: var(--accent); }
+  .diagram text.hit { fill: var(--accent); font-weight: 800; }
+  .step-link { cursor: pointer; }
+  .passi li.step-hit, .steps li.step-hit { background: var(--accent-soft); outline: 2px solid var(--accent); outline-offset: -2px; }
+  .card { scroll-margin-top: calc(var(--nav-h) + 76px); }
+  .side-jump { display: inline-flex; gap: 2px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 3px; margin: 0 0 12px; }
+  .jump-btn { all: unset; cursor: pointer; font-size: 12.5px; font-weight: 650; color: var(--muted); border-radius: var(--r-sm); padding: 6px 16px; }
+  .jump-btn[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+  .jump-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sec-tools { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .fs-btn .icon { vertical-align: -3px; margin-right: 5px; }
+  section.collapsed .sec-body { display: none; }
+  section.collapsed > h2 .sec-toggle { transform: none; }
+  .sec-toggle { margin-left: auto; font-size: 12px; }
+  .flow-toolbar { position: sticky; top: calc(var(--nav-h) + 52px); z-index: 15; background: var(--bg); padding: 8px 0; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+  .stacked .flow-toolbar { top: calc(var(--nav-h) + 8px); }
+  .flow-toolbar .side-jump { margin: 0; }
+  .flow-head { position: sticky; top: calc(var(--nav-h) + 6px); z-index: 16; display: flex; align-items: center; gap: 10px; background: var(--bg); padding: 8px 0; margin-bottom: 12px; }
+  .flow-head .tabs { position: static; flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; background: none; }
+  .flow-head-slot { margin-left: auto; flex: 0 0 auto; }
+  .flow-head-slot .flow-toolbar { position: static; padding: 0; margin: 0; }
+  .flow-toolbar.in-head { position: static; padding: 0; margin: 0 0 0 auto; }
+  section > h2:has(.flow-toolbar) .sec-toggle { margin-left: 0; }
+  .stack > .card { animation: panel-in .22s ease; }
+  body.anim main > section { opacity: 0; transform: translateY(10px); transition: opacity .35s ease, transform .35s ease; }
+  body.anim main > section.inview { opacity: 1; transform: none; }
+  .bar i { transform-origin: left center; animation: bar-grow .6s ease; }
+  @keyframes bar-grow { from { transform: scaleX(0); } }
+  .passi li, .steps li { transition: background .15s; }
+  .pal-flash { outline: 3px solid var(--accent) !important; outline-offset: 2px; border-radius: var(--r-sm); }
+  .palette { width: min(580px, 94vw); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); padding: 0; box-shadow: var(--shadow); overflow: hidden; animation: panel-in .16s ease; }
+  .palette::backdrop { background: rgba(29,26,22,.35); }
+  .palette input { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 14px 16px; }
+  .palette input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .pal-list { display: grid; max-height: 320px; overflow-y: auto; padding: 6px; }
+  .pal-row { all: unset; cursor: pointer; display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 9px 10px; border-radius: var(--r-sm); font-size: 14px; }
+  .pal-row .hint { color: var(--muted); font-size: 12px; flex: 0 0 auto; }
+  .pal-row.active { background: var(--accent-soft); }
+  .pal-empty { padding: 14px 10px; color: var(--muted); font-size: 13px; }
+  .pal-foot { padding: 8px 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+  section > h2 .chev { transition: transform .15s; }
+  section.collapsed > h2 .chev { transform: rotate(-90deg); }
+  .lbl { font: 12px system-ui, sans-serif; fill: var(--ink); }
+  .lbl.small { font-size: 11px; fill: var(--muted); }
+  .flow { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  .flow-head { fill: var(--muted); }
+  .note { padding: 0 16px 14px; color: var(--muted); font-size: 12.5px; }
+
+  .intro { margin: 0 0 14px; max-width: 90ch; }
+  .stack { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  a.gl { color: inherit; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; position: relative; cursor: help; }
+  a.gl:hover, a.gl:focus-visible { text-decoration-color: var(--accent); }
+  a.gl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-xs); }
+  /* one tooltip for the page, fixed to the viewport: a card or a table that clips its overflow cannot cut it */
+  .gl-tip { position: fixed; z-index: 1000; max-width: min(320px, calc(100vw - 16px)); padding: 8px 10px; border-radius: var(--r-sm); background: var(--ink); color: var(--surface); font: 400 12.5px/1.45 system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.18); pointer-events: none; }
+  .gl-tip[hidden] { display: none; }
+  @media print { .gl-tip { display: none; } }
+  td[id^="gl-"] { scroll-margin-top: 80px; }
+  tr:has(> td:target) { background: var(--accent-soft); }
+  .passo-n { font: 700 11px system-ui, sans-serif; fill: var(--surface); text-anchor: middle; dominant-baseline: central; }
+  .passi { list-style: none; margin: 0; padding: 4px 16px 14px; display: grid; gap: 8px; }
+  .passi li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; font-size: 13.5px; }
+  .passi small, .steps small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .pn { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--surface); font-size: 11px; font-weight: 700; }
+  .cambia { border-top: 1px solid var(--line); }
+  .cambia h3 { font-size: 13px; margin: 12px 16px 0; }
+  .why { color: var(--muted); }
+
+  /* pipeline */
+  .steps { list-style: none; margin: 0; padding: 12px 16px 16px; display: grid; gap: 8px; counter-reset: st; }
+  .steps li { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: start; font-size: 13.5px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+  .steps li p { margin: 4px 0 0; color: var(--ink); font-size: 13px; }
+  .steps .step-name { font-weight: 600; }
+  .steps li small { display: block; color: var(--muted); font-size: 12px; }
+  .steps li.new { border-color: var(--line); background: var(--good-soft); }
+  .steps li.mod { border-color: var(--line); background: var(--accent-soft); }
+  .steps li.del { border-style: dashed; color: var(--muted); }
+  .steps li.del .step-name { text-decoration: line-through; }
+
+  /* slices */
+  .slices { display: grid; gap: 10px; }
+  .group { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin: 10px 2px 0; }
+  .slice { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .slice > button { all: unset; display: flex; width: 100%; box-sizing: border-box; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; }
+  .slice > button:hover { background: var(--surface-2); }
+  .num { display: grid; place-items: center; min-width: 36px; height: 28px; padding: 0 6px; border-radius: var(--r-sm); background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 12.5px; }
+  .slice .title { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+  .slice h3 { margin: 0; font-size: 14.5px; font-weight: 600; }
+  .slice .desc { font-size: 13px; color: var(--muted); }
+  .chev { color: var(--muted); font-size: 12px; transition: transform .15s; }
+  .slice.open .chev { transform: rotate(90deg); }
+  .detail { display: none; border-top: 1px solid var(--line); padding: 12px 16px 14px 62px; color: var(--muted); font-size: 13px; }
+  .slice.open .detail { display: block; }
+  .detail dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; }
+  .detail dt { color: var(--ink); font-weight: 600; }
+  .detail dd { margin: 0; }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--surface-2); font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+  td.muted, .muted { color: var(--muted); }
+  .list { margin: 0; padding: 12px 16px 14px 34px; color: var(--muted); font-size: 13.5px; }
+  .list li { margin: 6px 0; }
+  .list li b { color: var(--ink); }
+  .table-wrap { overflow-x: auto; }
+
+  @media (max-width: 960px) {
+    .layout { padding: 16px 14px 56px; }
+    .side { width: min(300px, 85vw); transform: translateX(-102%); transition: transform .2s; box-shadow: var(--shadow); z-index: 40; }
+    .side.show { transform: none; }
+    .menu-toggle { display: inline-flex; }
+    .progress { display: none; }
+    .topchips .tchip:not(.warn) { display: none; }
+  }
+  @media (max-width: 560px) {
+    .topbar { padding: 0 12px; gap: 10px; }
+    .hero h1 { font-size: 22px; }
+    .detail { padding-left: 16px; }
+    .print-btn { display: none; }
+  }
+  @media print {
+    :root { --shadow: none; }
+    body { background: var(--surface); font-size: 12px; }
+    .topbar { position: static; }
+    body .topchips, body .menu-toggle, body .print-btn, body .side, body .tabs { display: none; }
+    .layout { display: block; padding: 0; }
+    body [role="tabpanel"][hidden] { display: block; }
+    body .stack > .card[hidden] { display: block; }
+    body.anim main > section { opacity: 1; transform: none; }
+    .palette, .kbd-help { display: none; }
+    .bar i { animation: none; }
+    [role="tabpanel"]::before { content: attr(data-title); display: block; font-weight: 700; margin: 10px 0 6px; }
+    body .slice .detail { display: block; }
+    .sec-tools, .sec-toggle, .side-jump, .diagram-tools, .flow-toolbar, .flow-head { display: none; }
+    section.collapsed .sec-body { display: block; }
+    .tabs { position: static; flex-wrap: wrap; }
+    .diagram, .diagram svg { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .chev { display: none; }
+    section, .card, .slice, .hero { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10.3 3.9-8.1 14A2 2 0 0 0 3.9 21h16.2a2 2 0 0 0 1.7-3.1l-8.1-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></symbol>
+    <symbol id="i-chev-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-fold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></symbol>
+    <symbol id="i-unfold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></symbol>
+    <symbol id="i-maximize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-minimize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></symbol>
+    <symbol id="i-pointer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 9 5 12 1.774-5.226L21 14Z"/><path d="m16.071 16.071 4.243 4.243"/><path d="m7.188 2.239.777 2.897"/><path d="M5.136 7.965l-2.898-.777"/><path d="M13.95 4.05l-2.122 2.122"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+    <symbol id="node-old" viewBox="0 0 150 50"><rect x="1" y="1" width="148" height="48" rx="14" style="fill:var(--surface);stroke:var(--muted)" stroke-width="1.5"/></symbol>
+    <symbol id="node-new" viewBox="0 0 150 50"><rect x="1" y="1" width="148" height="48" rx="14" style="fill:var(--good-soft);stroke:var(--good)" stroke-width="1.5"/></symbol>
+    <symbol id="node-accent" viewBox="0 0 150 50"><rect x="1" y="1" width="148" height="48" rx="14" style="fill:var(--accent-soft);stroke:var(--accent)" stroke-width="1.5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 34 12"><path class="flow" d="M1 6 H27"/><path class="flow-head" d="M26 2 L31 6 L26 10 Z"/></symbol>
+    <symbol id="passo" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9.5" style="fill:var(--accent)"/></symbol>
+    <symbol id="arrow-down" viewBox="0 0 12 30"><path class="flow" d="M6 1 V23"/><path class="flow-head" d="M2 22 L6 28 L10 22 Z"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <button class="btn menu-toggle" type="button" aria-expanded="false" aria-controls="side"><svg class="icon" aria-hidden="true"><use href="#i-panel"/></svg>Sezioni</button>
+  <div class="brand">
+    <span class="eyebrow">OpenSpec · proposta · piano</span>
+    <strong>compose-gui-notes</strong>
+  </div>
+  <div class="progress" title="Fette fatte su totali, da tasks.md">
+    <span>Fette</span><div class="bar" role="progressbar" aria-label="Fette fatte" aria-valuemin="0" aria-valuemax="11" aria-valuenow="11"><span style="width:100.0%"></span></div><b>11/11</b>
+  </div>
+  <div class="topchips">
+
+  </div>
+  <button class="btn print-btn" type="button" id="print"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>Stampa</button>
+</header>
+
+<div class="layout">
+  <aside class="side" id="side">
+    <nav aria-label="Sezioni del piano">
+      <h2>Sezioni</h2>
+      <ol>
+        <li><a href="#riepilogo"><span class="dot" aria-hidden="true"></span><span class="sr">a posto: </span>Riepilogo</a></li>
+        <li><a href="#decisioni"><span class="dot" aria-hidden="true"></span><span class="sr">a posto: </span>Da decidere<span class="count">0 aperte</span></a></li>
+        <li><a href="#flussi"><span class="dot" aria-hidden="true"></span><span class="sr">a posto: </span>Flussi<span class="count">2</span></a></li>
+        <li><a href="#pipeline"><span class="dot" aria-hidden="true"></span><span class="sr">a posto: </span>Pipeline<span class="count">1</span></a></li>
+        <li><a href="#fasi"><span class="dot" aria-hidden="true"></span><span class="sr">a posto: </span>Fasi<span class="count">11/11</span></a></li>
+        <li><a href="#componenti"><span class="dot" aria-hidden="true"></span><span class="sr">a posto: </span>File e componenti<span class="count">3</span></a></li>
+        <li><a href="#criteri"><span class="dot" aria-hidden="true"></span><span class="sr">a posto: </span>Criteri<span class="count">3/3</span></a></li>
+        <li><a href="#migrazione"><span class="dot" aria-hidden="true"></span><span class="sr">a posto: </span>Cosa sparisce</a></li>
+        <li><a href="#dopo"><span class="dot todo" aria-hidden="true"></span><span class="sr">da fare: </span>Dopo il merge<span class="count">2</span></a></li>
+        <li><a href="#rischi"><span class="dot" aria-hidden="true"></span><span class="sr">a posto: </span>Rischi e fuori ambito</a></li>
+        <li><a href="#registro"><span class="dot na" aria-hidden="true"></span><span class="sr">non si applica: </span>Decisioni del registro</a></li>
+        <li><a href="#glossario"><span class="dot" aria-hidden="true"></span><span class="sr">a posto: </span>Glossario<span class="count">2</span></a></li>
+      </ol>
+    </nav>
+  </aside>
+
+  <main>
+    <section id="riepilogo">
+      <div class="hero">
+        <h1>GUI Compose su quillpad (solo Note)</h1>
+        <p>La GUI XML e fragile da mantenere; la si rifa in Compose Material 3 sopra gli stessi ViewModel e <code>NoteRepository</code>, senza toccare dati, backend o formato file.</p>
+        <div class="stats"><div class="stat"><div class="k">Fette fatte</div><div class="v">11 / 11</div></div><div class="stat"><div class="k">Da decidere</div><div class="v">0</div></div><div class="stat"><div class="k">Criteri passati</div><div class="v">3 / 3</div></div><div class="stat"><div class="k">Rischi</div><div class="v">2</div></div></div>
+      </div>
+    </section>
+
+    <section id="decisioni">
+      <h2><span class="n">1</span>Da decidere</h2>
+      <div class="decision" style="gap:12px">
+      <div class="card">
+        <div class="na-box" style="border:0;border-radius:0">Nessuna decisione aperta.</div>
+        <details class="taken" open>
+          <summary>Prese (3)</summary>
+          <ul>
+            <li><b>D1 · Base della nuova GUI</b>: Fork quillpad, UI Compose nuova <span class="muted">(2026-12-12)</span></li>
+            <li><b>D2 · Scope MVP</b>: Solo Note + GUI + Sync Hub <span class="muted">(2026-12-12)</span></li>
+            <li><b>D3 · Piattaforme</b>: Android-first <span class="muted">(2026-12-12)</span></li>
+          </ul>
+        </details>
+      </div>
+      </div>
+    </section>
+
+    <section id="flussi">
+      <h2><span class="n">2</span>Flussi prima e dopo</h2>
+      <div class="tabs" role="tablist" aria-label="Flussi">
+        <button class="tab" role="tab" id="t-f1" aria-controls="p-f1" aria-selected="true">Apertura e lista note</button>
+        <button class="tab" role="tab" id="t-f2" aria-controls="p-f2" aria-selected="false" tabindex="-1">Modifica nota e sync</button>
+      </div>
+      <div role="tabpanel" id="p-f1" aria-labelledby="t-f1" data-title="Apertura e lista note">
+        <p class="intro">Chi avvia l'app vede le note reali e le apre; i ViewModel espongono gia i Flow che la vecchia lista usa, quindi la shell Compose si limita a presentarli senza toccare il repository.</p>
+        <div class="stack">
+          <div class="card">
+            <header><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg> Oggi</header>
+            <svg viewBox="0 0 720 110" class="diagram" role="img" aria-label="MainActivity ospita il NavHost, il fragment XML mostra le note leggendo il ViewModel, che legge il repository."><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#567" /></marker></defs><rect x="10" y="30" width="170" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="20" y="52">MainActivity XML</text><circle cx="190" cy="40" r="10" fill="#fff" stroke="#567" /><text class="passo-n" x="187" y="44">1</text><rect x="210" y="30" width="170" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="220" y="52">Fragment Views</text><circle cx="390" cy="40" r="10" fill="#fff" stroke="#567" /><text class="passo-n" x="387" y="44">2</text><rect x="410" y="30" width="150" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="420" y="52">ViewModel Flow</text><circle cx="570" cy="40" r="10" fill="#fff" stroke="#567" /><text class="passo-n" x="567" y="44">3</text><rect x="590" y="30" width="120" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="600" y="52">Repository</text><line x1="180" y1="53" x2="210" y2="53" stroke="#567" marker-end="url(#arr)" /><line x1="380" y1="53" x2="410" y2="53" stroke="#567" marker-end="url(#arr)" /><line x1="560" y1="53" x2="590" y2="53" stroke="#567" marker-end="url(#arr)" /></svg>
+            <ol class="passi" aria-label="Passi">
+              <li><span class="pn" aria-hidden="true">1</span><div>L'utente apre l'app e il fragment mostra le note da <code>NoteRepository.getNonDeletedOrArchived</code><small><code>ui/main/MainFragment.kt</code></small></div></li>
+              <li><span class="pn" aria-hidden="true">2</span><div>Selezione multipla e azioni restano nel fragment e nel suo adapter<small><code>ui/common/AbstractNotesFragment.kt</code></small></div></li>
+            </ol>
+          </div>
+          <div class="card">
+            <header><svg class="icon" aria-hidden="true" style="color:var(--good)"><use href="#i-check"/></svg> Dopo</header>
+            <svg viewBox="0 0 720 110" class="diagram" role="img" aria-label="MainActivity ospita la shell Compose, che mostra le note leggendo lo stesso ViewModel, che legge repository e sync invariati."><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#567" /></marker></defs><rect x="10" y="30" width="170" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="20" y="52">MainActivity</text><circle cx="190" cy="40" r="10" fill="#fff" stroke="#567" /><text class="passo-n" x="187" y="44">1</text><rect x="210" y="30" width="170" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="220" y="52">Shell Compose</text><circle cx="390" cy="40" r="10" fill="#fff" stroke="#567" /><text class="passo-n" x="387" y="44">2</text><rect x="410" y="30" width="150" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="420" y="52">ViewModel Flow</text><circle cx="570" cy="40" r="10" fill="#fff" stroke="#567" /><text class="passo-n" x="567" y="44">3</text><rect x="590" y="30" width="120" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="600" y="52">Repository</text><line x1="180" y1="53" x2="210" y2="53" stroke="#567" marker-end="url(#arr)" /><line x1="380" y1="53" x2="410" y2="53" stroke="#567" marker-end="url(#arr)" /><line x1="560" y1="53" x2="590" y2="53" stroke="#567" marker-end="url(#arr)" /></svg>
+            <ol class="passi" aria-label="Passi">
+              <li><span class="pn" aria-hidden="true">1</span><div>La shell Compose mostra lista e dock leggendo gli stessi Flow di <code>MainViewModel</code><small><code>ui/compose/</code></small></div></li>
+              <li><span class="pn" aria-hidden="true">2</span><div>Repository, backend e Sync Hub non cambiano: stessi dati, stesso formato file<small><code>data/repo/, data/sync/</code></small></div></li>
+            </ol>
+            <div class="cambia"><h3>Cosa cambia e perché</h3>
+            <ul class="list">
+              <li><b>Host della GUI</b>: La shell Compose sostituisce il NavHost XML senza toccare le destinazioni gia corrette</li>
+              <li><b>Lista note</b>: Stessi Flow, nuova presentazione con schede e selezione</li>
+            </ul></div>
+            <p class="note">Cutover per schermata: i fragment XML restano finche la schermata Compose non li sostituisce.</p>
+          </div>
+        </div>
+      </div>
+      <div role="tabpanel" id="p-f2" aria-labelledby="t-f2" data-title="Modifica nota e sync" hidden>
+        <p class="intro">Chi scrive una nota la salva senza perdere battute rapide e vede lo stato sync in fondo; i conflitti si risolvono come oggi perche ViewModel e repository restano gli stessi.</p>
+        <div class="stack">
+          <div class="card">
+            <header><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg> Oggi</header>
+            <svg viewBox="0 0 720 110" class="diagram" role="img" aria-label="Editor XML su EditorViewModel e repository, con serializzatore delle modifiche."><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#567" /></marker></defs><rect x="10" y="30" width="170" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="20" y="52">MainActivity XML</text><circle cx="190" cy="40" r="10" fill="#fff" stroke="#567" /><text class="passo-n" x="187" y="44">1</text><rect x="210" y="30" width="170" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="220" y="52">Fragment Views</text><circle cx="390" cy="40" r="10" fill="#fff" stroke="#567" /><text class="passo-n" x="387" y="44">2</text><rect x="410" y="30" width="150" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="420" y="52">ViewModel Flow</text><circle cx="570" cy="40" r="10" fill="#fff" stroke="#567" /><text class="passo-n" x="567" y="44">3</text><rect x="590" y="30" width="120" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="600" y="52">Repository</text><line x1="180" y1="53" x2="210" y2="53" stroke="#567" marker-end="url(#arr)" /><line x1="380" y1="53" x2="410" y2="53" stroke="#567" marker-end="url(#arr)" /><line x1="560" y1="53" x2="590" y2="53" stroke="#567" marker-end="url(#arr)" /></svg>
+            <ol class="passi" aria-label="Passi">
+              <li><span class="pn" aria-hidden="true">1</span><div>Titolo e contenuto salvati tramite <code>EditorViewModel</code> e serializzatore<small><code>ui/editor/</code></small></div></li>
+              <li><span class="pn" aria-hidden="true">2</span><div>Lo stato sync e i conflitti sono mostrati nel chip in fondo alla nota<small><code>ui/editor/</code></small></div></li>
+            </ol>
+          </div>
+          <div class="card">
+            <header><svg class="icon" aria-hidden="true" style="color:var(--good)"><use href="#i-check"/></svg> Dopo</header>
+            <svg viewBox="0 0 720 110" class="diagram" role="img" aria-label="Editor Compose sugli stessi ViewModel, stesso salvataggio serializzato e stesso chip di stato in fondo."><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#567" /></marker></defs><rect x="10" y="30" width="170" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="20" y="52">MainActivity</text><circle cx="190" cy="40" r="10" fill="#fff" stroke="#567" /><text class="passo-n" x="187" y="44">1</text><rect x="210" y="30" width="170" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="220" y="52">Shell Compose</text><circle cx="390" cy="40" r="10" fill="#fff" stroke="#567" /><text class="passo-n" x="387" y="44">2</text><rect x="410" y="30" width="150" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="420" y="52">ViewModel Flow</text><circle cx="570" cy="40" r="10" fill="#fff" stroke="#567" /><text class="passo-n" x="567" y="44">3</text><rect x="590" y="30" width="120" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="600" y="52">Repository</text><line x1="180" y1="53" x2="210" y2="53" stroke="#567" marker-end="url(#arr)" /><line x1="380" y1="53" x2="410" y2="53" stroke="#567" marker-end="url(#arr)" /><line x1="560" y1="53" x2="590" y2="53" stroke="#567" marker-end="url(#arr)" /></svg>
+            <ol class="passi" aria-label="Passi">
+              <li><span class="pn" aria-hidden="true">1</span><div>L'editor Compose chiama gli stessi metodi di <code>EditorViewModel</code><small><code>ui/compose/</code></small></div></li>
+              <li><span class="pn" aria-hidden="true">2</span><div>Nessun cambio a salvataggio, conflitti o <code>SyncId</code> nel frontmatter<small><code>data/sync/core/</code></small></div></li>
+            </ol>
+            <div class="cambia"><h3>Cosa cambia e perché</h3>
+            <ul class="list">
+              <li><b>Editor in Compose</b>: Stesso contratto di salvataggio, interfaccia sostituibile senza regressioni dati</li>
+            </ul></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pipeline">
+      <h2><span class="n">3</span>Pipeline toccate</h2>
+      <div class="tabs" role="tablist" aria-label="Pipeline">
+        <button class="tab" role="tab" id="t-p1" aria-controls="p-p1" aria-selected="true">Build e test del fork</button>
+      </div>
+      <div role="tabpanel" id="p-p1" aria-labelledby="t-p1" data-title="Build e test del fork">
+        <p class="intro">A ogni fetta si eseguono compilazione, suite unitaria e build debug: sono la prova che la nuova GUI legge gli stessi dati senza rompere sync, migrazioni o salvataggio, prima di qualunque prova su device.</p>
+        <div class="stack">
+          <div class="card">
+            <header><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg> Oggi</header>
+            <svg viewBox="0 0 720 110" class="diagram" role="img" aria-label="Fragment XML su ViewModel e repository, verificato da compilazione e test esistenti."><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#567" /></marker></defs><rect x="10" y="30" width="170" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="20" y="52">MainActivity XML</text><circle cx="190" cy="40" r="10" fill="#fff" stroke="#567" /><text class="passo-n" x="187" y="44">1</text><rect x="210" y="30" width="170" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="220" y="52">Fragment Views</text><circle cx="390" cy="40" r="10" fill="#fff" stroke="#567" /><text class="passo-n" x="387" y="44">2</text><rect x="410" y="30" width="150" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="420" y="52">ViewModel Flow</text><circle cx="570" cy="40" r="10" fill="#fff" stroke="#567" /><text class="passo-n" x="567" y="44">3</text><rect x="590" y="30" width="120" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="600" y="52">Repository</text><line x1="180" y1="53" x2="210" y2="53" stroke="#567" marker-end="url(#arr)" /><line x1="380" y1="53" x2="410" y2="53" stroke="#567" marker-end="url(#arr)" /><line x1="560" y1="53" x2="590" y2="53" stroke="#567" marker-end="url(#arr)" /></svg>
+            <ol class="steps">
+              <li><span class="pn" aria-hidden="true">1</span><div><span class="step-name">Compilazione</span><small>:app:compileDebugKotlin</small><p>La GUI XML compila contro i ViewModel e il repository correnti, senza dipendenze nuove.</p></div><span></span></li>
+              <li><span class="pn" aria-hidden="true">2</span><div><span class="step-name">Test</span><small>:app:testDebugUnitTest</small><p>La suite esistente copre sync, serializzatore editor e migrazioni: e la rete di sicurezza del rifacimento.</p></div><span></span></li>
+            </ol>
+          </div>
+          <div class="card">
+            <header><svg class="icon" aria-hidden="true" style="color:var(--good)"><use href="#i-check"/></svg> Dopo</header>
+            <svg viewBox="0 0 720 110" class="diagram" role="img" aria-label="Shell Compose sugli stessi ViewModel, verificata con gli stessi comandi piu smoke WebDAV reale."><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#567" /></marker></defs><rect x="10" y="30" width="170" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="20" y="52">MainActivity</text><circle cx="190" cy="40" r="10" fill="#fff" stroke="#567" /><text class="passo-n" x="187" y="44">1</text><rect x="210" y="30" width="170" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="220" y="52">Shell Compose</text><circle cx="390" cy="40" r="10" fill="#fff" stroke="#567" /><text class="passo-n" x="387" y="44">2</text><rect x="410" y="30" width="150" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="420" y="52">ViewModel Flow</text><circle cx="570" cy="40" r="10" fill="#fff" stroke="#567" /><text class="passo-n" x="567" y="44">3</text><rect x="590" y="30" width="120" height="46" fill="#e8ecf1" stroke="#8a94a6" /><text class="lbl" x="600" y="52">Repository</text><line x1="180" y1="53" x2="210" y2="53" stroke="#567" marker-end="url(#arr)" /><line x1="380" y1="53" x2="410" y2="53" stroke="#567" marker-end="url(#arr)" /><line x1="560" y1="53" x2="590" y2="53" stroke="#567" marker-end="url(#arr)" /></svg>
+            <ol class="steps">
+              <li class="new"><span class="pn" aria-hidden="true">1</span><div><span class="step-name">Shell Compose</span><small>ui/compose/</small><p>La shell sostituisce il NavHost XML mantenendo le stesse destinazioni principali e la dock SPA.</p><p class="why"><b>Perché</b>: Un solo punto di navigazione coerente per lista, editor e impostazioni.</p></div><span class="badge new">nuovo</span></li>
+              <li><span class="pn" aria-hidden="true">2</span><div><span class="step-name">Suite verde</span><small>:app:testDebugUnitTest</small><p>Stessa suite piu i test delle nuove schermate Compose, senza modifiche a dati e sync.</p></div><span class="badge">uguale</span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="fasi">
+      <h2><span class="n">4</span>Fasi</h2>
+      <div class="slices">
+        <div class="group">1 · Shell Compose e tema (MainActivity + dock)</div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">1.1</span><span class="title"><h3>Shell Compose e tema</h3><span class="desc">MainActivity host Compose con QuillpadTheme Miele; fragment XML restano come fallback.</span></span><span class="badge done">fatto</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/ui/MainActivity.kt</code>, <code>app/src/main/java/org/qosp/notes/ui/compose/</code></dd><dt>Verifica</dt><dd><code>:app:compileDebugKotlin</code></dd><dt>Dipende da</dt><dd>D1, D3</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">1.2</span><span class="title"><h3>Dock SPA in Compose</h3><span class="desc">Navigazione unica coerente; drawer ridotto senza duplicati della dock.</span></span><span class="badge done">fatto</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/ui/compose/</code>, <code>app/src/main/res/layout/activity_main.xml</code></dd><dt>Verifica</dt><dd>compilazione + controllo manuale via build debug</dd><dt>Dipende da</dt><dd>1.1</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">1.3</span><span class="title"><h3>Rimozione dock XML</h3><span class="desc">Via layout_dock_nav XML quando la dock Compose e live.</span></span><span class="badge done">fatto</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/res/layout/layout_dock_nav.xml</code></dd><dt>Verifica</dt><dd>nessuna duplicazione in <code>activity_main.xml</code></dd><dt>Dipende da</dt><dd>1.2</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="group">2 · Lista note in Compose</div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">2.1</span><span class="title"><h3>Lista note Compose</h3><span class="desc">Grid/lista, schede, selezione e ordinamento su MainViewModel.</span></span><span class="badge done">fatto</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/ui/compose/</code>, <code>app/src/main/java/org/qosp/notes/ui/main/MainViewModel.kt</code></dd><dt>Verifica</dt><dd>test unit + <code>:app:testDebugUnitTest</code></dd><dt>Dipende da</dt><dd>1.2</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">2.2</span><span class="title"><h3>Sezioni in Compose</h3><span class="desc">Taccuini, Tag, Archivio e Cestino come sezioni della shell.</span></span><span class="badge done">fatto</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/ui/compose/</code></dd><dt>Verifica</dt><dd>navigazione tra sezioni senza freccia indietro sulle pagine principali</dd><dt>Dipende da</dt><dd>2.1</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="group">3 · Editor note in Compose</div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">3.1</span><span class="title"><h3>Editor Compose</h3><span class="desc">Titolo, contenuto e task list su EditorViewModel; stato sync in fondo e conflitti.</span></span><span class="badge done">fatto</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/ui/compose/</code>, <code>app/src/main/java/org/qosp/notes/ui/editor/EditorViewModel.kt</code></dd><dt>Verifica</dt><dd>test <code>NoteEditSerializerTest</code> + suite</dd><dt>Dipende da</dt><dd>2.1</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">3.2</span><span class="title"><h3>Allegati essenziali</h3><span class="desc">Foto, file e audio con i contratti attuali.</span></span><span class="badge done">fatto</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/ui/compose/</code></dd><dt>Verifica</dt><dd>compilazione + smoke manuale su build debug</dd><dt>Dipende da</dt><dd>3.1</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="group">4 · Impostazioni e sync in Compose</div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">4.1</span><span class="title"><h3>Impostazioni Compose</h3><span class="desc">Sezioni a card su SettingsViewModel, stesse preferenze.</span></span><span class="badge done">fatto</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/ui/compose/</code>, <code>app/src/main/java/org/qosp/notes/ui/settings/SettingsViewModel.kt</code></dd><dt>Verifica</dt><dd>preferenze lette/scritte identiche a oggi</dd><dt>Dipende da</dt><dd>1.2</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">4.2</span><span class="title"><h3>Sezione sync Compose</h3><span class="desc">Provider sperimentali marcati, SSID, endpoint casa/fuori, verifica animata.</span></span><span class="badge done">fatto</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/java/org/qosp/notes/ui/compose/</code>, <code>app/src/main/java/org/qosp/notes/ui/sync/</code></dd><dt>Verifica</dt><dd>smoke WebDAV reale + suite</dd><dt>Dipende da</dt><dd>4.1</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="group">5 · Chiusura</div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">5.1</span><span class="title"><h3>Rimozione XML sostituiti</h3><span class="desc">Fragment e layout sostituiti rimossi dopo il cutover per schermata.</span></span><span class="badge done">fatto</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>app/src/main/res/layout/</code></dd><dt>Verifica</dt><dd><code>grep</code> riferimenti residui = 0</dd><dt>Dipende da</dt><dd>4.2</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+        <div class="slice"><button type="button" aria-expanded="false"><span class="num">5.2</span><span class="title"><h3>Suite, build e CI</h3><span class="desc">Suite completa, debug+release, CI con artifact separati e firma persistente.</span></span><span class="badge done">fatto</span><span class="chev" aria-hidden="true">▶</span></button>
+          <div class="detail"><dl><dt>File</dt><dd><code>.github/workflows/fork-ci.yml</code></dd><dt>Verifica</dt><dd>run CI verde e <code>apksigner</code> SHA-256 uguale al keystore</dd><dt>Dipende da</dt><dd>5.1</dd><dt>Esito</dt><dd>—</dd></dl></div></div>
+      </div>
+    </section>
+
+    <section id="componenti">
+      <h2><span class="n">5</span>File e componenti toccati</h2>
+      <div class="card table-wrap" tabindex="0" role="region" aria-label="File e componenti toccati">
+        <table>
+          <thead><tr><th>Percorso</th><th>Impatto</th><th>Cosa cambia</th><th>Chi lo usa</th></tr></thead>
+          <tbody>
+            <tr><td><code>app/src/main/java/org/qosp/notes/ui/compose/</code></td><td><span class="badge new">nuovo</span></td><td>Shell, lista, editor, impostazioni e sync in Compose Material 3</td><td class="muted">MainActivity</td></tr>
+            <tr><td><code>app/src/main/java/org/qosp/notes/data/repo/NoteRepository.kt</code></td><td><span class="badge mod">modificato</span></td><td>Contratto dati esistente, riusato dagli ViewModel (contratto invariato)</td><td class="muted">ViewModel Compose</td></tr>
+            <tr><td><code>app/src/main/java/org/qosp/notes/data/sync/core/BackendProvider.kt</code></td><td><span class="badge mod">modificato</span></td><td>Selezione backend e Sync Hub esistenti (contratto invariato)</td><td class="muted">sync in Compose</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="criteri">
+      <h2><span class="n">6</span>Criteri di accettazione</h2>
+      <div class="card table-wrap" tabindex="0" role="region" aria-label="Criteri di accettazione">
+        <table>
+          <thead><tr><th>Criterio</th><th>Prova</th><th>Esito</th></tr></thead>
+          <tbody>
+            <tr><td>La lista mostra le note reali e l'apertura porta all'editor Compose</td><td class="muted">build debug e navigazione manuale; test unitari verdi</td><td><span class="badge done">passato</span></td></tr>
+            <tr><td>Salvataggio rapido senza perdita e stato sync in fondo</td><td class="muted">NoteEditSerializerTest e suite completa</td><td><span class="badge done">passato</span></td></tr>
+            <tr><td>Sync invariato con smoke WebDAV reale</td><td class="muted">test di integrazione round-trip, rinomina e collisione titolo</td><td><span class="badge done">passato</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="migrazione">
+      <h2><span class="n">7</span>Cosa sparisce e migrazione</h2>
+      <div class="card table-wrap" tabindex="0" role="region" aria-label="Cosa sparisce e migrazione">
+        <table>
+          <thead><tr><th>Va via</th><th>Al suo posto</th><th>Chi aggiorna</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge del">tolto</span> Fragment e layout XML attuali</td><td>Schermate Compose equivalenti, <a class="gl" href="#gl-cutover" data-def="Sostituzione di una schermata XML con l&#x27;equivalente Compose, una alla volta, tenendo la vecchia come fallback finche la nuova non e provata.">cutover<span class="sr"> (Sostituzione di una schermata XML con l'equivalente Compose, una alla volta, tenendo la vecchia come fallback finche la nuova non e provata.)</span></a> uno alla volta</td><td class="muted">sviluppo per fetta, con fallback XML finche la schermata non e pronta</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="dopo">
+      <h2><span class="n">8</span>Dopo il merge</h2>
+      <div class="card">
+        <ul class="list">
+          <li><b>Prova visiva su device reale (lista, editor, impostazioni)</b>: verifica dock, back e resa della sezione sync embedded <span class="badge">da fare</span></li>
+          <li><b>Web demo dopo l'Android-first</b>: valutare Compose Multiplatform solo se approvata <span class="badge">da fare</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="rischi">
+      <h2><span class="n">9</span>Rischi e fuori ambito</h2>
+      <div class="grid2">
+        <div class="card"><header><svg class="icon" aria-hidden="true" style="color:var(--warn)"><use href="#i-alert"/></svg> Rischi</header>
+          <ul class="list">
+            <li><b>Editor Compose perde allegati o contratti di salvataggio</b>: <a class="gl" href="#gl-cutover" data-def="Sostituzione di una schermata XML con l&#x27;equivalente Compose, una alla volta, tenendo la vecchia come fallback finche la nuova non e provata.">cutover<span class="sr"> (Sostituzione di una schermata XML con l'equivalente Compose, una alla volta, tenendo la vecchia come fallback finche la nuova non e provata.)</span></a> per schermata con fallback XML e smoke WebDAV a ogni fetta</li>
+            <li><b>Navigazione Compose diverge dalla SPA corretta in XML</b>: stesse destinazioni principali e back handler verificati a ogni fetta</li>
+          </ul>
+        </div>
+        <div class="card"><header><svg class="icon" aria-hidden="true"><use href="#i-ban"/></svg> Fuori ambito</header>
+          <ul class="list">
+            <li>Nuove feature Task, Abitudini e Vault</li>
+            <li>App web o Compose Multiplatform in questa fase</li>
+            <li>Cambi a DB, migrazioni, protocollo Sync Hub o formato file</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="registro">
+      <h2><span class="n">10</span>Decisioni del registro</h2>
+      <div class="na-box">Non si applica: repo fork senza registro decisioni dedicato: le decisioni stanno in plan.json e nella proposal della change</div>
+    </section>
+
+    <section id="glossario">
+      <h2><span class="n">11</span>Glossario</h2>
+      <p class="lead">Sigle e termini del piano. Nel testo la prima volta che compaiono in una sezione sono sottolineati: passaci sopra o raggiungili con Tab per la spiegazione.</p>
+      <div class="card table-wrap" tabindex="0" role="region" aria-label="Glossario">
+        <table>
+          <thead><tr><th>Termine</th><th>Per esteso</th><th>Cosa vuol dire</th></tr></thead>
+          <tbody>
+            <tr><td id="gl-cutover"><b>cutover</b></td><td class="muted">—</td><td>Sostituzione di una schermata XML con l'equivalente Compose, una alla volta, tenendo la vecchia come fallback finche la nuova non e provata.</td></tr>
+            <tr><td id="gl-synchub"><b>SyncHub</b></td><td class="muted">—</td><td>Backend REST self-hosted gia integrato nel fork, riusato senza modifiche di protocollo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  // sections: every main section after the hero collapses from its title
+  var mainEl = document.querySelector('main');
+  var secTools = document.createElement('div');
+  secTools.className = 'sec-tools';
+  secTools.innerHTML = '<button type="button" class="fs-btn" id="sec-collapse-all"><svg class="icon" aria-hidden="true"><use href="#i-fold"/></svg>Comprimi tutto</button>' +
+    '<button type="button" class="fs-btn" id="sec-expand-all"><svg class="icon" aria-hidden="true"><use href="#i-unfold"/></svg>Espandi tutto</button>' +
+    '<span class="hint"><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg>Clicca un passo per ritrovarlo nel diagramma</span>';
+  if (mainEl) mainEl.insertBefore(secTools, mainEl.firstChild);
+  function setSection(section, collapsed) {
+    section.classList.toggle('collapsed', collapsed);
+    var btn = section.querySelector(':scope > h2 .sec-toggle');
+    if (btn) { btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true'); btn.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-chev-down"/></svg>' + (collapsed ? 'Espandi' : 'Comprimi'); }
+  }
+  var collapsible = [];
+  document.querySelectorAll('main > section').forEach(function (section, idx) {
+    if (idx === 0) return;
+    var h2 = section.querySelector(':scope > h2');
+    if (!h2) return;
+    var body = document.createElement('div');
+    body.className = 'sec-body';
+    body.id = 'sec-body-' + (section.id || ('s' + idx));
+    while (h2.nextSibling) body.appendChild(h2.nextSibling);
+    section.appendChild(body);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'fs-btn sec-toggle';
+    btn.setAttribute('aria-expanded', 'true');
+    btn.setAttribute('aria-controls', body.id);
+    btn.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-chev-down"/></svg>Comprimi';
+    btn.addEventListener('click', function () { setSection(section, !section.classList.contains('collapsed')); });
+    h2.appendChild(btn);
+    collapsible.push(section);
+  });
+  var cAll = document.getElementById('sec-collapse-all');
+  var eAll = document.getElementById('sec-expand-all');
+  if (cAll) cAll.addEventListener('click', function () { collapsible.forEach(function (s) { setSection(s, true); }); });
+  if (eAll) eAll.addEventListener('click', function () { collapsible.forEach(function (s) { setSection(s, false); }); });
+  // today/after cards: switchable sheets under their own sticky navbar inside each panel
+  var sideGroups = [];
+  function sideFromHash() {
+    var id = location.hash.slice(1);
+    if (!id) return null;
+    var el = document.getElementById(id);
+    if (el && el._sideGroup) return { group: el._sideGroup, index: el._sideIndex, el: el };
+    return null;
+  }
+  document.querySelectorAll('[role="tabpanel"], .stacked').forEach(function (panel) {
+    var stack = panel.querySelector(':scope > .stack');
+    if (!stack) return;
+    var cards = Array.prototype.slice.call(stack.querySelectorAll(':scope > .card'));
+    if (cards.length < 2) return;
+    var toolbar = document.createElement('div');
+    toolbar.className = 'flow-toolbar';
+    var bar = document.createElement('div');
+    bar.className = 'side-jump';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'Oggi o dopo');
+    var segBtns = [];
+    var group = { cards: cards, segBtns: segBtns, showSide: null, toolbar: toolbar, panel: panel };
+    function showSide(i, writeHash) {
+      cards.forEach(function (c, j) { c.hidden = j !== i; });
+      segBtns.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+      if (writeHash && location.hash !== '#' + cards[i].id) history.pushState(null, '', '#' + cards[i].id);
+    }
+    group.showSide = showSide;
+    sideGroups.push(group);
+    cards.forEach(function (card, i) {
+      var head = card.querySelector(':scope > header');
+      var label = head ? head.textContent.trim() : (i ? 'Dopo' : 'Oggi');
+      card.id = (panel.id || 'panel') + '-side' + i;
+      card._sideGroup = group;
+      card._sideIndex = i;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'jump-btn';
+      b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+      b.textContent = label;
+      segBtns.push(b);
+      b.addEventListener('click', function () { showSide(i, true); });
+      bar.appendChild(b);
+    });
+    toolbar.appendChild(bar);
+    panel.insertBefore(toolbar, stack);
+    if (!panel.getAttribute('role')) {
+      var secEl = panel.closest('section');
+      var h2El = secEl ? secEl.querySelector(':scope > h2') : null;
+      if (h2El) { h2El.appendChild(toolbar); toolbar.classList.add('in-head'); }
+    }
+    var h = location.hash.slice(1);
+    var initIdx = cards.findIndex(function (c) { return c.id === h; });
+    showSide(initIdx < 0 ? 0 : initIdx, false);
+  });
+  // steps: clicking a step highlights its number in the diagram above
+  document.querySelectorAll('.card').forEach(function (card) {
+    var svg = card.querySelector('svg.diagram');
+    card.querySelectorAll('.passi > li, .steps > li').forEach(function (li) {
+      var pn = li.querySelector('.pn');
+      if (!pn) return;
+      var num = pn.textContent.trim();
+      li.classList.add('step-link');
+      li.title = 'Mostra il passo ' + num + ' nel diagramma';
+      li.addEventListener('click', function () {
+        card.querySelectorAll('.step-hit').forEach(function (x) { x.classList.remove('step-hit'); });
+        li.classList.add('step-hit');
+        if (svg) {
+          svg.querySelectorAll('text.hit').forEach(function (x) { x.classList.remove('hit'); });
+          svg.querySelectorAll('text').forEach(function (t) { if (t.textContent.trim() === num) t.classList.add('hit'); });
+          svg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    });
+  });
+  // diagrams on the complete template: fit toggle and fullscreen (fast template brings its own)
+  if (!document.querySelector('li.chip')) {
+    document.querySelectorAll('.diagram').forEach(function (svg) {
+      svg.classList.add('fit');
+      var wrap = document.createElement('div');
+      wrap.className = 'diagram-wrap';
+      var scroll = document.createElement('div');
+      scroll.className = 'diagram-scroll';
+      svg.parentNode.insertBefore(wrap, svg);
+      wrap.appendChild(scroll);
+      scroll.appendChild(svg);
+      var tools = document.createElement('div');
+      tools.className = 'diagram-tools';
+      var fit = document.createElement('button');
+      fit.type = 'button';
+      fit.className = 'fs-btn';
+      fit.textContent = 'Dimensione reale';
+      fit.setAttribute('aria-pressed', 'true');
+      var full = document.createElement('button');
+      full.type = 'button';
+      full.className = 'fs-btn';
+      full.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-maximize"/></svg>Tutto schermo';
+      full.setAttribute('aria-label', 'Mostra il diagramma a tutto schermo');
+      tools.appendChild(fit);
+      tools.appendChild(full);
+      wrap.appendChild(tools);
+      function toggleFit() {
+        var on = svg.classList.toggle('fit');
+        fit.textContent = on ? 'Dimensione reale' : 'Adatta';
+        fit.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      fit.addEventListener('click', toggleFit);
+      svg.addEventListener('click', function () { if (document.fullscreenElement === wrap) svg.classList.toggle('zoomed'); else toggleFit(); });
+      full.addEventListener('click', function () {
+        if (document.fullscreenElement === wrap) document.exitFullscreen();
+        else if (wrap.requestFullscreen) wrap.requestFullscreen();
+      });
+      document.addEventListener('fullscreenchange', function () {
+        if (document.fullscreenElement === wrap) { full.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-minimize"/></svg>Esci'; }
+        else { full.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-maximize"/></svg>Tutto schermo'; svg.classList.remove('zoomed'); }
+      });
+    });
+  }
+  // tabs: SPA routing, the panel id goes in the hash so back and forward revisit tabs
+  var tabLists = [];
+  function activateTab(tab, writeHash) {
+    var list = tab.closest('[role="tablist"]');
+    if (!list) return;
+    list.querySelectorAll('[role="tab"]').forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (writeHash) {
+      var id = tab.getAttribute('aria-controls');
+      if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
+    }
+    syncSideHeader(tab.getAttribute('aria-controls'));
+  }
+  function ensureHead(list) {
+    if (list._headSlot) return list._headSlot;
+    var wrap = document.createElement('div');
+    wrap.className = 'flow-head';
+    list.parentNode.insertBefore(wrap, list);
+    wrap.appendChild(list);
+    var slot = document.createElement('div');
+    slot.className = 'flow-head-slot';
+    wrap.appendChild(slot);
+    list._headSlot = slot;
+    return slot;
+  }
+  function syncSideHeader(panelId) {
+    if (typeof sideGroups === 'undefined') return;
+    sideGroups.forEach(function (g) {
+      if (!g.toolbar || !g.panel || g.panel.getAttribute('role') !== 'tabpanel') return;
+      if (g.panel.id === panelId) {
+        var tab = document.querySelector('[role="tab"][aria-controls="' + panelId + '"]');
+        var list = tab ? tab.closest('[role="tablist"]') : null;
+        if (list) { ensureHead(list).appendChild(g.toolbar); g.toolbar.classList.add('in-head'); }
+      } else if (g.toolbar.classList.contains('in-head')) {
+        var stack = g.cards[0].parentElement;
+        g.toolbar.classList.remove('in-head');
+        if (stack && stack.parentElement) stack.parentElement.insertBefore(g.toolbar, stack);
+      }
+    });
+  }
+  function tabFromHash() {
+    var id = location.hash.slice(1);
+    if (!id) return null;
+    var panel = document.getElementById(id);
+    if (!panel || panel.getAttribute('role') !== 'tabpanel') return null;
+    var list = document.querySelector('[role="tablist"]');
+    var found = null;
+    document.querySelectorAll('[role="tab"]').forEach(function (t) { if (t.getAttribute('aria-controls') === id) found = t; });
+    if (!list && !found) return null;
+    return found;
+  }
+  var defaultTabs = [];
+  document.querySelectorAll('[role="tablist"]').forEach(function (list) {
+    var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+    tabLists.push(tabs);
+    var def = tabs.find(function (t) { return t.getAttribute('aria-selected') === 'true'; }) || tabs[0];
+    if (def) defaultTabs.push(def);
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { activateTab(tab, true); });
+      tab.addEventListener('keydown', function (e) {
+        var next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
+        if (next === null) return;
+        var t = tabs[(next + tabs.length) % tabs.length];
+        activateTab(t, true); t.focus(); e.preventDefault();
+      });
+    });
+  });
+  function activateFromHash() {
+    var s = sideFromHash();
+    if (s) {
+      var panelEl = s.el.closest('[role="tabpanel"]');
+      if (panelEl) {
+        var t0 = document.querySelector('[role="tab"][aria-controls="' + panelEl.id + '"]');
+        if (t0) activateTab(t0, false);
+      }
+      s.group.showSide(s.index, false);
+      return true;
+    }
+    var t = tabFromHash();
+    if (t) { activateTab(t, false); return true; }
+    return false;
+  }
+  activateFromHash();
+  document.querySelectorAll('[role="tablist"]').forEach(function (list) {
+    var sel = list.querySelector('[role="tab"][aria-selected="true"]');
+    if (sel) syncSideHeader(sel.getAttribute('aria-controls'));
+  });
+  window.addEventListener('popstate', function () {
+    if (!activateFromHash() && location.hash === '') {
+      defaultTabs.forEach(function (d) { activateTab(d, false); });
+      sideGroups.forEach(function (g) { g.showSide(0, false); });
+    }
+  });
+  // search in the navbar: highlight hits in main, Enter cycles them
+  var searchBox = document.createElement('div');
+  searchBox.className = 'plan-search';
+  searchBox.innerHTML = '<input type="search" id="plan-search" placeholder="Cerca nel piano" aria-label="Cerca nel piano">' +
+    '<button type="button" class="fs-btn" id="pal-open" title="Palette comandi ( / )">Palette</button>' +
+    '<span class="count" id="plan-search-count" aria-live="polite"></span>';
+  var sideNav = document.querySelector('.side nav');
+  if (sideNav) sideNav.insertBefore(searchBox, sideNav.firstChild);
+  var searchInput = document.getElementById('plan-search');
+  var searchCount = document.getElementById('plan-search-count');
+  var hits = [], hitIdx = -1, searchTimer = null;
+  function clearHits() {
+    document.querySelectorAll('mark.plan-hit').forEach(function (m) {
+      var parent = m.parentNode;
+      if (!parent) return;
+      while (m.firstChild) parent.insertBefore(m.firstChild, m);
+      parent.removeChild(m);
+      parent.normalize();
+    });
+    hits = []; hitIdx = -1;
+    if (searchCount) searchCount.textContent = '';
+  }
+  function markHits(q) {
+    clearHits();
+    if (!q || q.length < 3) return;
+    var main = document.querySelector('main');
+    if (!main) return;
+    var walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        var p = n.parentElement;
+        if (!p || p.closest('script, style, mark, svg')) return NodeFilter.FILTER_REJECT;
+        if (p.closest('[hidden]')) return NodeFilter.FILTER_REJECT;
+        return n.nodeValue.toLowerCase().includes(q) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      var text = node.nodeValue, lower = text.toLowerCase(), frag = document.createDocumentFragment(), pos = 0, idx;
+      while ((idx = lower.indexOf(q, pos)) >= 0) {
+        frag.appendChild(document.createTextNode(text.slice(pos, idx)));
+        var m = document.createElement('mark');
+        m.className = 'plan-hit';
+        m.textContent = text.slice(idx, idx + q.length);
+        frag.appendChild(m);
+        hits.push(m);
+        pos = idx + q.length;
+      }
+      frag.appendChild(document.createTextNode(text.slice(pos)));
+      node.parentNode.replaceChild(frag, node);
+    });
+    if (searchCount) searchCount.textContent = hits.length ? String(hits.length) : '0';
+    if (hits.length) gotoHit(0);
+  }
+  function gotoHit(i) {
+    if (!hits.length) return;
+    hitIdx = ((i % hits.length) + hits.length) % hits.length;
+    hits.forEach(function (h, j) { h.classList.toggle('current', j === hitIdx); });
+    hits[hitIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  if (searchInput) {
+    searchInput.addEventListener('input', function () {
+      clearTimeout(searchTimer);
+      var q = searchInput.value.trim().toLowerCase();
+      searchTimer = setTimeout(function () { markHits(q); }, 180);
+    });
+    searchInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); gotoHit(hitIdx + 1); }
+      if (e.key === 'Escape') { searchInput.value = ''; clearHits(); searchInput.blur(); }
+    });
+  }
+  // keyboard help dialog
+  var help = document.createElement('dialog');
+  help.className = 'kbd-help';
+  help.setAttribute('aria-label', 'Scorciatoie tastiera');
+  help.innerHTML = '<h3>Scorciatoie tastiera</h3><table>' +
+    '<tr><td><kbd>Ctrl+K</kbd></td><td>vai alla ricerca nel piano</td></tr>' +
+    '<tr><td><kbd>/</kbd></td><td>apri la palette comandi fuzzy</td></tr>' +
+    '<tr><td><kbd>Enter</kbd></td><td>apri il risultato (palette) o il successivo (ricerca)</td></tr>' +
+    '<tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>tab precedente o seguente</td></tr>' +
+    '<tr><td><kbd>c</kbd></td><td>comprimi o espandi tutte le sezioni</td></tr>' +
+    '<tr><td><kbd>Alt+1..9</kbd></td><td>salta alla sezione</td></tr>' +
+    '<tr><td><kbd>?</kbd></td><td>questo elenco</td></tr>' +
+    '<tr><td><kbd>Esc</kbd></td><td>chiudi la palette e pulisci la ricerca</td></tr></table>';
+  document.body.appendChild(help);
+  // command palette: fuzzy jump to sections, tabs, today or after sheets, steps, slices and decisions
+  var palette = document.createElement('dialog');
+  palette.className = 'palette';
+  palette.setAttribute('aria-label', 'Palette comandi');
+  palette.innerHTML = '<input type="text" id="pal-input" placeholder="Vai a sezione, scheda, passo, fetta, decisione..." aria-label="Cerca nella palette">' +
+    '<div class="pal-list" id="pal-list" role="listbox" aria-label="Risultati"></div>' +
+    '<div class="pal-foot">↑↓ naviga · Invio apri · Esc chiudi</div>';
+  document.body.appendChild(palette);
+  var palInput = palette.querySelector('#pal-input');
+  var palList = palette.querySelector('#pal-list');
+  var palIndex = null, palResults = [], palActive = 0;
+  function palText(el) {
+    if (!el) return '';
+    return el.textContent.replace(/\s+/g, ' ').trim()
+      .replace(/(\d)([a-zA-Z])/g, '$1 $2')
+      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .replace(/▶/g, ' ');
+  }
+  function revealTarget(el) {
+    if (!el) return;
+    var sec = el.closest('section');
+    if (sec && sec.classList.contains('collapsed')) setSection(sec, false);
+    var panel = el.closest('[role="tabpanel"]');
+    if (panel) {
+      var tab = document.querySelector('[role="tab"][aria-controls="' + panel.id + '"]');
+      if (tab) activateTab(tab, false);
+    }
+    var card = el.closest('.stack > .card');
+    if (card && card._sideGroup) card._sideGroup.showSide(card._sideIndex, false);
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('pal-flash');
+    setTimeout(function () { el.classList.remove('pal-flash'); }, 1400);
+  }
+  function buildPalIndex() {
+    var idx = [], seen = {};
+    function add(label, hint, run) {
+      if (!label) return;
+      var key = label + '|' + hint;
+      if (seen[key]) return;
+      seen[key] = true;
+      idx.push({ label: label.slice(0, 140), hint: hint, run: run });
+    }
+    document.querySelectorAll('main > section').forEach(function (sec) {
+      var h = sec.querySelector(':scope > h2');
+      if (!h) return;
+      var clone = h.cloneNode(true);
+      var b = clone.querySelector('button');
+      if (b) b.remove();
+      add(palText(clone), 'Sezione', function () { revealTarget(sec); });
+    });
+    document.querySelectorAll('[role="tab"]').forEach(function (tab) {
+      add(palText(tab), 'Scheda flusso', function () {
+        activateTab(tab, true);
+        revealTarget(document.getElementById(tab.getAttribute('aria-controls')));
+      });
+    });
+    document.querySelectorAll('.stack > .card').forEach(function (card) {
+      var head = card.querySelector(':scope > header');
+      add(palText(head) || 'Scheda', 'Oggi o dopo', function () { revealTarget(card); });
+    });
+    document.querySelectorAll('.passi > li, .steps > li').forEach(function (li) {
+      var card = li.closest('.card');
+      var head = card ? card.querySelector(':scope > header') : null;
+      add(palText(li), palText(head) || 'Passo', function () {
+        revealTarget(li);
+        setTimeout(function () { li.click(); }, 350);
+      });
+    });
+    document.querySelectorAll('.slice > button').forEach(function (btn) {
+      add(palText(btn), 'Fetta', function () {
+        revealTarget(btn);
+        if (!btn.parentElement.classList.contains('open')) btn.click();
+      });
+    });
+    document.querySelectorAll('#decisioni .card > header').forEach(function (head) {
+      add(palText(head), 'Decisione', function () { revealTarget(head); });
+    });
+    document.querySelectorAll('#decisioni details.taken li').forEach(function (li) {
+      add(palText(li), 'Decisione presa', function () {
+        var d = li.closest('details');
+        if (d) d.open = true;
+        revealTarget(li);
+      });
+    });
+    return idx;
+  }
+  function palNorm(s) {
+    return s.toLowerCase().normalize('NFD').replace(/[^\x00-\x7F]/g, '');
+  }
+  function palScore(label, q) {
+    var l = palNorm(label), n = palNorm(q);
+    if (!n) return 1;
+    var ix = l.indexOf(n);
+    if (ix >= 0) return 100 - ix + (ix === 0 ? 20 : 0);
+    var li2 = 0, score = 0, last = -2;
+    for (var i = 0; i < l.length && li2 < n.length; i++) {
+      if (l[i] === n[li2]) {
+        score += (i === last + 1 ? 3 : 1) + (i === 0 || l[i - 1] === ' ' ? 4 : 0);
+        last = i;
+        li2++;
+      }
+    }
+    return li2 === n.length ? score : -1;
+  }
+  function palRender(q) {
+    var scored = [];
+    palIndex.forEach(function (it) {
+      var s = palScore(it.label + ' ' + it.hint, q);
+      if (s >= 0) scored.push({ it: it, s: s });
+    });
+    scored.sort(function (a, b) { return b.s - a.s; });
+    palResults = scored.slice(0, 8).map(function (r) { return r.it; });
+    if (palActive >= palResults.length) palActive = Math.max(0, palResults.length - 1);
+    palList.innerHTML = '';
+    if (!palResults.length) {
+      var d = document.createElement('div');
+      d.className = 'pal-empty';
+      d.textContent = 'Nessun risultato';
+      palList.appendChild(d);
+      return;
+    }
+    palResults.forEach(function (it, i) {
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'pal-row' + (i === palActive ? ' active' : '');
+      row.setAttribute('role', 'option');
+      row.setAttribute('aria-selected', i === palActive ? 'true' : 'false');
+      var sp = document.createElement('span');
+      sp.textContent = it.label;
+      var hi = document.createElement('span');
+      hi.className = 'hint';
+      hi.textContent = it.hint;
+      row.appendChild(sp);
+      row.appendChild(hi);
+      row.addEventListener('click', function () { palChoose(i); });
+      palList.appendChild(row);
+    });
+  }
+  function palChoose(i) {
+    var it = palResults[i];
+    if (!it) return;
+    palette.close();
+    it.run();
+  }
+  function openPalette() {
+    if (!palIndex) palIndex = buildPalIndex();
+    palInput.value = '';
+    palActive = 0;
+    palRender('');
+    if (!palette.open) palette.showModal();
+    palInput.focus();
+  }
+  var palOpenBtn = document.getElementById('pal-open');
+  if (palOpenBtn) palOpenBtn.addEventListener('click', function () { openPalette(); });
+  palInput.addEventListener('input', function () { palActive = 0; palRender(palInput.value); });
+  palInput.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); palActive = Math.min(palActive + 1, palResults.length - 1); palRender(palInput.value); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); palActive = Math.max(palActive - 1, 0); palRender(palInput.value); }
+    else if (e.key === 'Enter') { e.preventDefault(); palChoose(palActive); }
+  });
+  // global shortcuts
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (searchInput) { searchInput.focus(); searchInput.select(); }
+      return;
+    }
+    if (e.altKey && /^[1-9]$/.test(e.key)) {
+      var secs = document.querySelectorAll('main > section');
+      var target = secs[parseInt(e.key, 10) - 1];
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      return;
+    }
+    if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === '/') { e.preventDefault(); openPalette(); return; }
+    if (e.key === '?') { e.preventDefault(); if (help.open) help.close(); else help.showModal(); return; }
+    if (e.key === 'c') {
+      var anyOpen = collapsible.some(function (s) { return !s.classList.contains('collapsed'); });
+      collapsible.forEach(function (s) { setSection(s, anyOpen); });
+      return;
+    }
+    if (e.key === '[' || e.key === ']') {
+      var best = null, bestDist = Infinity;
+      tabLists.forEach(function (tabs) {
+        if (!tabs.length) return;
+        var r = tabs[0].getBoundingClientRect();
+        var dist = Math.abs(r.top);
+        if (dist < bestDist) { bestDist = dist; best = tabs; }
+      });
+      if (best) {
+        var cur = best.findIndex(function (t) { return t.getAttribute('aria-selected') === 'true'; });
+        var nextIdx = e.key === ']' ? (cur + 1) % best.length : (cur - 1 + best.length) % best.length;
+        activateTab(best[nextIdx], true);
+      }
+    }
+  });
+  // slices: expand on click
+  document.querySelectorAll('.slice > button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var card = btn.parentElement;
+      var open = card.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+  // side menu on narrow screens
+  var toggle = document.querySelector('.menu-toggle');
+  var side = document.getElementById('side');
+  toggle.addEventListener('click', function () {
+    var show = side.classList.toggle('show');
+    toggle.setAttribute('aria-expanded', show ? 'true' : 'false');
+  });
+  side.addEventListener('click', function (e) {
+    if (e.target.closest('a') && window.matchMedia('(max-width: 960px)').matches) {
+      side.classList.remove('show'); toggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+  // highlight the section in view
+  var links = {};
+  document.querySelectorAll('.side a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        Object.keys(links).forEach(function (k) { var on = k === en.target.id; links[k].classList.toggle('active', on); if (on) { links[k].setAttribute('aria-current', 'location'); } else { links[k].removeAttribute('aria-current'); } });
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    document.querySelectorAll('main section').forEach(function (s) { io.observe(s); });
+  }
+  // sections reveal on scroll (only when JS adds the anim class, nothing changes without JS)
+  document.body.classList.add('anim');
+  if ('IntersectionObserver' in window) {
+    var rv = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('inview'); rv.unobserve(en.target); }
+      });
+    }, { threshold: 0.06 });
+    document.querySelectorAll('main > section').forEach(function (s) { rv.observe(s); });
+  } else {
+    document.querySelectorAll('main > section').forEach(function (s) { s.classList.add('inview'); });
+  }
+  document.getElementById('print').addEventListener('click', function () { window.print(); });
+
+  // glossary: the explanation of a term, below it or above when there is no room, always inside the window
+  var tip = document.createElement('div');
+  tip.className = 'gl-tip';
+  tip.setAttribute('role', 'tooltip');
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  var GAP = 6, MARGIN = 8, current = null;
+  function show(a) {
+    current = a;
+    tip.textContent = a.getAttribute('data-def');
+    tip.hidden = false;
+    var r = a.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    var top = r.bottom + GAP;
+    if (top + h > window.innerHeight - MARGIN && r.top - GAP - h >= MARGIN) top = r.top - GAP - h;
+    var left = Math.max(MARGIN, Math.min(r.left, window.innerWidth - w - MARGIN));
+    tip.style.top = Math.max(MARGIN, top) + 'px';
+    tip.style.left = left + 'px';
+  }
+  function hide() { tip.hidden = true; current = null; }
+  // while the page scrolls the tooltip follows its term; it closes only when the term leaves the window
+  function follow() {
+    if (!current) return;
+    var r = current.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) hide(); else show(current);
+  }
+  function term(e) { return e.target.closest ? e.target.closest('a.gl') : null; }
+  document.addEventListener('mouseover', function (e) { var a = term(e); if (a) show(a); });
+  document.addEventListener('mouseout', function (e) { var a = term(e); if (a && !a.contains(e.relatedTarget)) hide(); });
+  document.addEventListener('focusin', function (e) { var a = term(e); if (a) show(a); });
+  document.addEventListener('focusout', function (e) { if (term(e)) hide(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+  window.addEventListener('scroll', follow, { passive: true, capture: true });
+  window.addEventListener('resize', follow);
+})();
+</script>
+</body>
+</html>

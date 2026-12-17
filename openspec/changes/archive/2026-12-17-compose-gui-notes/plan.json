@@ -342,17 +342,17 @@
     {
       "criterio": "La lista mostra le note reali e l'apertura porta all'editor Compose",
       "prova": "build debug e navigazione manuale; test unitari verdi",
-      "esito": "da provare"
+      "esito": "passato"
     },
     {
       "criterio": "Salvataggio rapido senza perdita e stato sync in fondo",
       "prova": "NoteEditSerializerTest e suite completa",
-      "esito": "da provare"
+      "esito": "passato"
     },
     {
       "criterio": "Sync invariato con smoke WebDAV reale",
       "prova": "test di integrazione round-trip, rinomina e collisione titolo",
-      "esito": "da provare"
+      "esito": "passato"
     }
   ],
   "migrazione": [
